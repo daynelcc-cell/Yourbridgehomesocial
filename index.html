@@ -1,217 +1,266 @@
-BRIDGE SOCIAL — index.html
-
 <!DOCTYPE html>
 <html lang="es">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#07111f">
-<meta name="description" content="BRIDGE SOCIAL: conecta con personas de todo el mundo.">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#1877f2">
 <title>BRIDGE SOCIAL | Conecta con el mundo</title>
 
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
 <style>
 :root{
- --bg:#07111f;--panel:#101e30;--panel2:#16263b;
- --gold:#d8b66a;--gold2:#f3dfa9;--text:#f4f6fa;
- --muted:#91a1b5;--line:rgba(255,255,255,.09);
- --blue:#4388ed;--red:#ef7180;--green:#55c69a;
+  --blue:#1877f2;
+  --blue-dark:#0866ff;
+  --bg:#f0f2f5;
+  --white:#fff;
+  --text:#1c1e21;
+  --muted:#65676b;
+  --line:#e4e6eb;
+  --green:#31a24c;
+  --shadow:0 1px 3px rgba(0,0,0,.12);
 }
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--text);font-family:Inter,Arial,sans-serif}
+body{
+  margin:0;
+  background:var(--bg);
+  color:var(--text);
+  font-family:Arial,Helvetica,sans-serif;
+}
 button,input,textarea{font:inherit}
 button{cursor:pointer}
 .hidden{display:none!important}
-.muted{color:var(--muted)}
-.gold{color:var(--gold)}
-.small{font-size:12px}
 .topbar{
- position:fixed;z-index:20;top:0;left:0;right:0;height:68px;
- display:flex;align-items:center;justify-content:space-between;gap:15px;
- padding:0 4%;background:rgba(7,17,31,.97);
- border-bottom:1px solid var(--line);backdrop-filter:blur(15px)
+  height:58px;
+  background:white;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  padding:0 18px;
+  position:sticky;
+  top:0;
+  z-index:50;
+  box-shadow:0 1px 4px #0002;
+  gap:15px;
 }
-.brand{display:flex;align-items:center;gap:10px;font-weight:900;font-size:20px;letter-spacing:-.7px;white-space:nowrap}
-.brand-icon{
- width:39px;height:39px;border-radius:13px;display:grid;place-items:center;
- background:linear-gradient(135deg,#f3dfa9,#b58a3d);color:#172235;font-size:21px
+.brand-area{display:flex;align-items:center;gap:10px;min-width:230px}
+.logo{
+  width:42px;height:42px;border-radius:50%;
+  background:var(--blue);color:white;
+  display:grid;place-items:center;
+  font-size:23px;font-weight:900;
 }
-.brand span{color:var(--gold)}
+.brand{font-size:21px;font-weight:800;color:var(--blue)}
 .searchbox{
- width:min(360px,35vw);padding:11px 16px;border-radius:25px;
- background:var(--panel);border:1px solid var(--line);color:white;outline:none
+  background:#f0f2f5;border-radius:25px;
+  padding:0 15px;height:40px;
+  display:flex;align-items:center;gap:8px;
+  width:min(320px,30vw);
 }
-.top-actions{display:flex;align-items:center;gap:9px}
-.iconbtn{
- width:40px;height:40px;border-radius:50%;border:1px solid var(--line);
- background:var(--panel);color:white;font-size:17px
+.searchbox input{
+  border:0;outline:0;background:transparent;width:100%;
 }
-.iconbtn:hover{border-color:var(--gold);color:var(--gold)}
-.layout{
- max-width:1500px;margin:auto;padding:91px 22px 35px;
- display:grid;grid-template-columns:245px minmax(0,680px) 270px;gap:22px
+.topnav{display:flex;align-items:center;gap:8px}
+.topnav button,.round-btn{
+  border:0;background:transparent;
+  color:#606770;border-radius:10px;
+  min-width:48px;height:44px;font-size:21px;
 }
-.leftcol,.rightcol{position:sticky;top:86px;align-self:start}
-.panel{
- background:var(--panel);border:1px solid var(--line);
- border-radius:17px;padding:17px;margin-bottom:15px
+.topnav button:hover,.round-btn:hover{background:#f0f2f5}
+.topnav button.active{color:var(--blue);border-bottom:3px solid var(--blue)}
+.top-right{display:flex;align-items:center;gap:8px}
+.user-mini{
+  display:flex;align-items:center;gap:7px;
+  font-weight:bold;font-size:13px;
 }
 .avatar{
- width:47px;height:47px;flex-shrink:0;border-radius:50%;
- display:inline-grid;place-items:center;color:#172235;font-weight:900;
- background:linear-gradient(135deg,#f3dfa9,#b58a3d);overflow:hidden
+  width:40px;height:40px;border-radius:50%;
+  display:inline-grid;place-items:center;
+  color:white;font-weight:bold;flex-shrink:0;
+  background:linear-gradient(135deg,#1877f2,#7b61ff);
+  overflow:hidden;
 }
 .avatar img{width:100%;height:100%;object-fit:cover}
-.avatar.large{width:82px;height:82px;font-size:27px}
-.profile-mini{text-align:center}
-.profile-mini h3{font-size:15px;margin:10px 0 4px}
-.stats{display:flex;justify-content:space-around;margin-top:15px}
-.stat strong{display:block;color:var(--gold);font-size:18px}
-.stat span{font-size:10px;color:var(--muted)}
-.navlist{display:grid;gap:6px;margin-top:15px}
-.navbtn{
- width:100%;display:flex;align-items:center;gap:12px;text-align:left;
- border:1px solid transparent;border-radius:11px;padding:12px;
- color:#dce4ed;background:transparent;font-weight:600
+.layout{
+  max-width:1500px;margin:auto;
+  display:grid;
+  grid-template-columns:260px minmax(0,680px) 280px;
+  gap:22px;padding:20px 16px;
 }
-.navbtn b{font-size:18px;width:22px;text-align:center}
-.navbtn:hover,.navbtn.active{
- background:rgba(216,182,106,.11);color:var(--gold);
- border-color:rgba(216,182,106,.18)
+.left-sidebar,.right-sidebar{
+  position:sticky;top:78px;height:calc(100vh - 90px);
+  overflow:auto;
 }
+.side-item{
+  display:flex;align-items:center;gap:12px;
+  padding:11px 10px;border-radius:9px;
+  font-weight:600;font-size:15px;
+  cursor:pointer;
+}
+.side-item:hover{background:#e4e6eb}
+.side-icon{font-size:21px;width:28px;text-align:center}
+.side-divider{height:1px;background:#ddd;margin:12px 0}
+.side-title{color:var(--muted);font-weight:bold;padding:8px}
+.main{min-width:0}
+.card{
+  background:white;border-radius:10px;
+  box-shadow:var(--shadow);margin-bottom:16px;
+}
+.card-pad{padding:15px}
 .section-title{
- font-size:12px;color:var(--muted);font-weight:800;
- letter-spacing:1px;text-transform:uppercase;margin:3px 0 13px
+  font-size:20px;font-weight:800;margin:4px 0 15px;
 }
-.center{min-width:0}
-.welcome{
- padding:23px;border-radius:18px;margin-bottom:16px;
- background:linear-gradient(115deg,#172b43,#172033 65%,#3a2d1a);
- border:1px solid rgba(216,182,106,.22)
+.muted{color:var(--muted)}
+.small{font-size:12px}
+.btn{
+  border:0;border-radius:7px;padding:10px 15px;
+  font-weight:700;background:#e4e6eb;color:#1c1e21;
 }
-.welcome h1{font-size:23px;margin:0 0 8px}
-.welcome p{color:#c0cad5;font-size:13px;line-height:1.6;margin:0}
-.story-row{display:flex;gap:10px;overflow-x:auto;padding:2px 0 15px}
-.story{
- min-width:83px;text-align:center;background:var(--panel);
- border:1px solid var(--line);border-radius:14px;padding:11px 7px
-}
-.story .avatar{width:42px;height:42px;margin-bottom:7px}
-.story small{display:block;color:var(--muted);font-size:10px}
-.composer textarea,.field, .auth-field{
- width:100%;background:#0b1726;color:white;border:1px solid var(--line);
- border-radius:11px;padding:13px;outline:none
-}
-.composer textarea{min-height:85px;resize:vertical}
-.composer textarea:focus,.field:focus,.auth-field:focus{border-color:var(--gold)}
-.composer-bottom{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:11px}
-.primary{
- border:0;border-radius:10px;padding:11px 18px;color:#172033;
- background:linear-gradient(135deg,#f3dfa9,#c49a4c);font-weight:800
-}
-.primary:hover{filter:brightness(1.08)}
-.secondary{
- border:1px solid var(--line);border-radius:10px;padding:10px 14px;
- color:var(--text);background:var(--panel2);font-weight:600
-}
-.post{padding:17px;margin-bottom:14px}
-.post-head{display:flex;align-items:center;gap:10px}
-.post-user{flex:1;min-width:0}
-.post-user strong{display:block;font-size:13px}
-.post-user small{font-size:11px;color:var(--muted)}
-.post-content{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.65;font-size:14px;margin:16px 0}
-.post-stats{font-size:12px;color:var(--muted);padding:9px 0;border-bottom:1px solid var(--line)}
-.post-actions{display:flex;gap:5px;padding-top:8px}
-.action{
- flex:1;border:0;border-radius:9px;padding:10px 3px;
- background:transparent;color:#aebaca;font-size:12px;font-weight:700
-}
-.action:hover{background:var(--panel2)}
-.action.liked{color:var(--gold)}
-.comment-area{margin-top:12px;padding-top:12px;border-top:1px solid var(--line)}
-.comment-item{display:flex;gap:8px;margin:11px 0}
-.comment-item .avatar{width:30px;height:30px;font-size:11px}
-.comment-bubble{background:#0b1726;border-radius:12px;padding:9px 11px;min-width:0}
-.comment-bubble strong{font-size:11px;display:block;margin-bottom:4px}
-.comment-bubble p{font-size:12px;margin:0;white-space:pre-wrap;overflow-wrap:anywhere}
-.comment-form{display:flex;gap:8px;margin-top:10px}
-.comment-form input{flex:1;min-width:0}
-.comment-form button{padding:9px 12px}
-.person{display:flex;align-items:center;gap:10px;margin:12px 0}
-.person-info{flex:1;min-width:0}
-.person-info strong{display:block;font-size:12px}
-.person-info small{font-size:10px;color:var(--muted)}
-.person button{font-size:11px;padding:7px 9px}
-.footer-note{text-align:center;color:var(--muted);font-size:11px;line-height:1.7;padding:13px}
-.footer-note strong{color:var(--gold)}
-.badge-admin{
- display:inline-block;background:rgba(216,182,106,.14);
- border:1px solid rgba(216,182,106,.3);color:var(--gold);
- border-radius:20px;padding:4px 8px;font-size:9px;font-weight:800
-}
-.page-title{font-size:22px;margin:4px 0 17px}
-.profile-cover{
- background:linear-gradient(120deg,#1a3553,#172033,#594323);
- height:125px;border-radius:16px 16px 0 0
-}
-.profile-detail{padding:0 18px 18px}
-.profile-detail .avatar{margin-top:-42px;border:4px solid var(--panel)}
-.profile-detail h2{margin:8px 0 4px;font-size:20px}
-.profile-bio{font-size:13px;color:#c4ced9;line-height:1.6;white-space:pre-wrap}
-.search-result{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
-.search-result:last-child{border:0}
-.empty{text-align:center;padding:35px 15px;color:var(--muted);font-size:13px}
-.notice{padding:12px;border-radius:10px;margin:10px 0;font-size:12px;line-height:1.5}
-.notice.error{background:rgba(239,113,128,.12);color:#ffabb3}
-.notice.success{background:rgba(85,198,154,.12);color:#8de0bd}
+.btn.primary{background:var(--blue);color:white}
+.btn.primary:hover{background:#166fe5}
+.btn.full{width:100%}
+.btn:disabled{opacity:.5;cursor:not-allowed}
 .auth-screen{
- min-height:100vh;display:grid;place-items:center;padding:20px;
- background:radial-gradient(circle at 50% 15%,#1b3450 0,#07111f 55%)
+  min-height:100vh;display:grid;place-items:center;
+  padding:20px;background:var(--bg);
 }
-.auth-card{
- width:min(440px,100%);background:var(--panel);border:1px solid var(--line);
- border-radius:20px;padding:27px;box-shadow:0 20px 70px #0005
+.auth-wrap{
+  display:grid;grid-template-columns:1fr 1fr;
+  max-width:900px;width:100%;gap:40px;align-items:center;
 }
-.auth-card h1{font-size:25px;margin:15px 0 7px}
-.auth-card p{color:var(--muted);font-size:13px;line-height:1.6}
-.auth-card label{display:block;font-size:12px;color:#c5ced9;margin:13px 0 6px}
-.auth-card .primary{width:100%;margin-top:17px}
-.auth-switch{text-align:center;margin-top:17px;font-size:12px}
-.linkbtn{border:0;background:none;color:var(--gold);font-weight:700}
-#toast{
- position:fixed;bottom:20px;left:50%;transform:translateX(-50%);
- z-index:50;background:#1c2e43;color:white;padding:12px 18px;
- border:1px solid var(--gold);border-radius:12px;font-size:13px;
- display:none;max-width:90%;text-align:center
+.auth-brand h1{font-size:48px;color:var(--blue);margin:0 0 12px}
+.auth-brand p{font-size:22px;line-height:1.4}
+.auth-box{
+  background:white;border-radius:12px;padding:22px;
+  box-shadow:0 5px 20px #0002;
 }
-.loading{text-align:center;padding:25px;color:var(--muted);font-size:13px}
+.field{
+  width:100%;padding:14px;border:1px solid #ddd;
+  border-radius:8px;margin:6px 0 12px;outline:none;
+}
+.field:focus{border-color:var(--blue)}
+.auth-box h2{margin-top:0}
+.auth-switch{text-align:center;margin-top:15px;color:var(--blue);cursor:pointer;font-weight:bold}
+.notice{padding:10px;border-radius:8px;background:#e7f3ff;color:#145db5;margin:10px 0;font-size:13px}
+.composer-top{display:flex;gap:10px;align-items:center}
+.composer-top input{
+  flex:1;border:0;background:#f0f2f5;
+  border-radius:25px;padding:13px 16px;outline:0;
+}
+.composer-actions{
+  border-top:1px solid var(--line);margin-top:13px;
+  padding-top:10px;display:flex;justify-content:space-around;
+}
+.composer-actions button{
+  border:0;background:white;color:var(--muted);
+  padding:9px;border-radius:7px;font-weight:bold;
+}
+.composer-actions button:hover{background:#f0f2f5}
+.stories{
+  display:flex;gap:10px;overflow-x:auto;padding:12px;
+}
+.story{
+  min-width:110px;height:170px;border-radius:12px;
+  background:linear-gradient(160deg,#1877f2,#7b61ff);
+  color:white;display:flex;flex-direction:column;
+  justify-content:space-between;padding:10px;
+  font-weight:bold;position:relative;
+}
+.story .avatar{border:3px solid white}
+.story-create{background:linear-gradient(160deg,#dbeafe,#f8fafc);color:#1877f2}
+.post-head{display:flex;align-items:center;gap:10px}
+.post-author{font-weight:bold}
+.post-date{font-size:12px;color:var(--muted);margin-top:4px}
+.post-content{white-space:pre-wrap;line-height:1.5;margin:14px 0;overflow-wrap:anywhere}
+.post-stats{
+  display:flex;justify-content:space-between;
+  color:var(--muted);font-size:13px;
+  padding:10px 0;border-bottom:1px solid var(--line);
+}
+.post-actions{display:flex;gap:4px;padding-top:6px}
+.post-actions button{
+  flex:1;border:0;background:white;padding:10px 4px;
+  border-radius:7px;color:var(--muted);font-weight:bold;
+}
+.post-actions button:hover{background:#f0f2f5}
+.post-actions button.liked{color:var(--blue)}
+.comment-box{display:flex;gap:8px;margin-top:12px}
+.comment-box input{
+  flex:1;background:#f0f2f5;border:0;
+  border-radius:20px;padding:10px 14px;outline:0;
+}
+.comment-line{display:flex;gap:8px;margin-top:10px}
+.comment-bubble{background:#f0f2f5;padding:9px 12px;border-radius:14px;flex:1}
+.person-row,.message-row{
+  display:flex;align-items:center;gap:10px;
+  padding:10px;border-bottom:1px solid var(--line);
+}
+.person-row:last-child,.message-row:last-child{border:0}
+.person-info{flex:1;min-width:0}
+.person-info strong{display:block}
+.person-info small{color:var(--muted)}
+.profile-cover{
+  height:180px;border-radius:10px 10px 0 0;
+  background:linear-gradient(120deg,#1877f2,#80b7ff);
+}
+.profile-head{
+  display:flex;align-items:end;gap:15px;
+  padding:0 20px 18px;margin-top:-45px;
+}
+.profile-head .avatar{
+  width:110px;height:110px;border:5px solid white;font-size:30px;
+}
+.profile-tabs{display:flex;gap:8px;border-top:1px solid var(--line);padding:10px 15px}
+.profile-tabs button{border:0;background:white;padding:10px;color:var(--muted);font-weight:bold}
+.profile-tabs button.active{color:var(--blue);border-bottom:3px solid var(--blue)}
+.chat-window{height:400px;display:flex;flex-direction:column}
+.chat-messages{flex:1;overflow:auto;padding:12px}
+.bubble{
+  max-width:78%;padding:10px 13px;border-radius:16px;
+  margin:7px 0;background:#e4e6eb;overflow-wrap:anywhere;
+}
+.bubble.mine{background:var(--blue);color:white;margin-left:auto}
+.chat-send{display:flex;gap:8px;padding:12px;border-top:1px solid var(--line)}
+.chat-send input{flex:1;border:0;background:#f0f2f5;border-radius:20px;padding:12px}
+.empty{text-align:center;color:var(--muted);padding:30px 15px}
+.footer{color:#777;font-size:12px;line-height:1.8;padding:10px}
+.mobile-nav{display:none}
+.toast{
+  position:fixed;bottom:20px;left:50%;transform:translateX(-50%);
+  background:#222;color:white;padding:12px 18px;
+  border-radius:9px;z-index:100;box-shadow:var(--shadow);
+  max-width:90%;text-align:center;
+}
 @media(max-width:1100px){
- .layout{grid-template-columns:210px minmax(0,1fr);max-width:950px}
- .rightcol{display:none}
+  .layout{grid-template-columns:220px minmax(0,680px)}
+  .right-sidebar{display:none}
 }
-@media(max-width:700px){
- .topbar{height:60px;padding:0 12px;gap:8px}
- .brand{font-size:16px;gap:7px}
- .brand-icon{width:34px;height:34px}
- .searchbox{width:34vw;padding:9px 11px;font-size:11px}
- .top-actions{gap:5px}
- .iconbtn{width:35px;height:35px;font-size:15px}
- .layout{display:block;padding:75px 10px 25px}
- .leftcol{position:static}
- .leftcol .profile-mini{display:none}
- .leftcol>.panel{padding:8px;margin-bottom:12px}
- .navlist{display:flex;overflow-x:auto;margin:0;gap:5px}
- .navbtn{width:auto;white-space:nowrap;padding:10px;font-size:11px}
- .navbtn b{width:auto}
- .welcome{padding:18px}
- .welcome h1{font-size:20px}
- .post{padding:13px}
- .post-actions{gap:1px}
- .action{font-size:10px}
- .footer-note{padding:15px}
+@media(max-width:760px){
+  .topbar{padding:0 9px;gap:7px}
+  .brand-area{min-width:0}
+  .brand{font-size:17px}
+  .logo{width:36px;height:36px}
+  .searchbox{width:38px;padding:0 10px}
+  .searchbox input{display:none}
+  .topnav{display:none}
+  .user-mini span{display:none}
+  .layout{display:block;padding:10px 8px}
+  .left-sidebar{display:none}
+  .main{width:100%}
+  .mobile-nav{
+    display:flex;position:fixed;bottom:0;left:0;right:0;
+    height:58px;background:white;z-index:60;
+    justify-content:space-around;align-items:center;
+    box-shadow:0 -1px 5px #0002;
+  }
+  .mobile-nav button{border:0;background:white;font-size:21px;color:#65676b}
+  .mobile-nav button.active{color:var(--blue)}
+  body{padding-bottom:60px}
+  .auth-wrap{display:block}
+  .auth-brand{text-align:center;margin-bottom:20px}
+  .auth-brand h1{font-size:36px}
+  .auth-brand p{font-size:17px}
+  .profile-head{align-items:center;flex-wrap:wrap}
 }
 </style>
 </head>
@@ -220,770 +269,1039 @@ button{cursor:pointer}
 
 <!-- AUTENTICACIÓN -->
 <section id="authScreen" class="auth-screen">
- <div class="auth-card">
-  <div class="brand">
-   <div class="brand-icon">B</div>
-   BRIDGE <span>SOCIAL</span>
+  <div class="auth-wrap">
+    <div class="auth-brand">
+      <h1>BRIDGE SOCIAL</h1>
+      <p>Conecta con personas, comparte momentos y descubre nuevas oportunidades en el mundo.</p>
+      <div class="muted">Una comunidad abierta para todos.</div>
+    </div>
+
+    <div class="auth-box">
+      <div id="loginForm">
+        <h2>Iniciar sesión</h2>
+        <input id="loginEmail" class="field" type="email" placeholder="Correo electrónico">
+        <input id="loginPassword" class="field" type="password" placeholder="Contraseña">
+        <button id="loginBtn" class="btn primary full">Entrar</button>
+        <div class="auth-switch" onclick="showRegister()">Crear una cuenta nueva</div>
+      </div>
+
+      <div id="registerForm" class="hidden">
+        <h2>Crear cuenta</h2>
+        <input id="regName" class="field" placeholder="Tu nombre completo">
+        <input id="regUsername" class="field" placeholder="Nombre de usuario">
+        <input id="regEmail" class="field" type="email" placeholder="Correo electrónico">
+        <input id="regPassword" class="field" type="password" placeholder="Contraseña (mínimo 6 caracteres)">
+        <button id="registerBtn" class="btn primary full">Registrarme gratis</button>
+        <div class="auth-switch" onclick="showLogin()">Ya tengo una cuenta</div>
+      </div>
+      <div id="authMessage"></div>
+      <div class="footer">BRIDGE SOCIAL · Creada por Daynel · Administrador</div>
+    </div>
   </div>
-  <div class="badge-admin" style="margin-top:17px">CREADA POR DAYNEL · ADMINISTRADOR</div>
-  <h1 id="authTitle">Bienvenido a BRIDGE SOCIAL</h1>
-  <p id="authDescription">Conecta con personas, comparte ideas y descubre nuevas comunidades.</p>
-
-  <div id="registerFields">
-   <label for="regName">Tu nombre</label>
-   <input id="regName" class="auth-field" placeholder="Nombre completo" maxlength="60">
-   <label for="regUsername">Nombre de usuario</label>
-   <input id="regUsername" class="auth-field" placeholder="Ejemplo: daynel123" maxlength="25">
-  </div>
-
-  <label for="authEmail">Correo electrónico</label>
-  <input id="authEmail" class="auth-field" type="email" placeholder="correo@ejemplo.com" autocomplete="email">
-
-  <label for="authPassword">Contraseña</label>
-  <input id="authPassword" class="auth-field" type="password" placeholder="Mínimo 6 caracteres" autocomplete="current-password">
-
-  <div id="authMessage"></div>
-  <button id="authSubmit" class="primary" onclick="submitAuth()">Crear mi cuenta</button>
-
-  <div class="auth-switch">
-   <span id="switchText">¿Ya tienes cuenta?</span>
-   <button class="linkbtn" onclick="toggleAuth()" id="switchButton">Iniciar sesión</button>
-  </div>
-  <div class="footer-note">
-   BRIDGE SOCIAL<br>
-   <strong>Creada por Daynel · Administrador</strong>
-  </div>
- </div>
 </section>
 
 <!-- APLICACIÓN -->
-<div id="appScreen" class="hidden">
- <header class="topbar">
-  <div class="brand">
-   <div class="brand-icon">B</div>
-   BRIDGE <span>SOCIAL</span>
+<div id="app" class="hidden">
+
+<header class="topbar">
+  <div class="brand-area">
+    <div class="logo">B</div>
+    <div class="brand">BRIDGE SOCIAL</div>
   </div>
-  <input id="globalSearch" class="searchbox" placeholder="Buscar personas..." oninput="searchPeople(this.value)">
-  <div class="top-actions">
-   <button class="iconbtn" title="Inicio" onclick="showPage('home')">⌂</button>
-   <button class="iconbtn" title="Mi perfil" onclick="showPage('profile')">♙</button>
-   <button class="iconbtn" title="Salir" onclick="logout()">↪</button>
+
+  <div class="searchbox">
+    🔎 <input id="globalSearch" placeholder="Buscar personas..." autocomplete="off">
   </div>
- </header>
 
- <div class="layout">
-  <!-- IZQUIERDA -->
-  <aside class="leftcol">
-   <div class="panel profile-mini">
-    <div id="sideAvatar" class="avatar large">B</div>
-    <h3 id="sideName">Usuario</h3>
-    <div id="sideUsername" class="muted">@usuario</div>
-    <div class="stats">
-     <div class="stat"><strong id="sidePosts">0</strong><span>Publicaciones</span></div>
-     <div class="stat"><strong id="sideFollowers">0</strong><span>Seguidores</span></div>
-     <div class="stat"><strong id="sideFollowing">0</strong><span>Siguiendo</span></div>
+  <nav class="topnav">
+    <button class="active" data-page="home" title="Inicio">⌂</button>
+    <button data-page="people" title="Personas">♙</button>
+    <button data-page="messages" title="Mensajes">✉</button>
+    <button data-page="notifications" title="Notificaciones">♧</button>
+  </nav>
+
+  <div class="top-right">
+    <div class="user-mini">
+      <div id="topAvatar" class="avatar">B</div>
+      <span id="topName">Usuario</span>
     </div>
-   </div>
+    <button class="round-btn" onclick="logout()" title="Salir">⏻</button>
+  </div>
+</header>
 
-   <div class="panel">
-    <div class="section-title">Menú principal</div>
-    <nav class="navlist">
-     <button class="navbtn active" data-page="home" onclick="showPage('home')"><b>⌂</b> Inicio</button>
-     <button class="navbtn" data-page="explore" onclick="showPage('explore')"><b>⌕</b> Explorar personas</button>
-     <button class="navbtn" data-page="profile" onclick="showPage('profile')"><b>♙</b> Mi perfil</button>
-     <button class="navbtn" data-page="about" onclick="showPage('about')"><b>✦</b> Acerca de</button>
-    </nav>
-   </div>
+<div class="layout">
 
-   <div class="panel">
-    <div class="section-title">Nuestra comunidad</div>
-    <p class="small muted">Un espacio para compartir, conocer personas y conectar sin fronteras.</p>
-    <div class="footer-note">
-     <strong>BRIDGE SOCIAL</strong><br>
-     Creada por Daynel<br>
-     Administrador
+  <!-- MENÚ IZQUIERDO -->
+  <aside class="left-sidebar">
+    <div class="side-item" onclick="goPage('profile')">
+      <div id="sideAvatar" class="avatar">B</div>
+      <span id="sideName">Mi perfil</span>
     </div>
-   </div>
+    <div class="side-divider"></div>
+    <div class="side-item" onclick="goPage('home')"><span class="side-icon">🏠</span> Inicio</div>
+    <div class="side-item" onclick="goPage('people')"><span class="side-icon">👥</span> Personas</div>
+    <div class="side-item" onclick="goPage('messages')"><span class="side-icon">💬</span> Mensajes</div>
+    <div class="side-item" onclick="goPage('notifications')"><span class="side-icon">🔔</span> Notificaciones</div>
+    <div class="side-item" onclick="goPage('profile')"><span class="side-icon">👤</span> Mi perfil</div>
+    <div class="side-divider"></div>
+    <div class="side-title">PRÓXIMAMENTE</div>
+    <div class="side-item" onclick="comingSoon('Amigos')"><span class="side-icon">🤝</span> Amigos</div>
+    <div class="side-item" onclick="comingSoon('Historias')"><span class="side-icon">⭕</span> Historias</div>
+    <div class="side-item" onclick="comingSoon('Grupos')"><span class="side-icon">👨‍👩‍👧‍👦</span> Grupos</div>
+    <div class="side-item" onclick="comingSoon('Vídeos')"><span class="side-icon">🎬</span> Vídeos</div>
+    <div class="side-item" onclick="comingSoon('Marketplace')"><span class="side-icon">🛍️</span> Marketplace</div>
+    <div class="side-item" onclick="comingSoon('Juegos')"><span class="side-icon">🎮</span> Juegos</div>
+    <div class="side-divider"></div>
+    <div class="side-item" onclick="showAbout()"><span class="side-icon">ℹ️</span> Acerca de</div>
+    <div class="side-item" onclick="logout()"><span class="side-icon">🚪</span> Cerrar sesión</div>
+    <div class="footer">BRIDGE SOCIAL<br>Creada por Daynel · Administrador<br>© 2026</div>
   </aside>
 
-  <!-- CENTRO -->
-  <main class="center">
-   <section id="page-home">
-    <div class="welcome">
-     <h1>¡Bienvenido a BRIDGE SOCIAL!</h1>
-     <p>Tu comunidad, tus ideas y tus conexiones. Comparte algo con el mundo.</p>
-     <div class="badge-admin" style="margin-top:13px">✦ Creada por Daynel · Administrador</div>
-    </div>
+  <!-- CONTENIDO PRINCIPAL -->
+  <main class="main">
 
-    <div class="story-row">
-     <div class="story"><div class="avatar">+</div><small>Tu historia</small></div>
-     <div class="story"><div class="avatar">B</div><small>Comunidad</small></div>
-     <div class="story"><div class="avatar">✦</div><small>Novedades</small></div>
-     <div class="story"><div class="avatar">🌍</div><small>Conexiones</small></div>
-    </div>
-
-    <div class="panel composer">
-     <div class="post-head" style="margin-bottom:13px">
-      <div id="composerAvatar" class="avatar">B</div>
-      <div><strong id="composerName">Crear publicación</strong><div class="muted small">Comparte con la comunidad</div></div>
-     </div>
-     <textarea id="postContent" placeholder="¿Qué estás pensando?" maxlength="5000"></textarea>
-     <div class="composer-bottom">
-      <span class="muted small">✦ Tu voz tiene un lugar aquí</span>
-      <button class="primary" onclick="createPost()">Publicar</button>
-     </div>
-    </div>
-
-    <div class="section-title">Últimas publicaciones</div>
-    <div id="feed"><div class="loading">Cargando publicaciones...</div></div>
-   </section>
-
-   <section id="page-explore" class="hidden">
-    <h2 class="page-title">Explorar personas</h2>
-    <div class="panel">
-     <input id="exploreSearch" class="field" placeholder="Buscar por nombre o usuario..." oninput="searchPeople(this.value)">
-     <div id="peopleResults"><div class="empty">Escribe para buscar personas.</div></div>
-    </div>
-   </section>
-
-   <section id="page-profile" class="hidden">
-    <h2 class="page-title">Mi perfil</h2>
-    <div class="panel" style="padding:0;overflow:hidden">
-     <div class="profile-cover"></div>
-     <div class="profile-detail">
-      <div id="profileAvatar" class="avatar large">B</div>
-      <h2 id="profileName">Usuario</h2>
-      <div id="profileUsername" class="muted">@usuario</div>
-      <p id="profileBio" class="profile-bio">Todavía no has escrito una biografía.</p>
-      <div class="stats" style="justify-content:flex-start;gap:28px">
-       <div class="stat"><strong id="profilePosts">0</strong><span>Publicaciones</span></div>
-       <div class="stat"><strong id="profileFollowers">0</strong><span>Seguidores</span></div>
-       <div class="stat"><strong id="profileFollowing">0</strong><span>Siguiendo</span></div>
+    <!-- INICIO -->
+    <section id="page-home">
+      <div class="card">
+        <div class="stories" id="storiesArea">
+          <div class="story story-create">
+            <div class="avatar" style="background:#1877f2">+</div>
+            <span>Crear historia</span>
+          </div>
+          <div class="story"><span>🌍</span><span>Conecta con el mundo</span></div>
+          <div class="story"><span>💙</span><span>Comparte tus momentos</span></div>
+          <div class="story"><span>✨</span><span>Próximamente</span></div>
+        </div>
       </div>
-      <button class="secondary" style="margin-top:16px" onclick="openEditProfile()">Editar perfil</button>
-     </div>
-    </div>
 
-    <div id="editProfileBox" class="panel hidden">
-     <h3>Editar mi perfil</h3>
-     <label class="muted small">Nombre</label>
-     <input id="editName" class="field" maxlength="60">
-     <label class="muted small">Biografía</label>
-     <textarea id="editBio" class="field" maxlength="300" rows="3" style="margin-top:7px;resize:vertical"></textarea>
-     <div style="display:flex;gap:8px;margin-top:12px">
-      <button class="primary" onclick="saveProfile()">Guardar cambios</button>
-      <button class="secondary" onclick="document.getElementById('editProfileBox').classList.add('hidden')">Cancelar</button>
-     </div>
-    </div>
+      <div class="card card-pad">
+        <div class="composer-top">
+          <div id="composerAvatar" class="avatar">B</div>
+          <input id="postInput" placeholder="¿Qué estás pensando?">
+        </div>
+        <div class="composer-actions">
+          <button onclick="focusPost()">✍️ Publicar</button>
+          <button onclick="comingSoon('Fotos y vídeos')">🖼️ Foto/vídeo</button>
+          <button onclick="comingSoon('Sentimientos')">😊 Estado de ánimo</button>
+        </div>
+        <button class="btn primary full" style="margin-top:10px" onclick="createPost()">Publicar</button>
+      </div>
 
-    <div class="section-title">Mis publicaciones</div>
-    <div id="myPosts"><div class="loading">Cargando...</div></div>
-   </section>
+      <div id="feed"></div>
+    </section>
 
-   <section id="page-about" class="hidden">
-    <div class="panel">
-     <div class="brand"><div class="brand-icon">B</div> BRIDGE <span>SOCIAL</span></div>
-     <h2>Conecta con el mundo.</h2>
-     <p class="muted" style="line-height:1.8">BRIDGE SOCIAL es una comunidad digital para compartir ideas, conocer personas y construir nuevas conexiones.</p>
-     <hr style="border-color:var(--line);margin:22px 0">
-     <div class="badge-admin">✦ FUNDADOR Y ADMINISTRADOR</div>
-     <h2 class="gold">Daynel</h2>
-     <p class="muted">Creador de BRIDGE SOCIAL.</p>
-     <p class="small muted">Un proyecto creado para acercar personas, culturas y comunidades.</p>
-    </div>
-   </section>
+    <!-- PERSONAS -->
+    <section id="page-people" class="hidden">
+      <div class="card card-pad">
+        <h2 class="section-title">Descubre personas</h2>
+        <input id="peopleSearch" class="field" placeholder="Buscar por nombre o usuario...">
+        <div id="peopleResults"></div>
+      </div>
+    </section>
+
+    <!-- MENSAJES -->
+    <section id="page-messages" class="hidden">
+      <div class="card card-pad">
+        <h2 class="section-title">Mensajes</h2>
+        <div id="messageContacts"></div>
+      </div>
+      <div id="chatCard" class="card hidden">
+        <div class="card-pad post-head">
+          <button class="btn" onclick="closeChat()">←</button>
+          <div id="chatAvatar" class="avatar">B</div>
+          <strong id="chatName">Conversación</strong>
+        </div>
+        <div class="chat-window">
+          <div id="chatMessages" class="chat-messages"></div>
+          <div class="chat-send">
+            <input id="messageInput" placeholder="Escribe un mensaje...">
+            <button class="btn primary" onclick="sendMessage()">Enviar</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- NOTIFICACIONES -->
+    <section id="page-notifications" class="hidden">
+      <div class="card card-pad">
+        <h2 class="section-title">Notificaciones</h2>
+        <div id="notificationsList"></div>
+      </div>
+    </section>
+
+    <!-- PERFIL -->
+    <section id="page-profile" class="hidden">
+      <div class="card">
+        <div class="profile-cover"></div>
+        <div class="profile-head">
+          <div id="profileAvatar" class="avatar">B</div>
+          <div style="flex:1;padding-bottom:8px">
+            <h2 id="profileName" style="margin:0 0 5px">Mi perfil</h2>
+            <div id="profileUsername" class="muted"></div>
+            <div id="profileBio" style="margin-top:8px"></div>
+          </div>
+          <button class="btn primary" onclick="editProfile()">Editar perfil</button>
+        </div>
+        <div class="profile-tabs">
+          <button class="active">Publicaciones</button>
+          <button onclick="comingSoon('Fotos')">Fotos</button>
+          <button onclick="comingSoon('Amigos')">Amigos</button>
+          <button onclick="comingSoon('Información')">Información</button>
+        </div>
+      </div>
+      <div id="myPosts"></div>
+    </section>
+
+    <!-- ACERCA DE -->
+    <section id="page-about" class="hidden">
+      <div class="card card-pad">
+        <h2 class="section-title">Acerca de BRIDGE SOCIAL</h2>
+        <p>BRIDGE SOCIAL es una comunidad digital para conectar personas de diferentes lugares del mundo.</p>
+        <p>Comparte publicaciones, encuentra personas y conversa con otros miembros.</p>
+        <p><strong>Creada por Daynel · Administrador</strong></p>
+        <p class="muted">Una comunidad abierta, independiente y en crecimiento.</p>
+      </div>
+    </section>
+
   </main>
 
-  <!-- DERECHA -->
-  <aside class="rightcol">
-   <div class="panel">
-    <div class="section-title">Personas que puedes conocer</div>
-    <div id="suggestions"><div class="muted small">Cargando sugerencias...</div></div>
-    <button class="secondary" style="width:100%;margin-top:10px" onclick="showPage('explore')">Explorar comunidad</button>
-   </div>
-   <div class="panel">
-    <div class="section-title">Nuestra identidad</div>
-    <div class="brand" style="font-size:15px"><div class="brand-icon" style="width:32px;height:32px">B</div> BRIDGE <span>SOCIAL</span></div>
-    <p class="small muted" style="line-height:1.7">Una comunidad para conectar sin fronteras.</p>
-    <div class="badge-admin">CREADA POR DAYNEL · ADMINISTRADOR</div>
-   </div>
+  <!-- LATERAL DERECHO -->
+  <aside class="right-sidebar">
+    <div class="card card-pad">
+      <h3 style="margin-top:0">Personas que puedes conocer</h3>
+      <div id="suggestions"><div class="muted small">Cargando sugerencias...</div></div>
+      <button class="btn full" onclick="goPage('people')">Ver más personas</button>
+    </div>
+    <div class="card card-pad">
+      <h3 style="margin-top:0">BRIDGE SOCIAL</h3>
+      <p class="muted small">Conecta. Comparte. Descubre.</p>
+      <p class="small">Creada por Daynel · Administrador</p>
+    </div>
   </aside>
- </div>
+
 </div>
 
-<div id="toast"></div>
+<nav class="mobile-nav">
+  <button class="active" data-page="home">⌂</button>
+  <button data-page="people">♙</button>
+  <button data-page="messages">✉</button>
+  <button data-page="notifications">♧</button>
+  <button data-page="profile">👤</button>
+</nav>
+
+</div>
+
+<div id="toast" class="toast hidden"></div>
 
 <script>
-/* CONFIGURACIÓN DEL PROYECTO SUPABASE */
+/* =========================================
+   CONFIGURACIÓN DE SUPABASE
+========================================= */
 const SUPABASE_URL = "https://nkveatekkwgohwawupid.supabase.co";
 const SUPABASE_KEY = "sb_publishable_mL9XinaawoAX48aopvRL9Q_iEhDWGiY";
 
-const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+const supabaseClient = window.supabase.createClient(
+  SUPABASE_URL,
+  SUPABASE_KEY
+);
 
 let currentUser = null;
-let currentProfile = null;
-let authMode = "register";
+let myProfile = null;
+let activeChatUser = null;
+let activeChatProfile = null;
+let currentPage = "home";
+let feedPosts = [];
 let searchTimer = null;
 
-/* FUNCIONES GENERALES */
-function $(id){return document.getElementById(id)}
+const $ = id => document.getElementById(id);
 
 function escapeHTML(value){
- return String(value ?? "").replace(/[&<>"']/g,function(c){
-  return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"}[c];
- });
+  return String(value ?? "").replace(/[&<>"']/g, char => ({
+    "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"
+  }[char]));
 }
 
-function initials(name){
- const words = String(name || "B").trim().split(/\s+/);
- return words.slice(0,2).map(x=>x[0] || "").join("").toUpperCase() || "B";
-}
+function avatarHTML(profile, size=""){
+  const name = profile?.nombre || profile?.usuario || "Usuario";
+  const initials = name.trim().split(/\s+/).slice(0,2).map(x=>x[0]).join("").toUpperCase() || "U";
+  const colors = ["#1877f2","#7b61ff","#e17055","#00a884","#d63384","#6c757d"];
+  let seed = 0;
+  for(let i=0;i<name.length;i++) seed += name.charCodeAt(i);
+  const color = colors[seed % colors.length];
 
-function avatarHTML(profile,extra=""){
- const name = profile?.nombre || "Usuario";
- const initial = initials(name);
- const hue = (String(profile?.id || name).split("").reduce((a,c)=>a+c.charCodeAt(0),0)*17)%360;
- return `<div class="avatar ${extra}" style="background:linear-gradient(135deg,hsl(${hue} 65% 82%),hsl(${(hue+35)%360} 55% 58%))">${escapeHTML(initial)}</div>`;
+  if(profile?.foto_url){
+    return `<div class="avatar ${size}"><img src="${escapeHTML(profile.foto_url)}" alt="Avatar"></div>`;
+  }
+  return `<div class="avatar ${size}" style="background:${color}">${escapeHTML(initials)}</div>`;
 }
 
 function toast(message){
- const el=$("toast");
- el.textContent=message;
- el.style.display="block";
- clearTimeout(toast.timer);
- toast.timer=setTimeout(()=>el.style.display="none",3200);
+  $("toast").textContent = message;
+  $("toast").classList.remove("hidden");
+  setTimeout(()=>$("toast").classList.add("hidden"),3000);
 }
 
-function showAuthMessage(message,type="error"){
- $("authMessage").innerHTML=`<div class="notice ${type}">${escapeHTML(message)}</div>`;
+function showAuthMessage(message, error=false){
+  $("authMessage").innerHTML = `<div class="notice" style="${error?'background:#ffebe9;color:#b42318':''}">${escapeHTML(message)}</div>`;
 }
 
-function dateLabel(date){
- if(!date)return "";
- const d=new Date(date);
- return d.toLocaleString("es",{dateStyle:"medium",timeStyle:"short"});
+function showLogin(){
+  $("loginForm").classList.remove("hidden");
+  $("registerForm").classList.add("hidden");
+  $("authMessage").innerHTML = "";
 }
 
-function setButtonLoading(button,loading,text){
- button.disabled=loading;
- button.textContent=loading?"Procesando...":text;
+function showRegister(){
+  $("loginForm").classList.add("hidden");
+  $("registerForm").classList.remove("hidden");
+  $("authMessage").innerHTML = "";
 }
 
-/* REGISTRO E INICIO DE SESIÓN */
-function toggleAuth(){
- authMode=authMode==="register"?"login":"register";
- $("registerFields").classList.toggle("hidden",authMode==="login");
- $("authTitle").textContent=authMode==="register"?"Bienvenido a BRIDGE SOCIAL":"Inicia sesión";
- $("authDescription").textContent=authMode==="register"
-  ?"Crea tu cuenta y conecta con personas de todo el mundo."
-  :"Entra en tu comunidad.";
- $("authSubmit").textContent=authMode==="register"?"Crear mi cuenta":"Iniciar sesión";
- $("switchText").textContent=authMode==="register"?"¿Ya tienes cuenta?":"¿Todavía no tienes cuenta?";
- $("switchButton").textContent=authMode==="register"?"Iniciar sesión":"Registrarme";
- $("authMessage").innerHTML="";
+function focusPost(){
+  $("postInput").focus();
 }
 
-async function submitAuth(){
- const email=$("authEmail").value.trim();
- const password=$("authPassword").value;
- const button=$("authSubmit");
+function comingSoon(name){
+  toast(name + ": esta función se activará en una próxima actualización.");
+}
 
- if(!email || !password){
-  showAuthMessage("Escribe tu correo y contraseña.");
-  return;
- }
- if(password.length<6){
-  showAuthMessage("La contraseña debe tener al menos 6 caracteres.");
-  return;
- }
+/* =========================================
+   REGISTRO E INICIO DE SESIÓN
+========================================= */
+$("loginBtn").addEventListener("click", login);
+$("registerBtn").addEventListener("click", register);
 
- setButtonLoading(button,true,authMode==="register"?"Crear mi cuenta":"Iniciar sesión");
+async function login(){
+  const email = $("loginEmail").value.trim();
+  const password = $("loginPassword").value;
 
- try{
-  if(authMode==="register"){
-   const nombre=$("regName").value.trim();
-   let usuario=$("regUsername").value.trim().toLowerCase();
-   usuario=usuario.replace(/[^a-z0-9_.]/g,"");
-
-   if(!nombre || !usuario){
-    showAuthMessage("Escribe tu nombre y un nombre de usuario.");
+  if(!email || !password){
+    showAuthMessage("Escribe tu correo y contraseña.",true);
     return;
-   }
-   if(usuario.length<3){
-    showAuthMessage("El nombre de usuario debe tener al menos 3 caracteres.");
-    return;
-   }
-
-   const {data,error}=await db.auth.signUp({
-    email,password,
-    options:{data:{nombre,usuario}}
-   });
-   if(error)throw error;
-
-   if(data.session){
-    toast("¡Tu cuenta ha sido creada!");
-    await loadApplication(data.session.user);
-   }else{
-    showAuthMessage("Tu cuenta se creó. Revisa si Supabase requiere confirmar el correo para entrar.","success");
-   }
-  }else{
-   const {data,error}=await db.auth.signInWithPassword({email,password});
-   if(error)throw error;
-   await loadApplication(data.user);
   }
- }catch(error){
-  showAuthMessage(error.message || "No se pudo completar la operación.");
- }finally{
-  button.disabled=false;
-  button.textContent=authMode==="register"?"Crear mi cuenta":"Iniciar sesión";
- }
+
+  $("loginBtn").disabled = true;
+  $("loginBtn").textContent = "Entrando...";
+
+  const {error} = await supabaseClient.auth.signInWithPassword({email,password});
+
+  $("loginBtn").disabled = false;
+  $("loginBtn").textContent = "Entrar";
+
+  if(error) showAuthMessage(error.message,true);
+}
+
+async function register(){
+  const nombre = $("regName").value.trim();
+  const usuario = $("regUsername").value.trim().toLowerCase().replace(/^@/,"");
+  const email = $("regEmail").value.trim();
+  const password = $("regPassword").value;
+
+  if(!nombre || !usuario || !email || !password){
+    showAuthMessage("Completa todos los campos.",true);
+    return;
+  }
+  if(!/^[a-z0-9_.]{3,24}$/.test(usuario)){
+    showAuthMessage("El usuario debe tener entre 3 y 24 caracteres: letras, números, punto o guion bajo.",true);
+    return;
+  }
+  if(password.length < 6){
+    showAuthMessage("La contraseña debe tener al menos 6 caracteres.",true);
+    return;
+  }
+
+  $("registerBtn").disabled = true;
+  $("registerBtn").textContent = "Creando cuenta...";
+
+  const {data,error} = await supabaseClient.auth.signUp({
+    email,
+    password,
+    options:{
+      data:{nombre,usuario}
+    }
+  });
+
+  $("registerBtn").disabled = false;
+  $("registerBtn").textContent = "Registrarme gratis";
+
+  if(error){
+    showAuthMessage(error.message,true);
+    return;
+  }
+
+  if(data.session){
+    toast("¡Cuenta creada correctamente!");
+  }else{
+    showAuthMessage("Cuenta creada. Si Supabase solicita confirmar tu correo, revisa tu bandeja de entrada.");
+  }
 }
 
 async function logout(){
- const {error}=await db.auth.signOut();
- if(error){toast(error.message);return}
- currentUser=null;
- currentProfile=null;
- $("appScreen").classList.add("hidden");
- $("authScreen").classList.remove("hidden");
- toast("Has cerrado sesión.");
+  await supabaseClient.auth.signOut();
+  currentUser = null;
+  myProfile = null;
+  $("app").classList.add("hidden");
+  $("authScreen").classList.remove("hidden");
+  showLogin();
 }
 
-/* PERFIL Y SESIÓN */
-async function loadProfile(){
- const {data,error}=await db.from("perfiles")
-  .select("*").eq("id",currentUser.id).maybeSingle();
-
- if(error)throw error;
-
- if(!data){
-  throw new Error("No encontramos tu perfil. Comprueba que se haya creado en la tabla perfiles de Supabase.");
- }
- currentProfile=data;
- return data;
-}
-
-async function loadApplication(user){
- currentUser=user;
- try{
-  await loadProfile();
+/* =========================================
+   INICIO DE LA APLICACIÓN
+========================================= */
+async function startApp(user){
+  currentUser = user;
   $("authScreen").classList.add("hidden");
-  $("appScreen").classList.remove("hidden");
+  $("app").classList.remove("hidden");
+
+  await loadMyProfile();
+
+  if(!myProfile){
+    toast("No se pudo cargar tu perfil. Comprueba los permisos de la tabla perfiles.");
+    return;
+  }
+
   updateProfileUI();
   await loadFeed();
-  await loadMyPosts();
   await loadSuggestions();
-  showPage("home");
- }catch(error){
-  $("appScreen").classList.add("hidden");
-  $("authScreen").classList.remove("hidden");
-  showAuthMessage(error.message || "No se pudo cargar el perfil.");
- }
+}
+
+async function loadMyProfile(){
+  const {data,error} = await supabaseClient
+    .from("perfiles")
+    .select("*")
+    .eq("id",currentUser.id)
+    .maybeSingle();
+
+  if(error){
+    console.error(error);
+    myProfile = null;
+    return;
+  }
+
+  myProfile = data;
 }
 
 function updateProfileUI(){
- if(!currentProfile)return;
- const p=currentProfile;
- $("sideAvatar").innerHTML=avatarHTML(p).innerHTML;
- $("composerAvatar").innerHTML=avatarHTML(p).innerHTML;
- $("profileAvatar").innerHTML=avatarHTML(p,"large").innerHTML;
- $("sideName").textContent=p.nombre || "Usuario";
- $("sideUsername").textContent="@"+(p.usuario || "usuario");
- $("composerName").textContent=p.nombre || "Usuario";
- $("profileName").textContent=p.nombre || "Usuario";
- $("profileUsername").textContent="@"+(p.usuario || "usuario");
- $("profileBio").textContent=p.biografia || "Todavía no has escrito una biografía.";
- $("editName").value=p.nombre || "";
- $("editBio").value=p.biografia || "";
+  if(!myProfile) return;
+
+  $("topAvatar").outerHTML = avatarHTML(myProfile);
+  $("topAvatar").id = "topAvatar";
+
+  $("sideAvatar").outerHTML = avatarHTML(myProfile);
+  $("sideAvatar").id = "sideAvatar";
+
+  $("composerAvatar").outerHTML = avatarHTML(myProfile);
+  $("composerAvatar").id = "composerAvatar";
+
+  $("topName").textContent = myProfile.nombre || "Usuario";
+  $("sideName").textContent = myProfile.nombre || "Mi perfil";
+
+  $("profileAvatar").outerHTML = avatarHTML(myProfile);
+  $("profileAvatar").id = "profileAvatar";
+
+  $("profileName").textContent = myProfile.nombre || "Usuario";
+  $("profileUsername").textContent = "@" + (myProfile.usuario || "");
+  $("profileBio").textContent = myProfile.biografia || "Todavía no has añadido una biografía.";
 }
 
-/* NAVEGACIÓN */
-function showPage(page){
- ["home","explore","profile","about"].forEach(name=>{
-  $("page-"+name).classList.toggle("hidden",name!==page);
- });
- document.querySelectorAll(".navbtn").forEach(btn=>{
-  btn.classList.toggle("active",btn.dataset.page===page);
- });
- if(page==="profile")loadMyPosts();
- if(page==="explore")$("exploreSearch").focus();
- window.scrollTo({top:0,behavior:"smooth"});
+/* =========================================
+   NAVEGACIÓN
+========================================= */
+function goPage(page){
+  currentPage = page;
+
+  ["home","people","messages","notifications","profile","about"].forEach(name=>{
+    const section = $("page-"+name);
+    if(section) section.classList.toggle("hidden",name!==page);
+  });
+
+  document.querySelectorAll("[data-page]").forEach(button=>{
+    button.classList.toggle("active",button.dataset.page===page);
+  });
+
+  if(page==="people") searchPeople($("peopleSearch").value);
+  if(page==="messages") loadMessageContacts();
+  if(page==="notifications") loadNotifications();
+  if(page==="profile") loadMyPosts();
+
+  window.scrollTo({top:0,behavior:"smooth"});
 }
 
-/* PUBLICACIONES */
+document.querySelectorAll("[data-page]").forEach(button=>{
+  button.addEventListener("click",()=>goPage(button.dataset.page));
+});
+
+function showAbout(){
+  goPage("about");
+}
+
+/* =========================================
+   PUBLICACIONES Y FEED
+========================================= */
 async function createPost(){
- const content=$("postContent").value.trim();
- if(!content){toast("Escribe algo antes de publicar.");return}
- if(content.length>5000){toast("La publicación es demasiado larga.");return}
+  const contenido = $("postInput").value.trim();
 
- const {error}=await db.from("publicaciones").insert({
-  usuario_id:currentUser.id,
-  contenido:content
- });
+  if(!contenido){
+    toast("Escribe algo antes de publicar.");
+    return;
+  }
 
- if(error){toast("No se pudo publicar: "+error.message);return}
- $("postContent").value="";
- toast("¡Publicación compartida!");
- await loadFeed();
- await loadMyPosts();
-}
+  const {error} = await supabaseClient
+    .from("publicaciones")
+    .insert({
+      usuario_id:currentUser.id,
+      contenido
+    });
 
-async function getProfiles(ids){
- const unique=[...new Set(ids.filter(Boolean))];
- if(!unique.length)return {};
- const {data,error}=await db.from("perfiles").select("*").in("id",unique);
- if(error)throw error;
- const map={};
- (data||[]).forEach(p=>map[p.id]=p);
- return map;
+  if(error){
+    toast("No se pudo publicar: "+error.message);
+    return;
+  }
+
+  $("postInput").value = "";
+  toast("¡Publicación compartida!");
+  await loadFeed();
 }
 
 async function loadFeed(){
- const feed=$("feed");
- feed.innerHTML='<div class="loading">Cargando publicaciones...</div>';
+  $("feed").innerHTML = '<div class="card empty">Cargando publicaciones...</div>';
 
- const {data:posts,error}=await db.from("publicaciones")
-  .select("*").order("creado_en",{ascending:false}).limit(50);
+  const {data:posts,error} = await supabaseClient
+    .from("publicaciones")
+    .select("*")
+    .order("creado_en",{ascending:false})
+    .limit(40);
 
- if(error){
-  feed.innerHTML=`<div class="empty">No se pudo cargar el feed: ${escapeHTML(error.message)}</div>`;
-  return;
- }
- if(!posts?.length){
-  feed.innerHTML='<div class="panel empty">Todavía no hay publicaciones. ¡Sé la primera persona en compartir algo!</div>';
-  return;
- }
+  if(error){
+    $("feed").innerHTML = '<div class="card empty">No se pudieron cargar las publicaciones.</div>';
+    console.error(error);
+    return;
+  }
 
- try{
-  const profiles=await getProfiles(posts.map(p=>p.usuario_id));
-  const postIds=posts.map(p=>p.id);
+  feedPosts = posts || [];
 
-  const [likesResult,commentsResult]=await Promise.all([
-   db.from("likes").select("publicacion_id,usuario_id").in("publicacion_id",postIds),
-   db.from("comentarios").select("*").in("publicacion_id",postIds).order("creado_en",{ascending:true})
+  if(!feedPosts.length){
+    $("feed").innerHTML = '<div class="card empty">Todavía no hay publicaciones. ¡Sé la primera persona en compartir algo!</div>';
+    return;
+  }
+
+  const userIds = [...new Set(feedPosts.map(p=>p.usuario_id))];
+  const postIds = feedPosts.map(p=>p.id);
+
+  const [profilesResult,likesResult,commentsResult] = await Promise.all([
+    supabaseClient.from("perfiles").select("*").in("id",userIds),
+    supabaseClient.from("likes").select("*").in("publicacion_id",postIds),
+    supabaseClient.from("comentarios").select("*").in("publicacion_id",postIds).order("creado_en",{ascending:true})
   ]);
 
-  if(likesResult.error)throw likesResult.error;
-  if(commentsResult.error)throw commentsResult.error;
+  const profiles = {};
+  (profilesResult.data||[]).forEach(p=>profiles[p.id]=p);
 
-  const likes=likesResult.data||[];
-  const comments=commentsResult.data||[];
-  const commentProfiles=await getProfiles(comments.map(c=>c.usuario_id));
+  const likes = likesResult.data || [];
+  const comments = commentsResult.data || [];
 
-  feed.innerHTML=posts.map(post=>{
-   const author=profiles[post.usuario_id]||{nombre:"Usuario",usuario:"usuario"};
-   const postLikes=likes.filter(l=>l.publicacion_id===post.id);
-   const liked=postLikes.some(l=>l.usuario_id===currentUser.id);
-   const postComments=comments.filter(c=>c.publicacion_id===post.id);
+  const commentUserIds = [...new Set(comments.map(c=>c.usuario_id))];
+  let commentProfiles = {};
 
-   return renderPost(post,author,postLikes.length,liked,postComments,commentProfiles);
+  if(commentUserIds.length){
+    const result = await supabaseClient.from("perfiles").select("*").in("id",commentUserIds);
+    (result.data||[]).forEach(p=>commentProfiles[p.id]=p);
+  }
+
+  $("feed").innerHTML = feedPosts.map(post=>{
+    const profile = profiles[post.usuario_id] || {nombre:"Usuario"};
+    const postLikes = likes.filter(l=>l.publicacion_id===post.id);
+    const postComments = comments.filter(c=>c.publicacion_id===post.id);
+    const liked = postLikes.some(l=>l.usuario_id===currentUser.id);
+
+    return `
+      <article class="card card-pad">
+        <div class="post-head">
+          ${avatarHTML(profile)}
+          <div style="flex:1">
+            <div class="post-author">${escapeHTML(profile.nombre||"Usuario")}</div>
+            <div class="post-date">${formatDate(post.creado_en)} · 🌐</div>
+          </div>
+          ${post.usuario_id===currentUser.id
+            ? `<button class="btn" onclick="deletePost('${post.id}')">⋯</button>`:""}
+        </div>
+
+        <div class="post-content">${escapeHTML(post.contenido)}</div>
+
+        <div class="post-stats">
+          <span>👍 ${postLikes.length} Me gusta</span>
+          <span>${postComments.length} comentarios</span>
+        </div>
+
+        <div class="post-actions">
+          <button class="${liked?'liked':''}" onclick="toggleLike('${post.id}',${liked})">${liked?'👍 Te gusta':'👍 Me gusta'}</button>
+          <button onclick="focusComment('${post.id}')">💬 Comentar</button>
+          <button onclick="sharePost('${post.id}')">↗ Compartir</button>
+        </div>
+
+        <div id="comments-${post.id}">
+          ${postComments.slice(-5).map(comment=>{
+            const cp = commentProfiles[comment.usuario_id] || {nombre:"Usuario"};
+            return `<div class="comment-line">
+              ${avatarHTML(cp)}
+              <div class="comment-bubble">
+                <strong>${escapeHTML(cp.nombre||"Usuario")}</strong>
+                <div>${escapeHTML(comment.contenido)}</div>
+              </div>
+            </div>`;
+          }).join("")}
+        </div>
+
+        <div class="comment-box">
+          <input id="commentInput-${post.id}" placeholder="Escribe un comentario..." onkeydown="if(event.key==='Enter')addComment('${post.id}')">
+          <button class="btn primary" onclick="addComment('${post.id}')">Enviar</button>
+        </div>
+      </article>`;
   }).join("");
- }catch(error){
-  feed.innerHTML=`<div class="empty">Error al mostrar las publicaciones: ${escapeHTML(error.message)}</div>`;
- }
 }
 
-function renderPost(post,author,likeCount,liked,comments,commentProfiles){
- const isMine=post.usuario_id===currentUser.id;
- const commentHTML=comments.map(c=>{
-  const p=commentProfiles[c.usuario_id]||{nombre:"Usuario"};
-  return `<div class="comment-item">
-   ${avatarHTML(p)}
-   <div class="comment-bubble">
-    <strong>${escapeHTML(p.nombre)}</strong>
-    <p>${escapeHTML(c.contenido)}</p>
-   </div>
-  </div>`;
- }).join("");
-
- return `<article class="panel post" id="post-${escapeHTML(post.id)}">
-  <div class="post-head">
-   ${avatarHTML(author)}
-   <div class="post-user">
-    <strong>${escapeHTML(author.nombre||"Usuario")}</strong>
-    <small>@${escapeHTML(author.usuario||"usuario")} · ${escapeHTML(dateLabel(post.creado_en))}</small>
-   </div>
-   ${isMine?`<button class="secondary small" onclick="deletePost('${escapeHTML(post.id)}')">Eliminar</button>`:""}
-  </div>
-  <div class="post-content">${escapeHTML(post.contenido)}</div>
-  <div class="post-stats">${likeCount} Me gusta · ${comments.length} comentarios</div>
-  <div class="post-actions">
-   <button class="action ${liked?"liked":""}" onclick="toggleLike('${escapeHTML(post.id)}')">${liked?"♥ Te gusta":"♡ Me gusta"}</button>
-   <button class="action" onclick="toggleComments('${escapeHTML(post.id)}')">▤ Comentar</button>
-  </div>
-  <div class="comment-area" id="comments-${escapeHTML(post.id)}">
-   ${commentHTML}
-   <div class="comment-form">
-    <input class="field" id="comment-input-${escapeHTML(post.id)}" maxlength="1000" placeholder="Escribe un comentario...">
-    <button class="primary" onclick="addComment('${escapeHTML(post.id)}')">Enviar</button>
-   </div>
-  </div>
- </article>`;
+function formatDate(value){
+  if(!value) return "Ahora";
+  const date = new Date(value);
+  return date.toLocaleString("es",{dateStyle:"short",timeStyle:"short"});
 }
 
-function toggleComments(id){
- const el=$("comments-"+id);
- if(el)el.classList.toggle("hidden");
-}
-
-async function toggleLike(postId){
- const {data:existing,error:findError}=await db.from("likes")
-  .select("id").eq("publicacion_id",postId).eq("usuario_id",currentUser.id).maybeSingle();
-
- if(findError){toast(findError.message);return}
-
- if(existing){
-  const {error}=await db.from("likes").delete().eq("id",existing.id);
-  if(error){toast(error.message);return}
- }else{
-  const {error}=await db.from("likes").insert({
-   publicacion_id:postId,usuario_id:currentUser.id
-  });
-  if(error){toast(error.message);return}
- }
- await loadFeed();
+async function toggleLike(postId,alreadyLiked){
+  if(alreadyLiked){
+    const {error} = await supabaseClient
+      .from("likes")
+      .delete()
+      .eq("publicacion_id",postId)
+      .eq("usuario_id",currentUser.id);
+    if(error){toast(error.message);return;}
+  }else{
+    const {error} = await supabaseClient
+      .from("likes")
+      .insert({publicacion_id:postId,usuario_id:currentUser.id});
+    if(error){toast(error.message);return;}
+  }
+  await loadFeed();
 }
 
 async function addComment(postId){
- const input=$("comment-input-"+postId);
- const contenido=input.value.trim();
- if(!contenido){toast("Escribe un comentario.");return}
+  const input = $("commentInput-"+postId);
+  const contenido = input.value.trim();
+  if(!contenido) return;
 
- const {error}=await db.from("comentarios").insert({
-  publicacion_id:postId,
-  usuario_id:currentUser.id,
-  contenido
- });
- if(error){toast("No se pudo comentar: "+error.message);return}
- toast("Comentario publicado.");
- await loadFeed();
- const area=$("comments-"+postId);
- if(area)area.classList.remove("hidden");
+  const {error} = await supabaseClient
+    .from("comentarios")
+    .insert({
+      publicacion_id:postId,
+      usuario_id:currentUser.id,
+      contenido
+    });
+
+  if(error){toast("No se pudo comentar: "+error.message);return;}
+
+  await loadFeed();
+}
+
+function focusComment(postId){
+  const input = $("commentInput-"+postId);
+  if(input) input.focus();
 }
 
 async function deletePost(postId){
- if(!confirm("¿Quieres eliminar esta publicación?"))return;
- const {error}=await db.from("publicaciones").delete()
-  .eq("id",postId).eq("usuario_id",currentUser.id);
- if(error){toast(error.message);return}
- toast("Publicación eliminada.");
- await loadFeed();
- await loadMyPosts();
+  if(!confirm("¿Quieres eliminar esta publicación?")) return;
+
+  const {error} = await supabaseClient
+    .from("publicaciones")
+    .delete()
+    .eq("id",postId)
+    .eq("usuario_id",currentUser.id);
+
+  if(error){toast(error.message);return;}
+  toast("Publicación eliminada.");
+  await loadFeed();
 }
 
-/* PERFIL PROPIO */
+async function sharePost(postId){
+  const url = location.href.split("#")[0] + "#publicacion-" + postId;
+  if(navigator.share){
+    try{
+      await navigator.share({title:"BRIDGE SOCIAL",text:"Mira esta publicación",url});
+    }catch(e){}
+  }else if(navigator.clipboard){
+    await navigator.clipboard.writeText(url);
+    toast("Enlace copiado.");
+  }else{
+    toast("Comparte el enlace de BRIDGE SOCIAL.");
+  }
+}
+
+/* =========================================
+   PERFIL
+========================================= */
+async function editProfile(){
+  const nombre = prompt("Tu nombre:",myProfile.nombre||"");
+  if(nombre===null) return;
+
+  const biografia = prompt("Tu biografía:",myProfile.biografia||"");
+  if(biografia===null) return;
+
+  const {error} = await supabaseClient
+    .from("perfiles")
+    .update({
+      nombre:nombre.trim(),
+      biografia:biografia.trim(),
+      actualizado_en:new Date().toISOString()
+    })
+    .eq("id",currentUser.id);
+
+  if(error){toast("No se pudo actualizar: "+error.message);return;}
+
+  await loadMyProfile();
+  updateProfileUI();
+  toast("Perfil actualizado.");
+}
+
 async function loadMyPosts(){
- if(!currentUser)return;
- const box=$("myPosts");
- const {data:posts,error}=await db.from("publicaciones")
-  .select("*").eq("usuario_id",currentUser.id)
-  .order("creado_en",{ascending:false}).limit(50);
+  if(!myProfile) return;
 
- if(error){box.innerHTML=`<div class="empty">${escapeHTML(error.message)}</div>`;return}
+  const {data,error} = await supabaseClient
+    .from("publicaciones")
+    .select("*")
+    .eq("usuario_id",currentUser.id)
+    .order("creado_en",{ascending:false});
 
- $("sidePosts").textContent=posts.length;
- $("profilePosts").textContent=posts.length;
+  if(error){
+    $("myPosts").innerHTML='<div class="card empty">No se pudieron cargar tus publicaciones.</div>';
+    return;
+  }
 
- if(!posts.length){
-  box.innerHTML='<div class="panel empty">Todavía no has publicado nada.</div>';
-  return;
- }
+  if(!data?.length){
+    $("myPosts").innerHTML='<div class="card empty">Todavía no has publicado nada.</div>';
+    return;
+  }
 
- const profiles={[currentUser.id]:currentProfile};
- const ids=posts.map(p=>p.id);
- const [likesResult,commentsResult]=await Promise.all([
-  db.from("likes").select("publicacion_id,usuario_id").in("publicacion_id",ids),
-  db.from("comentarios").select("*").in("publicacion_id",ids).order("creado_en",{ascending:true})
- ]);
- if(likesResult.error||commentsResult.error){
-  box.innerHTML='<div class="empty">No se pudieron cargar tus publicaciones.</div>';return;
- }
- const comments=commentsResult.data||[];
- const commentProfiles=await getProfiles(comments.map(c=>c.usuario_id));
- const likes=likesResult.data||[];
-
- box.innerHTML=posts.map(post=>renderPost(
-  post,profiles[currentUser.id],
-  likes.filter(l=>l.publicacion_id===post.id).length,
-  likes.some(l=>l.publicacion_id===post.id&&l.usuario_id===currentUser.id),
-  comments.filter(c=>c.publicacion_id===post.id),
-  commentProfiles
- )).join("");
+  $("myPosts").innerHTML = data.map(post=>`
+    <div class="card card-pad">
+      <div class="post-head">
+        ${avatarHTML(myProfile)}
+        <div><strong>${escapeHTML(myProfile.nombre)}</strong><div class="post-date">${formatDate(post.creado_en)}</div></div>
+      </div>
+      <div class="post-content">${escapeHTML(post.contenido)}</div>
+      <button class="btn" onclick="deletePost('${post.id}').then(loadMyPosts)">Eliminar publicación</button>
+    </div>
+  `).join("");
 }
 
-function openEditProfile(){
- $("editProfileBox").classList.remove("hidden");
- $("editName").value=currentProfile.nombre||"";
- $("editBio").value=currentProfile.biografia||"";
+/* =========================================
+   BÚSQUEDA Y SEGUIDORES
+========================================= */
+$("globalSearch").addEventListener("input",e=>{
+  clearTimeout(searchTimer);
+  searchTimer = setTimeout(()=>{
+    $("peopleSearch").value = e.target.value;
+    goPage("people");
+  },450);
+});
+
+$("peopleSearch").addEventListener("input",e=>{
+  clearTimeout(searchTimer);
+  searchTimer = setTimeout(()=>searchPeople(e.target.value),350);
+});
+
+async function searchPeople(term=""){
+  if(!currentUser) return;
+
+  let query = supabaseClient
+    .from("perfiles")
+    .select("*")
+    .neq("id",currentUser.id)
+    .limit(30);
+
+  const clean = term.trim().replace(/[,%()]/g," ");
+  if(clean){
+    query = query.or(`nombre.ilike.%${clean}%,usuario.ilike.%${clean}%`);
+  }
+
+  const {data,error} = await query;
+
+  if(error){
+    $("peopleResults").innerHTML='<div class="empty">No se pudo realizar la búsqueda.</div>';
+    return;
+  }
+
+  await renderPeople(data||[],"peopleResults");
 }
 
-async function saveProfile(){
- const nombre=$("editName").value.trim();
- const biografia=$("editBio").value.trim();
+async function renderPeople(people,containerId){
+  if(!people.length){
+    $(containerId).innerHTML='<div class="empty">No se encontraron personas.</div>';
+    return;
+  }
 
- if(!nombre){toast("El nombre no puede estar vacío.");return}
- const {data,error}=await db.from("perfiles").update({
-  nombre,biografia,actualizado_en:new Date().toISOString()
- }).eq("id",currentUser.id).select().single();
+  const ids = people.map(p=>p.id);
+  const {data:follows} = await supabaseClient
+    .from("seguidores")
+    .select("*")
+    .eq("seguidor_id",currentUser.id)
+    .in("seguido_id",ids);
 
- if(error){toast("No se pudo guardar: "+error.message);return}
- currentProfile=data;
- updateProfileUI();
- $("editProfileBox").classList.add("hidden");
- toast("Perfil actualizado.");
+  const following = new Set((follows||[]).map(f=>f.seguido_id));
+
+  $(containerId).innerHTML = people.map(person=>`
+    <div class="person-row">
+      ${avatarHTML(person)}
+      <div class="person-info">
+        <strong>${escapeHTML(person.nombre||"Usuario")}</strong>
+        <small>@${escapeHTML(person.usuario||"usuario")}</small>
+      </div>
+      <button class="btn ${following.has(person.id)?'':'primary'}"
+        onclick="toggleFollow('${person.id}',${following.has(person.id)});">
+        ${following.has(person.id)?"Siguiendo":"Seguir"}
+      </button>
+      <button class="btn" onclick="openChat('${person.id}')">Mensaje</button>
+    </div>
+  `).join("");
 }
 
-/* SEGUIDORES */
-async function followUser(userId){
- if(userId===currentUser.id)return;
+async function toggleFollow(userId,alreadyFollowing){
+  if(alreadyFollowing){
+    const {error} = await supabaseClient
+      .from("seguidores")
+      .delete()
+      .eq("seguidor_id",currentUser.id)
+      .eq("seguido_id",userId);
+    if(error){toast(error.message);return;}
+  }else{
+    const {error} = await supabaseClient
+      .from("seguidores")
+      .insert({seguidor_id:currentUser.id,seguido_id:userId});
+    if(error){toast(error.message);return;}
+  }
 
- const {data:existing,error:findError}=await db.from("seguidores")
-  .select("id").eq("seguidor_id",currentUser.id)
-  .eq("seguido_id",userId).maybeSingle();
-
- if(findError){toast(findError.message);return}
-
- if(existing){
-  const {error}=await db.from("seguidores").delete().eq("id",existing.id);
-  if(error){toast(error.message);return}
-  toast("Has dejado de seguir a esta persona.");
- }else{
-  const {error}=await db.from("seguidores").insert({
-   seguidor_id:currentUser.id,seguido_id:userId
-  });
-  if(error){toast(error.message);return}
-  toast("Ahora sigues a esta persona.");
- }
- await searchPeople($("globalSearch").value);
- await loadSuggestions();
- await loadSocialStats();
-}
-
-async function loadSocialStats(){
- const [followers,following]=await Promise.all([
-  db.from("seguidores").select("id",{count:"exact",head:true}).eq("seguido_id",currentUser.id),
-  db.from("seguidores").select("id",{count:"exact",head:true}).eq("seguidor_id",currentUser.id)
- ]);
- $("sideFollowers").textContent=followers.count||0;
- $("sideFollowing").textContent=following.count||0;
- $("profileFollowers").textContent=followers.count||0;
- $("profileFollowing").textContent=following.count||0;
-}
-
-/* BUSCADOR */
-function searchPeople(query){
- clearTimeout(searchTimer);
- searchTimer=setTimeout(()=>performSearch(query),350);
-}
-
-async function performSearch(query){
- const q=query.trim();
- const box=$("peopleResults");
- if(!q){
-  if(box)box.innerHTML='<div class="empty">Escribe para buscar personas.</div>';
-  return;
- }
-
- if(box)box.innerHTML='<div class="loading">Buscando...</div>';
-
- const {data,error}=await db.from("perfiles")
-  .select("*").or(`nombre.ilike.%${q.replace(/[%_]/g,"")}%,usuario.ilike.%${q.replace(/[%_]/g,"")}%`)
-  .limit(20);
-
- if(error){
-  if(box)box.innerHTML=`<div class="empty">${escapeHTML(error.message)}</div>`;
-  return;
- }
-
- const people=(data||[]).filter(p=>p.id!==currentUser.id);
- if(box){
-  box.innerHTML=people.length?await renderPeople(people):
-   '<div class="empty">No encontramos personas con ese nombre.</div>';
- }
-}
-
-async function renderPeople(people){
- const ids=people.map(p=>p.id);
- const {data:follows,error}=await db.from("seguidores").select("seguido_id")
-  .eq("seguidor_id",currentUser.id).in("seguido_id",ids);
- if(error)throw error;
- const following=new Set((follows||[]).map(f=>f.seguido_id));
-
- return people.map(p=>`
-  <div class="search-result">
-   ${avatarHTML(p)}
-   <div class="person-info">
-    <strong>${escapeHTML(p.nombre||"Usuario")}</strong>
-    <small>@${escapeHTML(p.usuario||"usuario")}</small>
-   </div>
-   <button class="secondary" onclick="followUser('${escapeHTML(p.id)}')">
-    ${following.has(p.id)?"Siguiendo":"Seguir"}
-   </button>
-  </div>
- `).join("");
+  toast(alreadyFollowing?"Has dejado de seguir a esta persona.":"Ahora sigues a esta persona.");
+  if(currentPage==="people") searchPeople($("peopleSearch").value);
+  loadSuggestions();
 }
 
 async function loadSuggestions(){
- const box=$("suggestions");
- const {data,error}=await db.from("perfiles").select("*")
-  .neq("id",currentUser.id).limit(5);
+  const {data,error} = await supabaseClient
+    .from("perfiles")
+    .select("*")
+    .neq("id",currentUser.id)
+    .limit(5);
 
- if(error){box.innerHTML='<div class="muted small">No hay sugerencias disponibles.</div>';return}
- if(!data?.length){box.innerHTML='<div class="muted small">Invita a tus amigos a unirse.</div>';return}
+  if(error || !data?.length){
+    $("suggestions").innerHTML='<div class="muted small">Todavía no hay sugerencias.</div>';
+    return;
+  }
 
- const ids=data.map(p=>p.id);
- const {data:follows}=await db.from("seguidores").select("seguido_id")
-  .eq("seguidor_id",currentUser.id).in("seguido_id",ids);
- const following=new Set((follows||[]).map(f=>f.seguido_id));
-
- box.innerHTML=data.map(p=>`
-  <div class="person">
-   ${avatarHTML(p)}
-   <div class="person-info">
-    <strong>${escapeHTML(p.nombre||"Usuario")}</strong>
-    <small>@${escapeHTML(p.usuario||"usuario")}</small>
-   </div>
-   <button class="secondary" onclick="followUser('${escapeHTML(p.id)}')">
-    ${following.has(p.id)?"✓":"+"}
-   </button>
-  </div>
- `).join("");
+  await renderPeople(data,"suggestions");
 }
 
-/* ARRANQUE */
-async function startApp(){
- const {data:{session}}=await db.auth.getSession();
- if(session?.user){
-  await loadApplication(session.user);
- }else{
-  $("authScreen").classList.remove("hidden");
-  $("appScreen").classList.add("hidden");
- }
+/* =========================================
+   MENSAJES PRIVADOS
+========================================= */
+async function loadMessageContacts(){
+  const {data,error} = await supabaseClient
+    .from("mensajes")
+    .select("*")
+    .or(`remitente_id.eq.${currentUser.id},destinatario_id.eq.${currentUser.id}`)
+    .order("creado_en",{ascending:false})
+    .limit(100);
+
+  if(error){
+    $("messageContacts").innerHTML='<div class="empty">No se pudieron cargar los mensajes. Revisa las políticas RLS de mensajes.</div>';
+    return;
+  }
+
+  const ids = [...new Set((data||[]).map(m=>
+    m.remitente_id===currentUser.id ? m.destinatario_id : m.remitente_id
+  ))];
+
+  if(!ids.length){
+    $("messageContacts").innerHTML='<div class="empty">Todavía no tienes conversaciones. Busca personas y pulsa Mensaje.</div>';
+    return;
+  }
+
+  const {data:profiles} = await supabaseClient
+    .from("perfiles")
+    .select("*")
+    .in("id",ids);
+
+  const map = {};
+  (profiles||[]).forEach(p=>map[p.id]=p);
+
+  $("messageContacts").innerHTML = ids.map(id=>{
+    const p = map[id] || {nombre:"Usuario"};
+    const last = data.find(m=>m.remitente_id===id || m.destinatario_id===id);
+    return `
+      <div class="message-row" onclick="openChat('${id}')">
+        ${avatarHTML(p)}
+        <div class="person-info">
+          <strong>${escapeHTML(p.nombre)}</strong>
+          <small>${escapeHTML(last?.contenido||"Abrir conversación")}</small>
+        </div>
+        <span>›</span>
+      </div>`;
+  }).join("");
 }
 
-db.auth.onAuthStateChange((event,session)=>{
- if(event==="SIGNED_OUT"){
-  $("appScreen").classList.add("hidden");
-  $("authScreen").classList.remove("hidden");
- }
+async function openChat(userId){
+  const {data:profile,error} = await supabaseClient
+    .from("perfiles")
+    .select("*")
+    .eq("id",userId)
+    .maybeSingle();
+
+  if(error || !profile){
+    toast("No se pudo abrir el perfil.");
+    return;
+  }
+
+  activeChatUser = userId;
+  activeChatProfile = profile;
+
+  $("chatCard").classList.remove("hidden");
+  $("chatAvatar").outerHTML = avatarHTML(profile);
+  $("chatAvatar").id = "chatAvatar";
+  $("chatName").textContent = profile.nombre || "Usuario";
+
+  await loadChatMessages();
+  $("chatCard").scrollIntoView({behavior:"smooth",block:"start"});
+}
+
+async function loadChatMessages(){
+  if(!activeChatUser) return;
+
+  const {data,error} = await supabaseClient
+    .from("mensajes")
+    .select("*")
+    .or(`and(remitente_id.eq.${currentUser.id},destinatario_id.eq.${activeChatUser}),and(remitente_id.eq.${activeChatUser},destinatario_id.eq.${currentUser.id})`)
+    .order("creado_en",{ascending:true})
+    .limit(100);
+
+  if(error){
+    $("chatMessages").innerHTML='<div class="empty">No se pudieron cargar los mensajes.</div>';
+    return;
+  }
+
+  $("chatMessages").innerHTML = (data||[]).map(m=>`
+    <div class="bubble ${m.remitente_id===currentUser.id?'mine':''}">
+      ${escapeHTML(m.contenido)}
+      <div style="font-size:10px;opacity:.7;margin-top:5px">${formatDate(m.creado_en)}</div>
+    </div>
+  `).join("") || '<div class="empty">Inicia la conversación.</div>';
+
+  $("chatMessages").scrollTop = $("chatMessages").scrollHeight;
+
+  const unread = (data||[]).filter(m=>
+    m.destinatario_id===currentUser.id && !m.leido
+  );
+
+  for(const message of unread){
+    await supabaseClient.from("mensajes")
+      .update({leido:true})
+      .eq("id",message.id);
+  }
+}
+
+async function sendMessage(){
+  const contenido = $("messageInput").value.trim();
+  if(!contenido || !activeChatUser) return;
+
+  const {error} = await supabaseClient
+    .from("mensajes")
+    .insert({
+      remitente_id:currentUser.id,
+      destinatario_id:activeChatUser,
+      contenido
+    });
+
+  if(error){
+    toast("No se pudo enviar el mensaje: "+error.message);
+    return;
+  }
+
+  $("messageInput").value = "";
+  await loadChatMessages();
+}
+
+$("messageInput").addEventListener("keydown",e=>{
+  if(e.key==="Enter") sendMessage();
 });
 
-startApp();
+function closeChat(){
+  activeChatUser = null;
+  activeChatProfile = null;
+  $("chatCard").classList.add("hidden");
+  loadMessageContacts();
+}
+
+/* =========================================
+   NOTIFICACIONES
+========================================= */
+async function loadNotifications(){
+  const {data,error} = await supabaseClient
+    .from("notificaciones")
+    .select("*")
+    .eq("usuario_id",currentUser.id)
+    .order("creado_en",{ascending:false})
+    .limit(50);
+
+  if(error){
+    $("notificationsList").innerHTML='<div class="empty">No se pudieron cargar las notificaciones.</div>';
+    return;
+  }
+
+  if(!data?.length){
+    $("notificationsList").innerHTML='<div class="empty">No tienes notificaciones todavía.</div>';
+    return;
+  }
+
+  $("notificationsList").innerHTML = data.map(n=>`
+    <div class="person-row">
+      <div class="avatar" style="background:#1877f2">🔔</div>
+      <div class="person-info">
+        <strong>${escapeHTML(n.mensaje||"Nueva notificación")}</strong>
+        <small>${formatDate(n.creado_en)}</small>
+      </div>
+      ${!n.leida?'<span style="color:#1877f2">●</span>':''}
+    </div>
+  `).join("");
+
+  await supabaseClient.from("notificaciones")
+    .update({leida:true})
+    .eq("usuario_id",currentUser.id)
+    .eq("leida",false);
+}
+
+/* =========================================
+   ARRANQUE Y SESIÓN
+========================================= */
+async function initialize(){
+  const {data,error} = await supabaseClient.auth.getSession();
+
+  if(error){
+    console.error(error);
+    return;
+  }
+
+  if(data.session){
+    await startApp(data.session.user);
+  }
+
+  supabaseClient.auth.onAuthStateChange(async(event,session)=>{
+    if(event==="SIGNED_IN" && session?.user){
+      await startApp(session.user);
+    }
+    if(event==="SIGNED_OUT"){
+      $("app").classList.add("hidden");
+      $("authScreen").classList.remove("hidden");
+    }
+  });
+}
+
+initialize();
 </script>
+
 </body>
 </html>
-
----
-
-Instalación
-
-1. Abre tu repositorio de GitHub donde tienes BRIDGE SOCIAL.
-2. Abre el archivo "index.html".
-3. Pulsa el lápiz para editar.
-4. Borra el código anterior y pega este código completo.
-5. Pulsa Commit changes para guardar.
-6. Espera a que GitHub Pages publique los cambios y abre tu página.
-
-Importante: la insignia de Daynel identifica al creador de la plataforma. No convierte automáticamente una cuenta en administrador con permisos especiales. Para eso tendremos que añadir un rol protegido en Supabase.
-
-El código no necesita borrar tus tablas ni cambiar las cuentas ya registradas. Las funciones de historias, chat privado y notificaciones reales todavía quedan pendientes de implementación.
