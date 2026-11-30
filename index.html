@@ -11,6 +11,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
 <style>
 :root{
  --bg:#080f1c;--panel:#111f33;--panel2:#172941;--line:#263b55;
@@ -159,8 +160,10 @@ footer b{color:var(--gold)}
 }
 </style>
 </head>
+
 <body>
 <div class="topline"></div>
+
 <header>
  <div class="nav">
   <a class="logo" href="#inicio">YOUR BRIDGE HOME<small>S O C I A L</small></a>
@@ -181,6 +184,7 @@ footer b{color:var(--gold)}
   <h3>YOUR BRIDGE HOME SOCIAL</h3><p>Tu comunidad internacional</p>
   <div class="stats"><div><b id="postCount">0</b><span>Publicaciones</span></div><div><b>∞</b><span>Oportunidades</span></div><div><b>24/7</b><span>Comunidad</span></div></div>
  </div>
+
  <div class="panel menu">
   <a href="#inicio"><i class="fa-solid fa-house"></i> Inicio</a>
   <a href="#comunidad"><i class="fa-solid fa-users"></i> Comunidad</a>
@@ -196,6 +200,7 @@ footer b{color:var(--gold)}
   <a href="#solicitudes"><i class="fa-solid fa-clipboard-list"></i> Solicitudes</a>
   <button onclick="openAdminLogin()"><i class="fa-solid fa-shield-halved"></i> Administración</button>
  </div>
+
  <div class="panel side-note"><b>YOUR BRIDGE HOME SOCIAL</b><br>Tu espacio independiente para compartir ideas, publicar contenido y conectar con oportunidades sin depender de las redes sociales tradicionales.</div>
 </aside>
 
@@ -227,9 +232,7 @@ footer b{color:var(--gold)}
  </div>
 
  <div class="sectionline"><h3>Muro de la comunidad</h3><small id="feedStatus">Cargando publicaciones...</small></div>
- <div id="feed">
-  <div class="empty">Cargando publicaciones...</div>
- </div>
+ <div id="feed"><div class="empty">Cargando publicaciones...</div></div>
 
  <div class="panel admin-panel" id="adminPanel">
   <div class="sectionline"><h3><i class="fa-solid fa-shield-halved" style="color:var(--gold)"></i> Panel de administración</h3><button class="secondary" onclick="adminLogout()">Cerrar sesión</button></div>
@@ -254,16 +257,17 @@ footer b{color:var(--gold)}
   <a class="service" href="#tasas"><span class="serviceicon"><i class="fa-solid fa-coins"></i></span><span><b>Tasas de cambio</b><small>Consulta y calcula</small></span><i class="fa-solid fa-chevron-right arrow"></i></a>
   <a class="service" href="#visas"><span class="serviceicon"><i class="fa-solid fa-passport"></i></span><span><b>Visas y trámites</b><small>Orientación y solicitudes</small></span><i class="fa-solid fa-chevron-right arrow"></i></a>
  </div>
+
  <div class="panel rightcard">
   <h3>Tasas disponibles</h3>
   <div id="miniRates"><div class="rate"><span>Consultando...</span><b>—</b></div></div>
   <p class="notice">Las tasas deben ser actualizadas por administración.</p>
  </div>
+
  <div class="adbox"><small>YOUR BRIDGE HOME</small><h3>Tu puente hacia nuevas oportunidades.</h3><p>Conecta con servicios, personas y oportunidades en distintos países.</p><a class="primary" style="display:inline-block" href="https://wa.me/79046319565" target="_blank" rel="noopener">Contactar por WhatsApp</a></div>
 </aside>
 </div>
 
-<!-- SECCIONES DE SERVICIOS -->
 <section class="content-section" id="servicios">
  <div class="section-title"><h2>Servicios <span>YOUR BRIDGE HOME</span></h2><p>Un centro de servicios y oportunidades internacionales.</p></div>
  <div class="container grid" id="servicesList"><div class="empty">Cargando servicios...</div></div>
@@ -357,21 +361,23 @@ footer b{color:var(--gold)}
  <button onclick="openAdminLogin()"><i class="fa-solid fa-lock"></i>Admin</button>
 </nav>
 
-<!-- MODAL DE ACCESO ADMINISTRADOR: SOLO CONTRASEÑA -->
+<!-- ACCESO ADMINISTRADOR -->
 <div class="modal" id="adminLoginModal">
  <div class="modalbox">
   <h2><i class="fa-solid fa-shield-halved"></i> Acceso de administración</h2>
   <p class="notice">Acceso privado para el administrador de YOUR BRIDGE HOME SOCIAL.</p>
-  <input id="adminPassword" type="password" placeholder="Introduce tu contraseña" autocomplete="current-password">
+  <input id="adminEmail" type="email" value="daynelcc@gmail.com" autocomplete="username" placeholder="Correo del administrador">
+  <input id="adminPassword" type="password" placeholder="Contraseña de Supabase" autocomplete="current-password">
+  <div class="notice">Utiliza la contraseña configurada para esta cuenta en Supabase Auth. No introduzcas aquí tu contraseña de Gmail.</div>
   <div class="modalfoot">
    <button class="secondary" onclick="closeModal('adminLoginModal')">Cancelar</button>
-   <button class="primary" onclick="adminLogin()">Entrar</button>
+   <button class="primary" id="adminLoginButton" onclick="adminLogin()">Entrar</button>
   </div>
   <div class="status" id="adminLoginStatus"></div>
  </div>
 </div>
 
-<!-- MODAL PARA PUBLICAR DESDE ADMIN -->
+<!-- PUBLICAR DESDE ADMIN -->
 <div class="modal" id="adminPostModal">
  <div class="modalbox">
   <h2>Publicar contenido oficial</h2>
@@ -393,12 +399,13 @@ footer b{color:var(--gold)}
 const SUPABASE_URL = "https://nkveatekkwgohwawupid.supabase.co";
 const SUPABASE_KEY = "sb_publishable_mL9XinaawoAX48aopvRL9Q_iEhDWGiY";
 
-const ADMIN_EMAIL = "negociofree2026@gmail.com";
+const ADMIN_EMAIL = "daynelcc@gmail.com";
 const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
 let currentAdmin = null;
 let exchangeRates = [];
 let toastTimer = null;
+let authCheckInProgress = false;
 
 document.getElementById("year").textContent = new Date().getFullYear();
 
@@ -409,31 +416,121 @@ function toast(message){
  clearTimeout(toastTimer);
  toastTimer=setTimeout(()=>el.classList.remove("show"),3200);
 }
-function closeModal(id){document.getElementById(id).classList.remove("open")}
+
+function closeModal(id){
+ document.getElementById(id).classList.remove("open");
+}
+
 function openAdminLogin(){
- if(currentAdmin){document.getElementById("adminPanel").scrollIntoView({behavior:"smooth"});return}
+ if(currentAdmin){
+  document.getElementById("adminPanel").scrollIntoView({behavior:"smooth"});
+  return;
+ }
  document.getElementById("adminLoginStatus").textContent="";
+ document.getElementById("adminEmail").value=ADMIN_EMAIL;
  document.getElementById("adminPassword").value="";
  document.getElementById("adminLoginModal").classList.add("open");
 }
-function goHome(){window.scrollTo({top:0,behavior:"smooth"})}
+
+function goHome(){
+ window.scrollTo({top:0,behavior:"smooth"});
+}
+
 function safe(value){
  return String(value??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 }
+
 function niceDate(value){
  if(!value)return "Fecha no disponible";
  const d=new Date(value);
  return isNaN(d)?"":d.toLocaleString("es-ES",{dateStyle:"medium",timeStyle:"short"});
 }
+
 function firstValue(obj,keys,fallback=""){
- for(const key of keys){if(obj[key]!==undefined&&obj[key]!==null&&obj[key]!=="")return obj[key]}
+ for(const key of keys){
+  if(obj[key]!==undefined&&obj[key]!==null&&obj[key]!=="")return obj[key];
+ }
  return fallback;
+}
+
+/* =========================================================
+   VERIFICACIÓN CENTRAL DEL ADMINISTRADOR
+   Comprueba correo y existencia en admin_users.
+   ========================================================= */
+async function verifyAdminUser(user){
+ if(!user){
+  currentAdmin=null;
+  document.getElementById("adminPanel").classList.remove("open");
+  return false;
+ }
+
+ const email=(user.email||"").toLowerCase().trim();
+
+ if(email!==ADMIN_EMAIL){
+  await supabaseClient.auth.signOut();
+  currentAdmin=null;
+  document.getElementById("adminPanel").classList.remove("open");
+  toast("Esta cuenta no es el administrador autorizado.");
+  return false;
+ }
+
+ const {data:admin,error}=await supabaseClient
+  .from("admin_users")
+  .select("user_id,role")
+  .eq("user_id",user.id)
+  .maybeSingle();
+
+ if(error){
+  console.error("Error comprobando admin_users:",error);
+  currentAdmin=null;
+  document.getElementById("adminPanel").classList.remove("open");
+  toast("No se pudo comprobar la autorización del administrador.");
+  return false;
+ }
+
+ if(!admin){
+  await supabaseClient.auth.signOut();
+  currentAdmin=null;
+  document.getElementById("adminPanel").classList.remove("open");
+  toast("La cuenta existe, pero no está autorizada en admin_users.");
+  return false;
+ }
+
+ currentAdmin=user;
+ document.getElementById("adminPanel").classList.add("open");
+ document.getElementById("navAvatar").textContent="A";
+ return true;
+}
+
+/* RECUPERAR SESIÓN EXISTENTE */
+async function restoreAdminSession(){
+ if(authCheckInProgress)return;
+ authCheckInProgress=true;
+
+ try{
+  const {data,error}=await supabaseClient.auth.getSession();
+
+  if(error){
+   console.error(error);
+   return;
+  }
+
+  if(data.session?.user){
+   const authorized=await verifyAdminUser(data.session.user);
+   if(authorized){
+    loadPending();
+   }
+  }
+ }finally{
+  authCheckInProgress=false;
+ }
 }
 
 /* PUBLICACIONES DE TEXTO */
 async function loadFeed(){
  const feed=document.getElementById("feed");
  document.getElementById("feedStatus").textContent="Actualizando...";
+
  const {data,error}=await supabaseClient.from("guest_posts")
   .select("id,name,content,status,created_at")
   .eq("status","approved")
@@ -445,12 +542,15 @@ async function loadFeed(){
   document.getElementById("feedStatus").textContent="Error de conexión";
   return;
  }
+
  document.getElementById("postCount").textContent=data.length;
  document.getElementById("feedStatus").textContent=data.length+" publicaciones";
+
  if(!data.length){
   feed.innerHTML='<div class="empty">Todavía no hay publicaciones. ¡Sé el primero en compartir un texto!</div>';
   return;
  }
+
  feed.innerHTML=data.map(post=>`
   <article class="panel post" data-post="${safe(post.id)}">
    <div class="posthead">
@@ -469,15 +569,35 @@ async function loadFeed(){
 async function submitGuestPost(){
  const name=document.getElementById("guestName").value.trim()||"Visitante";
  const content=document.getElementById("guestText").value.trim();
- if(!content){toast("Escribe tu texto antes de publicar.");return}
- if(content.length>5000){toast("El texto supera el límite permitido.");return}
+
+ if(!content){
+  toast("Escribe tu texto antes de publicar.");
+  return;
+ }
+
+ if(content.length>5000){
+  toast("El texto supera el límite permitido.");
+  return;
+ }
+
  const btn=document.querySelector("#comunidad .primary");
- btn.disabled=true;btn.textContent="Enviando...";
+ btn.disabled=true;
+ btn.textContent="Enviando...";
+
  const {error}=await supabaseClient.from("guest_posts").insert({
-  name:name.slice(0,60),content,status:"pending"
+  name:name.slice(0,60),
+  content,
+  status:"pending"
  });
- btn.disabled=false;btn.innerHTML='<i class="fa-solid fa-paper-plane"></i> Publicar texto';
- if(error){toast("No se pudo enviar: "+error.message);return}
+
+ btn.disabled=false;
+ btn.innerHTML='<i class="fa-solid fa-paper-plane"></i> Publicar texto';
+
+ if(error){
+  toast("No se pudo enviar: "+error.message);
+  return;
+ }
+
  document.getElementById("guestText").value="";
  document.getElementById("guestName").value="";
  toast("Tu publicación fue enviada y espera aprobación.");
@@ -487,59 +607,120 @@ async function submitGuestPost(){
 async function sharePost(id){
  const url=location.href.split("#")[0]+"#comunidad";
  const text="Mira la comunidad YOUR BRIDGE HOME SOCIAL";
- if(navigator.share){try{await navigator.share({title:"YOUR BRIDGE HOME SOCIAL",text,url})}catch(e){}}
- else{
-  try{await navigator.clipboard.writeText(url);toast("Enlace copiado.");}
-  catch(e){toast(url)}
+
+ if(navigator.share){
+  try{
+   await navigator.share({title:"YOUR BRIDGE HOME SOCIAL",text,url});
+  }catch(e){}
+ }else{
+  try{
+   await navigator.clipboard.writeText(url);
+   toast("Enlace copiado.");
+  }catch(e){
+   toast(url);
+  }
  }
 }
+
 function reportPost(id){
  const reason=prompt("Describe brevemente por qué deseas reportar esta publicación:");
  if(!reason)return;
  toast("Gracias. Tu aviso ha sido recibido localmente; el reporte automático se habilitará en una próxima actualización.");
 }
 
-/* ADMINISTRACIÓN */
+/* =========================================================
+   ADMINISTRACIÓN: CORREO Y CONTRASEÑA SUPABASE AUTH
+   ========================================================= */
 async function adminLogin(){
+ const email=document.getElementById("adminEmail").value.trim().toLowerCase();
  const password=document.getElementById("adminPassword").value;
  const status=document.getElementById("adminLoginStatus");
- if(!password){status.textContent="Introduce tu contraseña.";return}
- status.textContent="Verificando acceso...";
- const {data,error}=await supabaseClient.auth.signInWithPassword({
-  email:ADMIN_EMAIL,password
- });
- if(error){status.textContent="No se pudo iniciar sesión: "+error.message;return}
- const user=data.user;
- const {data:admin,error:adminError}=await supabaseClient
-  .from("admin_users").select("user_id,role")
-  .eq("user_id",user.id).maybeSingle();
+ const button=document.getElementById("adminLoginButton");
 
- if(adminError||!admin){
-  await supabaseClient.auth.signOut();
-  status.textContent="Esta cuenta no está autorizada como administradora.";
+ if(email!==ADMIN_EMAIL){
+  status.textContent="El correo autorizado es "+ADMIN_EMAIL;
   return;
  }
- currentAdmin=user;
- closeModal("adminLoginModal");
- document.getElementById("adminPanel").classList.add("open");
- document.getElementById("adminPanel").scrollIntoView({behavior:"smooth"});
- toast("Bienvenido al panel de administración.");
- loadPending();
+
+ if(!password){
+  status.textContent="Introduce la contraseña de esta cuenta en Supabase Auth.";
+  return;
+ }
+
+ status.textContent="Verificando acceso...";
+ button.disabled=true;
+ button.textContent="Comprobando...";
+
+ try{
+  const {data,error}=await supabaseClient.auth.signInWithPassword({
+   email:ADMIN_EMAIL,
+   password:password
+  });
+
+  if(error){
+   status.textContent="No se pudo iniciar sesión: "+error.message;
+   return;
+  }
+
+  const authorized=await verifyAdminUser(data.user);
+
+  if(!authorized){
+   status.textContent="La cuenta no tiene autorización administrativa. Comprueba admin_users.";
+   return;
+  }
+
+  closeModal("adminLoginModal");
+  document.getElementById("adminPassword").value="";
+  document.getElementById("adminPanel").scrollIntoView({behavior:"smooth"});
+  toast("Bienvenido al panel de administración.");
+  loadPending();
+
+ }catch(error){
+  console.error(error);
+  status.textContent="Error inesperado al iniciar sesión.";
+ }finally{
+  button.disabled=false;
+  button.textContent="Entrar";
+ }
 }
+
 async function adminLogout(){
- await supabaseClient.auth.signOut();
+ const {error}=await supabaseClient.auth.signOut();
+
+ if(error){
+  toast("No se pudo cerrar la sesión: "+error.message);
+  return;
+ }
+
  currentAdmin=null;
  document.getElementById("adminPanel").classList.remove("open");
+ document.getElementById("navAvatar").textContent="Y";
+ document.getElementById("adminContent").innerHTML='<div class="empty">Sesión cerrada.</div>';
  toast("Sesión de administración cerrada.");
 }
+
+/* MODERACIÓN */
 async function loadPending(){
  if(!currentAdmin)return;
+
  const box=document.getElementById("adminContent");
  box.innerHTML='<div class="empty">Cargando publicaciones pendientes...</div>';
+
  const {data,error}=await supabaseClient.from("guest_posts")
-  .select("*").eq("status","pending").order("created_at",{ascending:false});
- if(error){box.innerHTML='<div class="empty">Error: '+safe(error.message)+'</div>';return}
- if(!data.length){box.innerHTML='<div class="empty">No tienes publicaciones pendientes.</div>';return}
+  .select("*")
+  .eq("status","pending")
+  .order("created_at",{ascending:false});
+
+ if(error){
+  box.innerHTML='<div class="empty">Error: '+safe(error.message)+'</div>';
+  return;
+ }
+
+ if(!data.length){
+  box.innerHTML='<div class="empty">No tienes publicaciones pendientes.</div>';
+  return;
+ }
+
  box.innerHTML=data.map(p=>`
   <div class="admin-list-item">
    <div class="sectionline"><b>${safe(p.name||"Visitante")}</b><small>${safe(niceDate(p.created_at))}</small></div>
@@ -550,20 +731,46 @@ async function loadPending(){
    </div>
   </div>`).join("");
 }
+
 async function moderatePost(id,status){
- const {error}=await supabaseClient.from("guest_posts").update({status}).eq("id",id);
- if(error){toast("No se pudo actualizar: "+error.message);return}
+ if(!currentAdmin)return;
+
+ const {error}=await supabaseClient.from("guest_posts")
+  .update({status})
+  .eq("id",id);
+
+ if(error){
+  toast("No se pudo actualizar: "+error.message);
+  return;
+ }
+
  toast(status==="approved"?"Publicación aprobada.":"Publicación rechazada.");
- loadPending();loadFeed();
+ loadPending();
+ loadFeed();
 }
+
 async function loadApprovedAdmin(){
  if(!currentAdmin)return;
+
  const box=document.getElementById("adminContent");
  box.innerHTML='<div class="empty">Cargando...</div>';
+
  const {data,error}=await supabaseClient.from("guest_posts")
-  .select("*").eq("status","approved").order("created_at",{ascending:false}).limit(100);
- if(error){box.innerHTML='<div class="empty">'+safe(error.message)+'</div>';return}
- if(!data.length){box.innerHTML='<div class="empty">No hay publicaciones.</div>';return}
+  .select("*")
+  .eq("status","approved")
+  .order("created_at",{ascending:false})
+  .limit(100);
+
+ if(error){
+  box.innerHTML='<div class="empty">'+safe(error.message)+'</div>';
+  return;
+ }
+
+ if(!data.length){
+  box.innerHTML='<div class="empty">No hay publicaciones.</div>';
+  return;
+ }
+
  box.innerHTML=data.map(p=>`
   <div class="admin-list-item">
    <div class="sectionline"><b>${safe(p.name||"Visitante")}</b><small>${safe(niceDate(p.created_at))}</small></div>
@@ -571,34 +778,65 @@ async function loadApprovedAdmin(){
    <button class="danger" onclick="moderatePost('${safe(p.id)}','rejected')">Retirar publicación</button>
   </div>`).join("");
 }
+
 function openAdminPublisher(){
  if(!currentAdmin)return;
+
  document.getElementById("adminPostTitle").value="";
  document.getElementById("adminPostText").value="";
  document.getElementById("adminPostModal").classList.add("open");
 }
+
 async function adminPublish(){
  if(!currentAdmin)return;
+
  const title=document.getElementById("adminPostTitle").value.trim();
  const content=document.getElementById("adminPostText").value.trim();
- if(!content){toast("Escribe el contenido.");return}
+
+ if(!content){
+  toast("Escribe el contenido.");
+  return;
+ }
+
  const fullContent=title?title+"\n\n"+content:content;
- const {data,error}=await supabaseClient.from("guest_posts").insert({
-  name:"YOUR BRIDGE HOME",content:fullContent,status:"pending"
- }).select("id").single();
- if(error){toast("No se pudo publicar: "+error.message);return}
+
+ const {error}=await supabaseClient.from("guest_posts").insert({
+  name:"YOUR BRIDGE HOME",
+  content:fullContent,
+  status:"pending"
+ });
+
+ if(error){
+  toast("No se pudo publicar: "+error.message);
+  return;
+ }
+
  closeModal("adminPostModal");
  toast("Contenido enviado. Apruébalo desde Pendientes para hacerlo público.");
  loadPending();
 }
+
 async function loadRequests(){
  if(!currentAdmin)return;
+
  const box=document.getElementById("adminContent");
  box.innerHTML='<div class="empty">Cargando solicitudes...</div>';
+
  const {data,error}=await supabaseClient.from("service_requests")
-  .select("*").order("created_at",{ascending:false}).limit(100);
- if(error){box.innerHTML='<div class="empty">No se pudieron cargar las solicitudes: '+safe(error.message)+'</div>';return}
- if(!data.length){box.innerHTML='<div class="empty">No hay solicitudes recibidas.</div>';return}
+  .select("*")
+  .order("created_at",{ascending:false})
+  .limit(100);
+
+ if(error){
+  box.innerHTML='<div class="empty">No se pudieron cargar las solicitudes: '+safe(error.message)+'</div>';
+  return;
+ }
+
+ if(!data.length){
+  box.innerHTML='<div class="empty">No hay solicitudes recibidas.</div>';
+  return;
+ }
+
  box.innerHTML=data.map(r=>`
   <div class="admin-list-item">
    <b>${safe(firstValue(r,["contact_name","name"],"Cliente"))}</b>
@@ -613,12 +851,18 @@ async function loadRequests(){
 /* CARGA DE TABLAS DE SERVICIOS */
 function renderCards(target,rows,emptyText){
  const el=document.getElementById(target);
- if(!rows||!rows.length){el.innerHTML='<div class="empty">'+safe(emptyText)+'</div>';return}
+
+ if(!rows||!rows.length){
+  el.innerHTML='<div class="empty">'+safe(emptyText)+'</div>';
+  return;
+ }
+
  el.innerHTML=rows.map(row=>{
   const title=firstValue(row,["title","name","service_name","destination","country","currency","type"],"YOUR BRIDGE HOME");
   const description=firstValue(row,["description","details","content","notes","route","information"],"Consulta los detalles de este servicio.");
   const price=firstValue(row,["price","amount","rate","value","price_str"],"");
   const image=firstValue(row,["image_url","image","photo_url"],"");
+
   return `<article class="data-card">
    ${image&&/^https?:\/\//i.test(image)?`<img src="${safe(image)}" alt="" style="width:100%;height:130px;object-fit:cover;border-radius:9px;margin-bottom:10px">`:""}
    <h3>${safe(title)}</h3>
@@ -628,53 +872,79 @@ function renderCards(target,rows,emptyText){
   </article>`;
  }).join("");
 }
+
 async function loadPublicTable(table,target,emptyText,activeOnly=true){
  let query=supabaseClient.from(table).select("*").limit(50);
+
  if(activeOnly)query=query.eq("active",true);
+
  const {data,error}=await query;
+
  if(error){
   document.getElementById(target).innerHTML='<div class="empty">'+safe(emptyText)+'<br><small>Tabla '+safe(table)+' pendiente de configurar o permisos de lectura.</small></div>';
   return [];
  }
+
  renderCards(target,data,emptyText);
  return data||[];
 }
+
 async function loadRates(){
- const {data,error}=await supabaseClient.from("exchange_rates").select("*").limit(100);
- if(error){document.getElementById("ratesList").innerHTML='<div class="empty">No se pudieron cargar las tasas. Revisa exchange_rates.</div>';return}
+ const {data,error}=await supabaseClient.from("exchange_rates")
+  .select("*")
+  .limit(100);
+
+ if(error){
+  document.getElementById("ratesList").innerHTML='<div class="empty">No se pudieron cargar las tasas. Revisa exchange_rates.</div>';
+  return;
+ }
+
  exchangeRates=data||[];
  const active=exchangeRates.filter(r=>r.active!==false);
+
  if(!active.length){
   document.getElementById("ratesList").innerHTML='<div class="empty">El administrador todavía no ha publicado tasas.</div>';
   document.getElementById("miniRates").innerHTML='<div class="rate"><span>Sin tasas publicadas</span><b>—</b></div>';
   return;
  }
+
  document.getElementById("ratesList").innerHTML=active.map(r=>{
   const currency=firstValue(r,["currency","code","name","from_currency"],"Moneda");
   const value=firstValue(r,["rate","value","sell_rate","buy_rate"],"Consultar");
   return `<div class="rate-card"><span>${safe(currency)}</span><b>${safe(value)}</b></div>`;
  }).join("");
+
  document.getElementById("miniRates").innerHTML=active.slice(0,5).map(r=>`
   <div class="rate"><span>${safe(firstValue(r,["currency","code","name"],"Moneda"))}</span>
   <b>${safe(firstValue(r,["rate","value","sell_rate","buy_rate"],"Consultar"))}</b></div>`).join("");
+
  const options=active.map(r=>{
   const c=firstValue(r,["currency","code","name","from_currency"],"");
   const v=Number(firstValue(r,["rate","value","sell_rate","buy_rate"],0));
   return {c,v};
  }).filter(x=>x.c);
+
  document.getElementById("calcFrom").innerHTML=options.map(x=>`<option value="${safe(x.c)}">${safe(x.c)}</option>`).join("");
  document.getElementById("calcTo").innerHTML=options.map(x=>`<option value="${safe(x.c)}">${safe(x.c)}</option>`).join("");
 }
+
 function calculateRates(){
  const amount=Number(document.getElementById("calcAmount").value);
  const from=document.getElementById("calcFrom").value;
  const to=document.getElementById("calcTo").value;
+
  const getRate=code=>{
   const r=exchangeRates.find(x=>firstValue(x,["currency","code","name","from_currency"],"")===code);
   return Number(r?firstValue(r,["rate","value","sell_rate","buy_rate"],0):0);
  };
+
  const a=getRate(from),b=getRate(to);
- if(!amount||amount<0||!a||!b){document.getElementById("calcResult").textContent="No hay datos suficientes para calcular.";return}
+
+ if(!amount||amount<0||!a||!b){
+  document.getElementById("calcResult").textContent="No hay datos suficientes para calcular.";
+  return;
+ }
+
  const result=amount*a/b;
  document.getElementById("calcResult").textContent=amount+" "+from+" ≈ "+result.toLocaleString("es-ES",{maximumFractionDigits:2})+" "+to;
 }
@@ -682,8 +952,10 @@ function calculateRates(){
 /* SOLICITUDES SIN REGISTRO */
 document.getElementById("requestForm").addEventListener("submit",async e=>{
  e.preventDefault();
+
  const status=document.getElementById("requestStatus");
  status.textContent="Enviando solicitud...";
+
  const payload={
   contact_name:document.getElementById("requestName").value.trim(),
   contact_phone:document.getElementById("requestPhone").value.trim(),
@@ -693,8 +965,17 @@ document.getElementById("requestForm").addEventListener("submit",async e=>{
   details:document.getElementById("requestDetails").value.trim(),
   user_id:null
  };
- const {data,error}=await supabaseClient.from("service_requests").insert(payload).select("tracking_code").maybeSingle();
- if(error){status.textContent="No se pudo enviar: "+error.message;return}
+
+ const {data,error}=await supabaseClient.from("service_requests")
+  .insert(payload)
+  .select("tracking_code")
+  .maybeSingle();
+
+ if(error){
+  status.textContent="No se pudo enviar: "+error.message;
+  return;
+ }
+
  status.textContent="Solicitud enviada correctamente."+(data?.tracking_code?" Tu código de seguimiento es: "+data.tracking_code:"");
  e.target.reset();
 });
@@ -702,6 +983,7 @@ document.getElementById("requestForm").addEventListener("submit",async e=>{
 /* BÚSQUEDA DE PUBLICACIONES */
 document.getElementById("searchInput").addEventListener("input",e=>{
  const q=e.target.value.trim().toLowerCase();
+
  document.querySelectorAll("#feed .post").forEach(post=>{
   post.classList.toggle("hidden",q&&!post.innerText.toLowerCase().includes(q));
  });
@@ -711,8 +993,18 @@ document.getElementById("searchInput").addEventListener("input",e=>{
 document.querySelectorAll(".modal").forEach(m=>m.addEventListener("click",e=>{
  if(e.target===m)m.classList.remove("open");
 }));
+
 document.getElementById("adminPassword").addEventListener("keydown",e=>{
  if(e.key==="Enter")adminLogin();
+});
+
+/* CAMBIOS DE AUTENTICACIÓN */
+supabaseClient.auth.onAuthStateChange((event,session)=>{
+ if(event==="SIGNED_OUT"){
+  currentAdmin=null;
+  document.getElementById("adminPanel").classList.remove("open");
+  document.getElementById("navAvatar").textContent="Y";
+ }
 });
 
 /* INICIALIZACIÓN */
@@ -729,7 +1021,10 @@ async function init(){
   loadPublicTable("marketplace_listings","marketList","El mercado todavía no tiene publicaciones."),
   loadRates()
  ]);
+
+ await restoreAdminSession();
 }
+
 init();
 </script>
 </body>
