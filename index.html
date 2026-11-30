@@ -3,463 +3,732 @@
 <html lang="es">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#080e19">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#09111f">
+<meta name="description" content="YOUR BRIDGE HOME SOCIAL: comunidad, viajes, remesas, recargas y oportunidades internacionales.">
 <title>YOUR BRIDGE HOME SOCIAL</title>
-<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
-:root{--bg:#080e19;--panel:#111d30;--gold:#e7bd65;--text:#f4f6fb;--muted:#9ba9bd;--line:#ffffff18}
+:root{
+ --bg:#080f1c;--panel:#111f33;--panel2:#172941;--line:#263b55;
+ --gold:#e7b84f;--gold2:#ffdf91;--text:#f4f6fb;--muted:#9aabc0;
+ --blue:#4e8dff;--green:#32c98a;--red:#f16e79;
+}
 *{box-sizing:border-box}
-body{margin:0;background:radial-gradient(circle at top,#1b3150,#080e19 48%);color:var(--text);font-family:Montserrat,Arial,sans-serif}
-button,input,textarea{font:inherit}
+html{scroll-behavior:smooth;scroll-padding-top:90px}
+body{margin:0;background:radial-gradient(circle at 75% -10%,#a7792420,transparent 30%),var(--bg);color:var(--text);font:14px Montserrat,Arial,sans-serif}
+a{color:inherit;text-decoration:none}
+button,input,textarea,select{font:inherit}
 button{cursor:pointer}
-header{height:65px;position:sticky;top:0;z-index:10;background:#080e19f5;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 4%;gap:12px}
-.brand{font-size:13px;font-weight:800;color:var(--gold);display:flex;align-items:center;gap:10px}
-.logo{width:37px;height:37px;border:1px solid var(--gold);border-radius:12px;display:grid;place-items:center}
-.layout{max-width:950px;margin:22px auto;padding:0 14px}
-.panel{background:linear-gradient(145deg,#142137,#0d1728);border:1px solid var(--line);border-radius:17px;padding:17px;margin-bottom:16px}
-h1{font-size:21px;color:var(--gold);margin:0 0 8px}
-.subtitle{font-size:12px;color:var(--muted);line-height:1.6}
-.gold{background:linear-gradient(120deg,#c99a3f,#f4d58c);color:#17130a;border:0;border-radius:10px;padding:12px 16px;font-weight:800;font-size:12px}
-.outline{background:transparent;color:var(--gold);border:1px solid #dcb45d77;border-radius:10px;padding:11px 14px;font-size:12px}
-input,textarea{width:100%;background:#091321;border:1px solid var(--line);border-radius:10px;padding:13px;color:white;outline:none}
-textarea{min-height:100px;resize:vertical}
-.field{margin:13px 0}
-.field label{display:block;color:var(--muted);font-size:11px;margin-bottom:7px}
-.actions{display:flex;gap:9px;flex-wrap:wrap}
-.file-picker{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;padding:18px 12px;border:1px dashed #e7bd65aa;border-radius:13px;color:var(--gold);background:#e7bd6509;font-size:12px;font-weight:700;cursor:pointer;text-align:center}
-.file-picker:active{background:#e7bd6520}
-#photoInput{position:absolute;width:1px;height:1px;opacity:0;overflow:hidden;pointer-events:none}
-.preview-box{display:none;margin-top:12px;position:relative;background:#050a12;border-radius:13px;overflow:hidden}
-.preview-box img,.preview-box video{display:block;width:100%;max-height:380px;object-fit:contain}
-.remove{position:absolute;top:10px;right:10px;background:#000b;color:white;border:1px solid #ffffff44;border-radius:20px;padding:9px 12px}
-.post{padding:16px;margin-bottom:14px}
-.post-head{display:flex;align-items:center;gap:10px}
-.avatar{width:42px;height:42px;border-radius:50%;object-fit:cover;background:#243650}
-.post-name{font-size:12px;font-weight:700}
-.post-date{font-size:10px;color:var(--muted);margin-top:4px}
-.post-text{font-size:13px;line-height:1.7;white-space:pre-wrap;margin:14px 0}
-.post-media{width:100%;max-height:520px;object-fit:contain;background:#050a12;border-radius:12px;margin-top:8px}
-.post-actions{border-top:1px solid var(--line);padding-top:10px;margin-top:12px;display:flex;gap:12px}
-.post-actions button{background:transparent;border:0;color:var(--muted);font-size:11px;padding:8px}
-.comment{background:#091321;border-radius:10px;padding:9px;margin-top:7px;font-size:11px;line-height:1.6}
-.comment strong{color:var(--gold)}
-.comment-form{display:flex;gap:8px;margin-top:10px}
-.comment-form input{flex:1;min-width:0}
-.empty{text-align:center;color:var(--muted);padding:30px 10px;font-size:12px}
-.modal{position:fixed;inset:0;background:#000c;z-index:30;display:none;align-items:center;justify-content:center;padding:15px}
-.modal.show{display:flex}
-.modal-content{background:#111d30;border:1px solid #dcb45d66;border-radius:18px;padding:22px;width:100%;max-width:420px}
-.modal-title{color:var(--gold);font-size:17px;margin:0 0 17px}
-.toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:#1b2b42;border:1px solid #dcb45d88;border-radius:12px;padding:12px 17px;z-index:50;display:none;font-size:12px;max-width:90%;text-align:center}
-@media(max-width:600px){header{padding:0 12px}.brand{font-size:11px}.layout{margin:13px auto;padding:0 9px}.panel{padding:14px}.gold{padding:11px 12px}}
+.topline{height:3px;background:linear-gradient(90deg,#9b7029,var(--gold2),#9b7029)}
+header{height:72px;position:sticky;top:0;z-index:30;background:#091321ed;backdrop-filter:blur(16px);border-bottom:1px solid var(--line)}
+.nav{max-width:1450px;height:100%;margin:auto;padding:0 20px;display:flex;align-items:center;gap:18px}
+.logo{font-size:16px;font-weight:900;letter-spacing:1px;color:var(--gold);white-space:nowrap}
+.logo small{display:block;color:var(--muted);font-size:8px;letter-spacing:3px;margin-top:3px}
+.search{flex:1;max-width:470px;position:relative}
+.search input{width:100%;background:#132239;border:1px solid var(--line);border-radius:24px;padding:12px 18px 12px 42px;color:white;outline:none}
+.search i{position:absolute;left:16px;top:13px;color:var(--muted)}
+.navright{margin-left:auto;display:flex;gap:8px;align-items:center}
+.iconbtn{width:39px;height:39px;border-radius:50%;border:1px solid var(--line);background:#14243a;color:#dce5f2;display:grid;place-items:center}
+.iconbtn:hover{border-color:var(--gold);color:var(--gold)}
+.goldbtn{background:linear-gradient(135deg,var(--gold2),var(--gold));color:#172235;border:0;border-radius:22px;padding:11px 17px;font-weight:900}
+.layout{max-width:1450px;margin:22px auto;padding:0 20px;display:grid;grid-template-columns:230px minmax(0,690px) 285px;gap:20px;align-items:start}
+.side,.rightcol{position:sticky;top:92px}
+.panel{background:linear-gradient(145deg,#132239,#0f1b2d);border:1px solid var(--line);border-radius:16px;box-shadow:0 15px 40px #0004}
+.profile-mini{padding:16px;text-align:center}
+.cover{height:65px;border-radius:11px;background:linear-gradient(120deg,#172e4a,#73501f,#172e4a);margin-bottom:-27px}
+.bigavatar,.avatar{border-radius:50%;background:linear-gradient(135deg,#ffe4a0,#b47b23);color:#152238;display:grid;place-items:center;font-weight:900}
+.bigavatar{width:65px;height:65px;margin:auto auto 8px;position:relative;border:3px solid #132239;font-size:22px}
+.avatar{width:39px;height:39px;flex-shrink:0;border:2px solid #e8bd62}
+.profile-mini h3{font-size:12px;margin:5px 0}
+.profile-mini p{font-size:10px;color:var(--muted);margin:0}
+.stats{display:flex;justify-content:space-around;border-top:1px solid var(--line);margin-top:14px;padding-top:12px}
+.stats b{display:block;color:var(--gold);font-size:14px}
+.stats span{font-size:9px;color:var(--muted)}
+.menu{padding:9px;margin-top:13px}
+.menu a,.menu button{width:100%;background:none;border:0;color:#c5d0df;padding:11px 12px;border-radius:9px;text-align:left;font-weight:700;font-size:10px;display:flex;gap:12px;align-items:center}
+.menu i{width:18px;color:var(--gold);font-size:14px}
+.menu a:hover,.menu button:hover{background:#e8b84f16;color:var(--gold2)}
+.side-note{padding:15px;margin-top:13px;color:var(--muted);font-size:10px;line-height:1.7}
+.side-note b{color:var(--gold)}
+main{min-width:0}
+.sectionline{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+.sectionline h3{font-size:13px;margin:0}
+.sectionline small{color:var(--muted);font-size:10px}
+.stories{padding:15px;margin-bottom:15px}
+.storyrow{display:flex;gap:12px;overflow:auto}
+.story{min-width:60px;text-align:center;font-size:9px;color:var(--muted)}
+.storypic{height:52px;width:52px;border-radius:50%;padding:3px;margin:0 auto 6px;background:linear-gradient(135deg,var(--gold2),#8d5a19)}
+.storypic div{height:100%;border-radius:50%;background:#172a42;display:grid;place-items:center;color:var(--gold);font-size:17px}
+.composer{padding:16px;margin-bottom:16px}
+.composehead{display:flex;gap:10px;align-items:center}
+.composehead input{flex:1;min-width:0;background:#0b1728;border:1px solid var(--line);border-radius:22px;padding:12px 15px;color:white;outline:none}
+.composeactions{display:flex;justify-content:space-around;gap:5px;border-top:1px solid var(--line);margin-top:13px;padding-top:10px}
+.composeactions button{background:none;border:0;color:var(--muted);font-size:10px;font-weight:700;padding:6px}
+.composeactions i{color:var(--gold);margin-right:5px}
+.post{padding:17px;margin-bottom:14px}
+.posthead{display:flex;align-items:center;gap:10px}
+.postuser{flex:1;min-width:0}
+.postuser b{font-size:11px}
+.postuser small{display:block;color:var(--muted);font-size:9px;margin-top:3px}
+.posttext{font-size:12px;line-height:1.8;color:#dce4ef;margin:13px 0;overflow-wrap:anywhere}
+.postmetrics{font-size:10px;color:var(--muted);display:flex;justify-content:space-between;padding:9px 0;border-bottom:1px solid var(--line)}
+.postactions{display:flex;gap:4px;padding-top:7px}
+.postactions button{flex:1;background:none;border:0;color:var(--muted);padding:9px 3px;border-radius:8px;font-size:10px;font-weight:700}
+.postactions button:hover{background:#e8b84f16;color:var(--gold)}
+.postactions .liked{color:var(--gold)}
+.comments{margin-top:8px}
+.comments p{background:#0b1728;border-radius:9px;padding:9px;margin:6px 0;font-size:10px;color:#dce4ef}
+.commentbox{display:none;margin-top:9px;gap:7px}
+.commentbox.show{display:flex}
+.commentbox input{flex:1;min-width:0;background:#0b1728;border:1px solid var(--line);border-radius:18px;padding:10px;color:white}
+.commentbox button{border:0;border-radius:18px;background:var(--gold);padding:0 14px;font-weight:900}
+.rightcard{padding:15px;margin-bottom:13px}
+.rightcard h3{font-size:12px;margin:0 0 12px}
+.service{display:flex;align-items:center;gap:9px;padding:9px 0;border-bottom:1px solid #263b554f}
+.service:last-child{border:0}
+.serviceicon{height:33px;width:33px;border-radius:9px;background:#e8b84f17;color:var(--gold);display:grid;place-items:center}
+.service b{display:block;font-size:10px}
+.service small{font-size:9px;color:var(--muted)}
+.service .arrow{margin-left:auto;color:var(--muted);font-size:10px}
+.rate{display:flex;justify-content:space-between;font-size:10px;padding:7px 0;border-bottom:1px solid #263b554f}
+.rate b{color:var(--gold)}
+.adbox{background:linear-gradient(135deg,#1a2e47,#45351d);border:1px solid #886a36;border-radius:14px;padding:16px}
+.adbox small{color:var(--gold2);font-size:9px;font-weight:800;letter-spacing:1px}
+.adbox h3{font-size:15px;margin:8px 0}
+.adbox p{font-size:10px;color:#c8d3e2;line-height:1.6}
+section.content-section{padding:30px 0;scroll-margin-top:85px}
+.section-title{text-align:center;margin:0 0 20px}
+.section-title span{color:var(--gold)}
+.section-title p{color:var(--muted);font-size:11px;margin:6px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.data-card{background:linear-gradient(145deg,#132239,#0f1b2d);border:1px solid var(--line);border-radius:13px;padding:15px;min-width:0}
+.data-card h3{font-size:12px;color:var(--gold);margin:0 0 8px}
+.data-card p{font-size:10px;color:#c4cfdd;line-height:1.7;overflow-wrap:anywhere}
+.data-card small{color:var(--muted);font-size:9px}
+.price{font-size:19px;color:var(--gold);font-weight:900;margin:8px 0}
+.rate-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.rate-card{background:#132239;border:1px solid var(--line);border-radius:12px;padding:13px;text-align:center}
+.rate-card b{display:block;color:var(--gold);font-size:17px;margin-top:5px}
+.rate-card span{font-size:10px;color:var(--muted)}
+.form-card{padding:18px}
+.field{margin-bottom:12px}
+.field label{display:block;font-size:10px;font-weight:700;color:#d5deeb;margin-bottom:6px}
+.field input,.field textarea,.field select{width:100%;background:#091525;color:white;border:1px solid var(--line);border-radius:9px;padding:12px;outline:none}
+.field textarea{min-height:95px;resize:vertical}
+.field input:focus,.field textarea:focus,.field select:focus{border-color:var(--gold)}
+.primary{background:linear-gradient(135deg,var(--gold2),var(--gold));color:#172235;border:0;border-radius:20px;padding:11px 17px;font-weight:900}
+.secondary{background:#233852;color:white;border:1px solid var(--line);border-radius:20px;padding:10px 15px;font-weight:700}
+.danger{background:#7d2734;color:white;border:0;border-radius:18px;padding:8px 12px;font-size:10px;font-weight:800}
+.admin-panel{display:none;padding:17px;margin:18px 0;border-color:#96732f}
+.admin-panel.open{display:block}
+.admin-tabs{display:flex;gap:7px;flex-wrap:wrap;margin:12px 0}
+.admin-tabs button{background:#1b304a;color:#e8edf5;border:1px solid var(--line);border-radius:18px;padding:8px 12px;font-size:10px}
+.admin-list-item{padding:12px;background:#0b1728;border:1px solid var(--line);border-radius:10px;margin:8px 0}
+.admin-list-item p{font-size:11px;line-height:1.7;white-space:pre-wrap;overflow-wrap:anywhere}
+.admin-list-item small{color:var(--muted);font-size:9px}
+.status{font-size:10px;color:var(--muted);margin-top:8px;line-height:1.6}
+.badge{display:inline-block;background:#e8b84f1c;color:var(--gold);border-radius:20px;padding:4px 8px;font-size:9px;font-weight:800}
+.empty{padding:20px;text-align:center;color:var(--muted);font-size:11px;border:1px dashed var(--line);border-radius:12px;grid-column:1/-1}
+.modal{position:fixed;inset:0;background:#020711d9;z-index:60;display:none;align-items:center;justify-content:center;padding:17px}
+.modal.open{display:flex}
+.modalbox{width:min(510px,100%);max-height:90vh;overflow:auto;background:#122239;border:1px solid #5b4b2c;border-radius:17px;padding:20px;box-shadow:0 18px 50px #0008}
+.modalbox h2{color:var(--gold);font-size:17px;margin:0 0 14px}
+.modalbox input,.modalbox textarea{width:100%;margin:7px 0;background:#091525;border:1px solid var(--line);border-radius:10px;padding:12px;color:white;outline:none}
+.modalbox textarea{min-height:120px}
+.modalfoot{display:flex;justify-content:flex-end;gap:8px;margin-top:12px}
+.notice{font-size:10px;color:var(--muted);line-height:1.7;margin-top:10px}
+.toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:#1b2d43;border:1px solid var(--gold);padding:12px 18px;border-radius:25px;z-index:90;display:none;font-size:11px;max-width:90%;text-align:center}
+.toast.show{display:block}
+.mobilebar{display:none}
+footer{border-top:1px solid var(--line);padding:25px 15px;text-align:center;color:var(--muted);font-size:10px;line-height:2;margin-top:30px}
+footer b{color:var(--gold)}
+.hidden{display:none!important}
+@media(max-width:1100px){.layout{grid-template-columns:205px minmax(0,1fr)}.rightcol{display:none}}
+@media(max-width:720px){
+ header{height:62px}.nav{padding:0 11px;gap:8px}.logo{font-size:12px}.search input{padding:10px 10px 10px 33px;font-size:10px}.search i{left:11px;top:11px}.navright .desktop{display:none}
+ .layout{display:block;padding:0 11px;margin:13px auto 75px}.side{display:none}.rightcol{display:block;position:static;margin-top:15px}.rightcol .rightcard{display:none}.rightcol .adbox{display:block}
+ .grid{grid-template-columns:1fr}.rate-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .mobilebar{display:flex;position:fixed;bottom:0;left:0;right:0;z-index:35;background:#091321f5;border-top:1px solid var(--line);justify-content:space-around;padding:8px 4px calc(8px + env(safe-area-inset-bottom));backdrop-filter:blur(14px)}
+ .mobilebar button{background:none;border:0;color:var(--muted);font-size:9px;display:flex;flex-direction:column;align-items:center;gap:4px}
+ .mobilebar i{font-size:17px}.mobilebar button.active{color:var(--gold)}
+ .composeactions button{font-size:9px}.composeactions i{display:block;margin:0 0 4px}
+}
 </style>
 </head>
 <body>
-
+<div class="topline"></div>
 <header>
- <div class="brand"><div class="logo"><i class="fa-solid fa-bridge"></i></div>YOUR BRIDGE HOME SOCIAL</div>
- <button class="outline" onclick="openAuth()"><i class="fa-solid fa-user"></i> Mi cuenta</button>
+ <div class="nav">
+  <a class="logo" href="#inicio">YOUR BRIDGE HOME<small>S O C I A L</small></a>
+  <div class="search"><i class="fa-solid fa-magnifying-glass"></i><input id="searchInput" placeholder="Buscar publicaciones y contenido..."></div>
+  <div class="navright">
+   <button class="iconbtn desktop" onclick="goHome()" title="Inicio"><i class="fa-solid fa-house"></i></button>
+   <button class="iconbtn" onclick="document.getElementById('servicios').scrollIntoView({behavior:'smooth'})" title="Servicios"><i class="fa-solid fa-globe"></i></button>
+   <button class="iconbtn" onclick="openAdminLogin()" title="Administración"><i class="fa-solid fa-lock"></i></button>
+   <div class="avatar" id="navAvatar">Y</div>
+  </div>
+ </div>
 </header>
 
-<main class="layout">
- <section class="panel">
-  <h1>Tu comunidad. Tus oportunidades.</h1>
-  <div class="subtitle">Comparte fotografías, vídeos y publicaciones con la comunidad YOUR BRIDGE HOME SOCIAL.</div>
- </section>
+<div class="layout" id="inicio">
+<aside class="side">
+ <div class="panel profile-mini">
+  <div class="cover"></div><div class="bigavatar">Y</div>
+  <h3>YOUR BRIDGE HOME SOCIAL</h3><p>Tu comunidad internacional</p>
+  <div class="stats"><div><b id="postCount">0</b><span>Publicaciones</span></div><div><b>∞</b><span>Oportunidades</span></div><div><b>24/7</b><span>Comunidad</span></div></div>
+ </div>
+ <div class="panel menu">
+  <a href="#inicio"><i class="fa-solid fa-house"></i> Inicio</a>
+  <a href="#comunidad"><i class="fa-solid fa-users"></i> Comunidad</a>
+  <a href="#servicios"><i class="fa-solid fa-globe"></i> Servicios YBH</a>
+  <a href="#boletos"><i class="fa-solid fa-plane"></i> Viajes y boletos</a>
+  <a href="#remesas"><i class="fa-solid fa-money-bill-transfer"></i> Remesas</a>
+  <a href="#recargas"><i class="fa-solid fa-mobile-screen"></i> Recargas</a>
+  <a href="#tasas"><i class="fa-solid fa-coins"></i> Tasas y calculadora</a>
+  <a href="#destinos"><i class="fa-solid fa-earth-americas"></i> Destinos</a>
+  <a href="#visas"><i class="fa-solid fa-passport"></i> Visas y trámites</a>
+  <a href="#mercado"><i class="fa-solid fa-store"></i> Mercado</a>
+  <a href="#ofertas"><i class="fa-solid fa-tags"></i> Ofertas</a>
+  <a href="#solicitudes"><i class="fa-solid fa-clipboard-list"></i> Solicitudes</a>
+  <button onclick="openAdminLogin()"><i class="fa-solid fa-shield-halved"></i> Administración</button>
+ </div>
+ <div class="panel side-note"><b>YOUR BRIDGE HOME SOCIAL</b><br>Tu espacio independiente para compartir ideas, publicar contenido y conectar con oportunidades sin depender de las redes sociales tradicionales.</div>
+</aside>
 
- <section class="panel">
-  <div class="field">
-   <label>¿Qué quieres compartir?</label>
-   <textarea id="postText" placeholder="Escribe algo para la comunidad..."></textarea>
+<main>
+ <div class="panel stories">
+  <div class="sectionline"><h3>Explora la comunidad</h3><small>YOUR BRIDGE HOME</small></div>
+  <div class="storyrow">
+   <div class="story"><div class="storypic"><div><i class="fa-solid fa-plane"></i></div></div>Viajes</div>
+   <div class="story"><div class="storypic"><div><i class="fa-solid fa-earth-americas"></i></div></div>Destinos</div>
+   <div class="story"><div class="storypic"><div><i class="fa-solid fa-store"></i></div></div>Mercado</div>
+   <div class="story"><div class="storypic"><div><i class="fa-solid fa-bolt"></i></div></div>Ofertas</div>
+   <div class="story"><div class="storypic"><div><i class="fa-solid fa-users"></i></div></div>Comunidad</div>
   </div>
+ </div>
 
-  <div class="field">
-   <label>Fotografía o vídeo</label>
-
-   <!-- SELECTOR DIRECTO DE ARCHIVOS DEL TELÉFONO -->
-   <label class="file-picker" for="photoInput">
-    <i class="fa-solid fa-camera fa-xl"></i>
-    <span>SELECCIONAR FOTO O VÍDEO DEL MÓVIL</span>
-   </label>
-   <input
-    id="photoInput"
-    type="file"
-    accept="image/*,video/*"
-    onchange="selectMedia(event)"
-   >
-
-   <!-- VISTA PREVIA DEL ARCHIVO SELECCIONADO -->
-   <div class="preview-box" id="previewBox">
-    <img id="imagePreview" alt="Vista previa">
-    <video id="videoPreview" controls playsinline></video>
-    <button class="remove" onclick="removeMedia()"><i class="fa-solid fa-trash"></i> Quitar</button>
-   </div>
-   <p class="subtitle" id="fileName">No has seleccionado ningún archivo.</p>
+ <div class="panel composer" id="comunidad">
+  <div class="composehead"><div class="avatar">Y</div><input id="quickPost" placeholder="Comparte un texto con la comunidad..." onclick="document.getElementById('guestText').focus()"></div>
+  <div class="composeactions">
+   <button onclick="document.getElementById('guestText').focus()"><i class="fa-solid fa-pen"></i> Texto</button>
+   <button onclick="toast('Por ahora las publicaciones son solamente de texto.')"><i class="fa-regular fa-image"></i> Fotos desactivadas</button>
+   <button onclick="toast('Por ahora no se permiten vídeos.')"><i class="fa-solid fa-video"></i> Vídeos desactivados</button>
   </div>
-
-  <div class="field">
-   <label>Visibilidad</label>
-   <select id="visibility" style="width:100%;background:#091321;color:white;padding:12px;border:1px solid var(--line);border-radius:10px">
-    <option value="public">Público</option>
-    <option value="followers">Seguidores</option>
-    <option value="private">Solo yo</option>
-   </select>
+  <div class="field" style="margin-top:12px;margin-bottom:8px">
+   <input id="guestName" maxlength="60" placeholder="Tu nombre (opcional)">
   </div>
+  <div class="field"><textarea id="guestText" maxlength="5000" placeholder="¿Qué quieres compartir? Escribe aquí tu publicación..."></textarea></div>
+  <button class="primary" style="width:100%" onclick="submitGuestPost()"><i class="fa-solid fa-paper-plane"></i> Publicar texto</button>
+  <div class="notice">Puedes publicar sin crear una cuenta. Las publicaciones nuevas se revisan antes de aparecer públicamente.</div>
+ </div>
 
-  <button class="gold" id="publishButton" style="width:100%" onclick="publishPost()">
-   <i class="fa-solid fa-paper-plane"></i> PUBLICAR
-  </button>
- </section>
+ <div class="sectionline"><h3>Muro de la comunidad</h3><small id="feedStatus">Cargando publicaciones...</small></div>
+ <div id="feed">
+  <div class="empty">Cargando publicaciones...</div>
+ </div>
 
- <section>
-  <h2 style="font-size:15px;color:var(--gold)">Publicaciones de la comunidad</h2>
-  <div id="feed"><div class="empty">Cargando publicaciones...</div></div>
- </section>
+ <div class="panel admin-panel" id="adminPanel">
+  <div class="sectionline"><h3><i class="fa-solid fa-shield-halved" style="color:var(--gold)"></i> Panel de administración</h3><button class="secondary" onclick="adminLogout()">Cerrar sesión</button></div>
+  <p class="notice">Desde aquí puedes publicar contenido y aprobar o rechazar los textos enviados por visitantes.</p>
+  <div class="admin-tabs">
+   <button onclick="loadPending()">Pendientes</button>
+   <button onclick="loadApprovedAdmin()">Publicaciones aprobadas</button>
+   <button onclick="openAdminPublisher()">Crear publicación</button>
+   <button onclick="loadRequests()">Solicitudes recibidas</button>
+  </div>
+  <div id="adminContent"><div class="empty">Selecciona una sección de administración.</div></div>
+ </div>
 </main>
 
-<!-- VENTANA DE ACCESO -->
-<div class="modal" id="authModal">
- <div class="modal-content">
-  <h2 class="modal-title" id="authTitle">Iniciar sesión</h2>
-  <div id="authForm">
-   <div class="field" id="nameField" style="display:none">
-    <label>Nombre completo</label><input id="fullName" placeholder="Tu nombre">
-   </div>
-   <div class="field" id="usernameField" style="display:none">
-    <label>Nombre de usuario</label><input id="username" placeholder="usuario123">
-   </div>
-   <div class="field"><label>Correo electrónico</label><input id="email" type="email" placeholder="correo@ejemplo.com"></div>
-   <div class="field"><label>Contraseña</label><input id="password" type="password" placeholder="Contraseña"></div>
-   <button class="gold" style="width:100%" id="authButton" onclick="authenticate()">Iniciar sesión</button>
-   <p class="subtitle" id="authSwitch" style="text-align:center;margin-top:15px">
-    ¿No tienes cuenta? <a href="#" onclick="setMode('signup');return false" style="color:var(--gold)">Regístrate</a>
-   </p>
+<aside class="rightcol" id="servicios">
+ <div class="panel rightcard">
+  <h3>Servicios YOUR BRIDGE HOME</h3>
+  <a class="service" href="#boletos"><span class="serviceicon"><i class="fa-solid fa-plane"></i></span><span><b>Viajes y boletos</b><small>Vuelos y transporte</small></span><i class="fa-solid fa-chevron-right arrow"></i></a>
+  <a class="service" href="#remesas"><span class="serviceicon"><i class="fa-solid fa-money-bill-transfer"></i></span><span><b>Remesas</b><small>Envíos internacionales</small></span><i class="fa-solid fa-chevron-right arrow"></i></a>
+  <a class="service" href="#recargas"><span class="serviceicon"><i class="fa-solid fa-mobile-screen"></i></span><span><b>Recargas</b><small>Saldo e internet</small></span><i class="fa-solid fa-chevron-right arrow"></i></a>
+  <a class="service" href="#mercado"><span class="serviceicon"><i class="fa-solid fa-store"></i></span><span><b>Mercado</b><small>Productos y servicios</small></span><i class="fa-solid fa-chevron-right arrow"></i></a>
+  <a class="service" href="#tasas"><span class="serviceicon"><i class="fa-solid fa-coins"></i></span><span><b>Tasas de cambio</b><small>Consulta y calcula</small></span><i class="fa-solid fa-chevron-right arrow"></i></a>
+  <a class="service" href="#visas"><span class="serviceicon"><i class="fa-solid fa-passport"></i></span><span><b>Visas y trámites</b><small>Orientación y solicitudes</small></span><i class="fa-solid fa-chevron-right arrow"></i></a>
+ </div>
+ <div class="panel rightcard">
+  <h3>Tasas disponibles</h3>
+  <div id="miniRates"><div class="rate"><span>Consultando...</span><b>—</b></div></div>
+  <p class="notice">Las tasas deben ser actualizadas por administración.</p>
+ </div>
+ <div class="adbox"><small>YOUR BRIDGE HOME</small><h3>Tu puente hacia nuevas oportunidades.</h3><p>Conecta con servicios, personas y oportunidades en distintos países.</p><a class="primary" style="display:inline-block" href="https://wa.me/79046319565" target="_blank" rel="noopener">Contactar por WhatsApp</a></div>
+</aside>
+</div>
+
+<!-- SECCIONES DE SERVICIOS -->
+<section class="content-section" id="servicios">
+ <div class="section-title"><h2>Servicios <span>YOUR BRIDGE HOME</span></h2><p>Un centro de servicios y oportunidades internacionales.</p></div>
+ <div class="container grid" id="servicesList"><div class="empty">Cargando servicios...</div></div>
+</section>
+
+<section class="content-section" id="boletos">
+ <div class="section-title"><h2>Viajes y <span>boletos</span></h2><p>Consulta las ofertas de transporte y vuelos publicadas.</p></div>
+ <div class="container grid" id="ticketsList"><div class="empty">Cargando boletos...</div></div>
+</section>
+
+<section class="content-section" id="remesas">
+ <div class="section-title"><h2>Envío de <span>remesas</span></h2><p>Servicios de envío de dinero entre países.</p></div>
+ <div class="container grid" id="remittancesList"><div class="empty">Cargando remesas...</div></div>
+</section>
+
+<section class="content-section" id="recargas">
+ <div class="section-title"><h2>Planes de <span>recargas</span></h2><p>Ofertas de saldo, voz e internet.</p></div>
+ <div class="container grid" id="rechargesList"><div class="empty">Cargando recargas...</div></div>
+</section>
+
+<section class="content-section" id="tasas">
+ <div class="section-title"><h2>Tasas y <span>calculadora</span></h2><p>Valores informativos configurados por administración.</p></div>
+ <div class="container">
+  <div class="rate-grid" id="ratesList"><div class="empty">Cargando tasas...</div></div>
+  <div class="panel form-card" style="margin-top:15px">
+   <h3 style="color:var(--gold);font-size:13px;margin-bottom:13px"><i class="fa-solid fa-calculator"></i> Calculadora de monedas</h3>
+   <div class="field"><label>Cantidad</label><input id="calcAmount" type="number" min="0" value="100"></div>
+   <div class="field"><label>Moneda de origen</label><select id="calcFrom"></select></div>
+   <div class="field"><label>Moneda de destino</label><select id="calcTo"></select></div>
+   <button class="primary" onclick="calculateRates()">Calcular</button>
+   <div class="status" id="calcResult">Selecciona las monedas para calcular.</div>
   </div>
-  <div id="loggedBox" style="display:none">
-   <p id="loggedEmail" class="subtitle"></p>
-   <button class="outline" onclick="logout()">Cerrar sesión</button>
+ </div>
+</section>
+
+<section class="content-section" id="destinos">
+ <div class="section-title"><h2>Destinos <span>internacionales</span></h2><p>Descubre destinos y oportunidades.</p></div>
+ <div class="container grid" id="destinationsList"><div class="empty">Cargando destinos...</div></div>
+</section>
+
+<section class="content-section" id="visas">
+ <div class="section-title"><h2>Visas y <span>trámites</span></h2><p>Información y orientación para tus gestiones.</p></div>
+ <div class="container grid" id="visasList"><div class="empty">Cargando información...</div></div>
+</section>
+
+<section class="content-section" id="ofertas">
+ <div class="section-title"><h2>Ofertas <span>especiales</span></h2><p>Promociones publicadas por administración.</p></div>
+ <div class="container grid" id="offersList"><div class="empty">Cargando ofertas...</div></div>
+</section>
+
+<section class="content-section" id="mercado">
+ <div class="section-title"><h2>Mercado <span>comunitario</span></h2><p>Espacio para descubrir productos y servicios.</p></div>
+ <div class="container grid" id="marketList"><div class="empty">El mercado se habilitará al configurar sus publicaciones y permisos.</div></div>
+</section>
+
+<section class="content-section" id="solicitudes">
+ <div class="section-title"><h2>Solicita un <span>servicio</span></h2><p>No necesitas registrarte. Déjanos tus datos y nos pondremos en contacto.</p></div>
+ <div class="container">
+  <div class="panel form-card">
+   <form id="requestForm">
+    <div class="field"><label>Nombre completo *</label><input id="requestName" maxlength="100" required placeholder="Tu nombre"></div>
+    <div class="field"><label>Teléfono / WhatsApp *</label><input id="requestPhone" maxlength="40" required placeholder="Tu número de contacto"></div>
+    <div class="field"><label>Correo electrónico (opcional)</label><input id="requestEmail" type="email" maxlength="150" placeholder="Tu correo"></div>
+    <div class="field"><label>Servicio que necesitas</label>
+     <select id="requestType">
+      <option>Viajes y boletos</option><option>Remesas</option><option>Recargas</option><option>Cambio de moneda</option><option>Visa o trámite</option><option>Mercado</option><option>Otro</option>
+     </select>
+    </div>
+    <div class="field"><label>Destino o país</label><input id="requestDestination" maxlength="120" placeholder="Ejemplo: Cuba, Rusia, España..."></div>
+    <div class="field"><label>Detalles de tu solicitud</label><textarea id="requestDetails" maxlength="2000" placeholder="Explícanos qué necesitas..."></textarea></div>
+    <button class="primary" type="submit"><i class="fa-solid fa-paper-plane"></i> Enviar solicitud</button>
+    <div class="status" id="requestStatus"></div>
+   </form>
   </div>
-  <button class="outline" style="width:100%;margin-top:12px" onclick="closeAuth()">Cerrar</button>
+ </div>
+</section>
+
+<footer>
+ <b>YOUR BRIDGE HOME SOCIAL</b><br>
+ Tu comunidad independiente. Tu puente hacia nuevas oportunidades.<br>
+ Atención: +7 904 631 95 65 · <a href="https://wa.me/79046319565" target="_blank">WhatsApp</a><br>
+ <a href="https://daynelcc-cell.github.io/Your-bridge-home/" target="_blank">Visitar la página comercial YOUR BRIDGE HOME</a><br>
+ © <span id="year"></span> YOUR BRIDGE HOME SOCIAL
+</footer>
+
+<nav class="mobilebar">
+ <button class="active" onclick="goHome()"><i class="fa-solid fa-house"></i>Inicio</button>
+ <button onclick="document.getElementById('comunidad').scrollIntoView({behavior:'smooth'})"><i class="fa-solid fa-users"></i>Comunidad</button>
+ <button onclick="document.getElementById('guestText').focus();document.getElementById('comunidad').scrollIntoView({behavior:'smooth'})"><i class="fa-solid fa-circle-plus"></i>Publicar</button>
+ <button onclick="document.getElementById('servicios').scrollIntoView({behavior:'smooth'})"><i class="fa-solid fa-globe"></i>Servicios</button>
+ <button onclick="openAdminLogin()"><i class="fa-solid fa-lock"></i>Admin</button>
+</nav>
+
+<!-- MODAL DE ACCESO ADMINISTRADOR: SOLO CONTRASEÑA -->
+<div class="modal" id="adminLoginModal">
+ <div class="modalbox">
+  <h2><i class="fa-solid fa-shield-halved"></i> Acceso de administración</h2>
+  <p class="notice">Acceso privado para el administrador de YOUR BRIDGE HOME SOCIAL.</p>
+  <input id="adminPassword" type="password" placeholder="Introduce tu contraseña" autocomplete="current-password">
+  <div class="modalfoot">
+   <button class="secondary" onclick="closeModal('adminLoginModal')">Cancelar</button>
+   <button class="primary" onclick="adminLogin()">Entrar</button>
+  </div>
+  <div class="status" id="adminLoginStatus"></div>
+ </div>
+</div>
+
+<!-- MODAL PARA PUBLICAR DESDE ADMIN -->
+<div class="modal" id="adminPostModal">
+ <div class="modalbox">
+  <h2>Publicar contenido oficial</h2>
+  <input id="adminPostTitle" maxlength="180" placeholder="Título (opcional)">
+  <textarea id="adminPostText" maxlength="5000" placeholder="Escribe tu publicación..."></textarea>
+  <div class="modalfoot">
+   <button class="secondary" onclick="closeModal('adminPostModal')">Cancelar</button>
+   <button class="primary" onclick="adminPublish()">Publicar ahora</button>
+  </div>
  </div>
 </div>
 
 <div class="toast" id="toast"></div>
 
 <script>
-const SUPABASE_URL='https://nkveatekkwgohwawupid.supabase.co';
-const SUPABASE_ANON_KEY='sb_publishable_mL9XinaawoAX48aopvRL9Q_iEhDWGiY';
-const BUCKET='social-media';
+/* =========================================================
+   CONFIGURACIÓN SUPABASE YOUR BRIDGE HOME SOCIAL
+   ========================================================= */
+const SUPABASE_URL = "https://nkveatekkwgohwawupid.supabase.co";
+const SUPABASE_KEY = "sb_publishable_mL9XinaawoAX48aopvRL9Q_iEhDWGiY";
 
-const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);
+const ADMIN_EMAIL = "negociofree2026@gmail.com";
+const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
-let user=null;
-let profile=null;
-let selectedFile=null;
-let previewURL=null;
-let mode='login';
+let currentAdmin = null;
+let exchangeRates = [];
+let toastTimer = null;
 
-const $=id=>document.getElementById(id);
+document.getElementById("year").textContent = new Date().getFullYear();
 
-function notify(msg){
- const t=$('toast');
- t.textContent=msg;
- t.style.display='block';
- clearTimeout(window.noticeTimer);
- window.noticeTimer=setTimeout(()=>t.style.display='none',4000);
+function toast(message){
+ const el=document.getElementById("toast");
+ el.textContent=message;
+ el.classList.add("show");
+ clearTimeout(toastTimer);
+ toastTimer=setTimeout(()=>el.classList.remove("show"),3200);
 }
-function safe(v){
- return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function closeModal(id){document.getElementById(id).classList.remove("open")}
+function openAdminLogin(){
+ if(currentAdmin){document.getElementById("adminPanel").scrollIntoView({behavior:"smooth"});return}
+ document.getElementById("adminLoginStatus").textContent="";
+ document.getElementById("adminPassword").value="";
+ document.getElementById("adminLoginModal").classList.add("open");
 }
-function closeAuth(){$('authModal').classList.remove('show')}
-function openAuth(){
- $('authModal').classList.add('show');
- updateAuth();
+function goHome(){window.scrollTo({top:0,behavior:"smooth"})}
+function safe(value){
+ return String(value??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 }
-function setMode(m){
- mode=m;
- $('authTitle').textContent=m==='signup'?'Crear cuenta':'Iniciar sesión';
- $('authButton').textContent=m==='signup'?'Registrarme':'Iniciar sesión';
- $('nameField').style.display=m==='signup'?'block':'none';
- $('usernameField').style.display=m==='signup'?'block':'none';
- $('authSwitch').innerHTML=m==='signup'
-  ?'¿Ya tienes cuenta? <a href="#" onclick="setMode(\'login\');return false" style="color:var(--gold)">Inicia sesión</a>'
-  :'¿No tienes cuenta? <a href="#" onclick="setMode(\'signup\');return false" style="color:var(--gold)">Regístrate</a>';
+function niceDate(value){
+ if(!value)return "Fecha no disponible";
+ const d=new Date(value);
+ return isNaN(d)?"":d.toLocaleString("es-ES",{dateStyle:"medium",timeStyle:"short"});
 }
-function updateAuth(){
- const logged=!!user;
- $('authForm').style.display=logged?'none':'block';
- $('loggedBox').style.display=logged?'block':'none';
- $('loggedEmail').textContent=logged?'Sesión iniciada: '+user.email:'';
- if(!logged)setMode(mode);
-}
-async function authenticate(){
- const email=$('email').value.trim();
- const password=$('password').value;
- if(!email||!password){notify('Completa correo y contraseña.');return}
- if(password.length<6){notify('La contraseña debe tener al menos 6 caracteres.');return}
- const btn=$('authButton');
- btn.disabled=true;
- try{
-  if(mode==='signup'){
-   const fullName=$('fullName').value.trim();
-   const username=$('username').value.trim().toLowerCase().replace(/[^a-z0-9_]/g,'');
-   if(!fullName||!username){notify('Completa tu nombre y usuario.');return}
-   const {data,error}=await db.auth.signUp({
-    email,password,
-    options:{data:{full_name:fullName,username}}
-   });
-   if(error)throw error;
-   if(data.session)notify('Cuenta creada correctamente.');
-   else notify('Registro enviado. Revisa tu correo si se solicita confirmación.');
-  }else{
-   const {error}=await db.auth.signInWithPassword({email,password});
-   if(error)throw error;
-   notify('¡Bienvenido!');
-  }
- }catch(e){notify(e.message)}
- finally{btn.disabled=false}
-}
-async function logout(){
- const {error}=await db.auth.signOut();
- if(error){notify(error.message);return}
- closeAuth();
- notify('Sesión cerrada.');
-}
-async function loadProfile(){
- if(!user){profile=null;return}
- const {data,error}=await db.from('profiles').select('*').eq('id',user.id).maybeSingle();
- if(error)console.warn(error);
- profile=data||{full_name:user.user_metadata?.full_name,username:user.user_metadata?.username};
-}
-function avatar(p){
- const name=encodeURIComponent(p?.full_name||p?.username||'YBH');
- return p?.avatar_url||`https://ui-avatars.com/api/?name=${name}&background=182b46&color=e7bd65`;
+function firstValue(obj,keys,fallback=""){
+ for(const key of keys){if(obj[key]!==undefined&&obj[key]!==null&&obj[key]!=="")return obj[key]}
+ return fallback;
 }
 
-/* SELECCIÓN DESDE EL MÓVIL, SIN URL */
-function selectMedia(event){
- const file=event.target.files?.[0];
- if(!file)return;
-
- if(!file.type.startsWith('image/')&&!file.type.startsWith('video/')){
-  notify('Selecciona una fotografía o un vídeo.');
-  return;
- }
- if(file.size>50*1024*1024){
-  notify('El archivo supera el límite de 50 MB.');
-  $('photoInput').value='';
-  return;
- }
-
- selectedFile=file;
- if(previewURL)URL.revokeObjectURL(previewURL);
- previewURL=URL.createObjectURL(file);
-
- $('previewBox').style.display='block';
- $('imagePreview').style.display='none';
- $('videoPreview').style.display='none';
-
- if(file.type.startsWith('image/')){
-  $('imagePreview').src=previewURL;
-  $('imagePreview').style.display='block';
- }else{
-  $('videoPreview').src=previewURL;
-  $('videoPreview').style.display='block';
- }
- $('fileName').textContent='Archivo seleccionado: '+file.name;
- notify('Archivo seleccionado correctamente.');
-}
-function removeMedia(){
- selectedFile=null;
- $('photoInput').value='';
- if(previewURL)URL.revokeObjectURL(previewURL);
- previewURL=null;
- $('previewBox').style.display='none';
- $('imagePreview').src='';
- $('videoPreview').pause();
- $('videoPreview').src='';
- $('fileName').textContent='No has seleccionado ningún archivo.';
-}
-
-/* SUBIDA REAL A STORAGE */
-async function uploadFile(file,postId){
- const ext=(file.name.split('.').pop()||'bin').toLowerCase().replace(/[^a-z0-9]/g,'');
- const path=`${user.id}/${postId}/${Date.now()}.${ext}`;
-
- const {error:uploadError}=await db.storage.from(BUCKET).upload(path,file,{
-  upsert:false,
-  contentType:file.type,
-  cacheControl:'3600'
- });
- if(uploadError)throw uploadError;
-
- const {data}=db.storage.from(BUCKET).getPublicUrl(path);
- const type=file.type.startsWith('video/')?'video':'image';
-
- const {error:mediaError}=await db.from('post_media').insert({
-  post_id:postId,
-  user_id:user.id,
-  media_url:data.publicUrl,
-  media_type:type
- });
- if(mediaError)throw mediaError;
-}
-
-/* CREAR PUBLICACIÓN */
-async function publishPost(){
- if(!user){notify('Inicia sesión para publicar.');openAuth();return}
- const content=$('postText').value.trim();
- const file=selectedFile;
- if(!content&&!file){notify('Escribe algo o selecciona una fotografía.');return}
-
- const btn=$('publishButton');
- btn.disabled=true;
- btn.textContent='Publicando...';
-
- let created=null;
- try{
-  const {data,error}=await db.from('posts').insert({
-   user_id:user.id,
-   content:content,
-   visibility:$('visibility').value,
-   post_type:file?(file.type.startsWith('video/')?'video':'image'):'text'
-  }).select().single();
-
-  if(error)throw error;
-  created=data;
-
-  if(file)await uploadFile(file,created.id);
-
-  $('postText').value='';
-  removeMedia();
-  notify('¡Publicación compartida!');
-  await loadFeed();
- }catch(e){
-  console.error(e);
-  notify('Error: '+e.message);
-  if(created)notify('El texto se guardó, pero falló el archivo. Revisa Storage.');
- }finally{
-  btn.disabled=false;
-  btn.innerHTML='<i class="fa-solid fa-paper-plane"></i> PUBLICAR';
- }
-}
-
-/* MURO */
+/* PUBLICACIONES DE TEXTO */
 async function loadFeed(){
- const feed=$('feed');
- feed.innerHTML='<div class="empty">Cargando publicaciones...</div>';
- try{
-  let q=db.from('posts').select('*').eq('visibility','public').order('created_at',{ascending:false}).limit(40);
-  if(user)q=db.from('posts').select('*').order('created_at',{ascending:false}).limit(40);
+ const feed=document.getElementById("feed");
+ document.getElementById("feedStatus").textContent="Actualizando...";
+ const {data,error}=await supabaseClient.from("guest_posts")
+  .select("id,name,content,status,created_at")
+  .eq("status","approved")
+  .order("created_at",{ascending:false})
+  .limit(60);
 
-  const {data:posts,error}=await q;
-  if(error)throw error;
-  if(!posts?.length){
-   feed.innerHTML='<div class="panel empty">Todavía no hay publicaciones. ¡Comparte la primera!</div>';
-   return;
-  }
+ if(error){
+  feed.innerHTML='<div class="empty">No se pudieron cargar las publicaciones. Comprueba la tabla guest_posts y sus permisos RLS.</div>';
+  document.getElementById("feedStatus").textContent="Error de conexión";
+  return;
+ }
+ document.getElementById("postCount").textContent=data.length;
+ document.getElementById("feedStatus").textContent=data.length+" publicaciones";
+ if(!data.length){
+  feed.innerHTML='<div class="empty">Todavía no hay publicaciones. ¡Sé el primero en compartir un texto!</div>';
+  return;
+ }
+ feed.innerHTML=data.map(post=>`
+  <article class="panel post" data-post="${safe(post.id)}">
+   <div class="posthead">
+    <div class="avatar">${safe((post.name||"V").charAt(0).toUpperCase())}</div>
+    <div class="postuser"><b>${safe(post.name||"Visitante")}</b><small>${safe(niceDate(post.created_at))} · Comunidad</small></div>
+   </div>
+   <div class="posttext">${safe(post.content).replace(/\n/g,"<br>")}</div>
+   <div class="postmetrics"><span><i class="fa-solid fa-earth-americas"></i> Publicación comunitaria</span><span>YOUR BRIDGE HOME SOCIAL</span></div>
+   <div class="postactions">
+    <button onclick="sharePost('${safe(post.id)}')"><i class="fa-solid fa-share"></i> Compartir</button>
+    <button onclick="reportPost('${safe(post.id)}')"><i class="fa-regular fa-flag"></i> Reportar</button>
+   </div>
+  </article>`).join("");
+}
 
-  const ids=[...new Set(posts.map(p=>p.user_id))];
-  const postIds=posts.map(p=>p.id);
-  const {data:profiles}=await db.from('profiles').select('*').in('id',ids);
-  const {data:media}=await db.from('post_media').select('*').in('post_id',postIds);
-  const {data:comments}=await db.from('comments').select('*').in('post_id',postIds).order('created_at');
+async function submitGuestPost(){
+ const name=document.getElementById("guestName").value.trim()||"Visitante";
+ const content=document.getElementById("guestText").value.trim();
+ if(!content){toast("Escribe tu texto antes de publicar.");return}
+ if(content.length>5000){toast("El texto supera el límite permitido.");return}
+ const btn=document.querySelector("#comunidad .primary");
+ btn.disabled=true;btn.textContent="Enviando...";
+ const {error}=await supabaseClient.from("guest_posts").insert({
+  name:name.slice(0,60),content,status:"pending"
+ });
+ btn.disabled=false;btn.innerHTML='<i class="fa-solid fa-paper-plane"></i> Publicar texto';
+ if(error){toast("No se pudo enviar: "+error.message);return}
+ document.getElementById("guestText").value="";
+ document.getElementById("guestName").value="";
+ toast("Tu publicación fue enviada y espera aprobación.");
+}
 
-  const people={};
-  (profiles||[]).forEach(p=>people[p.id]=p);
-
-  feed.innerHTML=posts.map(post=>{
-   const p=people[post.user_id]||{};
-   const attachments=(media||[]).filter(m=>m.post_id===post.id);
-   const postComments=(comments||[]).filter(c=>c.post_id===post.id);
-
-   const mediaHTML=attachments.map(m=>{
-    const url=safe(m.media_url);
-    return m.media_type==='video'
-     ?`<video class="post-media" controls playsinline src="${url}"></video>`
-     :`<img class="post-media" src="${url}" alt="Fotografía de publicación">`;
-   }).join('');
-
-   const commentsHTML=postComments.map(c=>
-    `<div class="comment">${safe(c.content)}</div>`
-   ).join('');
-
-   const date=post.created_at?new Date(post.created_at).toLocaleString('es-ES'):'';
-   const del=user?.id===post.user_id
-    ?`<button class="outline" onclick="deletePost('${safe(post.id)}')"><i class="fa-solid fa-trash"></i></button>`:'';
-
-   return `<article class="panel post">
-    <div class="post-head">
-     <img class="avatar" src="${safe(avatar(p))}" alt="">
-     <div style="flex:1"><div class="post-name">${safe(p.full_name||p.username||'Usuario YBH')}</div><div class="post-date">${safe(date)}</div></div>
-     ${del}
-    </div>
-    ${post.content?`<div class="post-text">${safe(post.content)}</div>`:''}
-    ${mediaHTML}
-    <div class="post-actions">
-     <button onclick="toggleComments('${safe(post.id)}')"><i class="fa-regular fa-comment"></i> Comentar (${postComments.length})</button>
-     <button onclick="sharePost('${safe(post.id)}')"><i class="fa-solid fa-share"></i> Compartir</button>
-    </div>
-    <div id="comments-${safe(post.id)}" style="display:none">
-     <div>${commentsHTML}</div>
-     <div class="comment-form">
-      <input id="comment-${safe(post.id)}" placeholder="Escribe un comentario...">
-      <button class="gold" onclick="sendComment('${safe(post.id)}')">Enviar</button>
-     </div>
-    </div>
-   </article>`;
-  }).join('');
- }catch(e){
-  console.error(e);
-  feed.innerHTML=`<div class="panel empty">No se pudo cargar el muro.<br>${safe(e.message)}</div>`;
+/* COMPARTIR Y REPORTAR */
+async function sharePost(id){
+ const url=location.href.split("#")[0]+"#comunidad";
+ const text="Mira la comunidad YOUR BRIDGE HOME SOCIAL";
+ if(navigator.share){try{await navigator.share({title:"YOUR BRIDGE HOME SOCIAL",text,url})}catch(e){}}
+ else{
+  try{await navigator.clipboard.writeText(url);toast("Enlace copiado.");}
+  catch(e){toast(url)}
  }
 }
-function toggleComments(id){
- if(!user){notify('Inicia sesión para comentar.');openAuth();return}
- const el=$('comments-'+id);
- el.style.display=el.style.display==='block'?'none':'block';
-}
-async function sendComment(id){
- const content=$('comment-'+id).value.trim();
- if(!content)return;
- const {error}=await db.from('comments').insert({post_id:id,user_id:user.id,content});
- if(error){notify(error.message);return}
- notify('Comentario publicado.');
- await loadFeed();
- $('comments-'+id).style.display='block';
-}
-async function deletePost(id){
- if(!user||!confirm('¿Eliminar esta publicación?'))return;
- const {error}=await db.from('posts').delete().eq('id',id).eq('user_id',user.id);
- if(error){notify(error.message);return}
- notify('Publicación eliminada.');
- loadFeed();
-}
-function sharePost(id){
- const url=location.href.split('#')[0]+'#post-'+id;
- if(navigator.share)navigator.share({title:'YOUR BRIDGE HOME SOCIAL',url}).catch(()=>{});
- else if(navigator.clipboard)navigator.clipboard.writeText(url).then(()=>notify('Enlace copiado.'));
+function reportPost(id){
+ const reason=prompt("Describe brevemente por qué deseas reportar esta publicación:");
+ if(!reason)return;
+ toast("Gracias. Tu aviso ha sido recibido localmente; el reporte automático se habilitará en una próxima actualización.");
 }
 
-db.auth.onAuthStateChange((event,session)=>{
- setTimeout(async()=>{
-  user=session?.user||null;
-  await loadProfile();
-  updateAuth();
-  await loadFeed();
- },0);
+/* ADMINISTRACIÓN */
+async function adminLogin(){
+ const password=document.getElementById("adminPassword").value;
+ const status=document.getElementById("adminLoginStatus");
+ if(!password){status.textContent="Introduce tu contraseña.";return}
+ status.textContent="Verificando acceso...";
+ const {data,error}=await supabaseClient.auth.signInWithPassword({
+  email:ADMIN_EMAIL,password
+ });
+ if(error){status.textContent="No se pudo iniciar sesión: "+error.message;return}
+ const user=data.user;
+ const {data:admin,error:adminError}=await supabaseClient
+  .from("admin_users").select("user_id,role")
+  .eq("user_id",user.id).maybeSingle();
+
+ if(adminError||!admin){
+  await supabaseClient.auth.signOut();
+  status.textContent="Esta cuenta no está autorizada como administradora.";
+  return;
+ }
+ currentAdmin=user;
+ closeModal("adminLoginModal");
+ document.getElementById("adminPanel").classList.add("open");
+ document.getElementById("adminPanel").scrollIntoView({behavior:"smooth"});
+ toast("Bienvenido al panel de administración.");
+ loadPending();
+}
+async function adminLogout(){
+ await supabaseClient.auth.signOut();
+ currentAdmin=null;
+ document.getElementById("adminPanel").classList.remove("open");
+ toast("Sesión de administración cerrada.");
+}
+async function loadPending(){
+ if(!currentAdmin)return;
+ const box=document.getElementById("adminContent");
+ box.innerHTML='<div class="empty">Cargando publicaciones pendientes...</div>';
+ const {data,error}=await supabaseClient.from("guest_posts")
+  .select("*").eq("status","pending").order("created_at",{ascending:false});
+ if(error){box.innerHTML='<div class="empty">Error: '+safe(error.message)+'</div>';return}
+ if(!data.length){box.innerHTML='<div class="empty">No tienes publicaciones pendientes.</div>';return}
+ box.innerHTML=data.map(p=>`
+  <div class="admin-list-item">
+   <div class="sectionline"><b>${safe(p.name||"Visitante")}</b><small>${safe(niceDate(p.created_at))}</small></div>
+   <p>${safe(p.content)}</p>
+   <div class="admin-tabs">
+    <button onclick="moderatePost('${safe(p.id)}','approved')">✓ Aprobar y publicar</button>
+    <button onclick="moderatePost('${safe(p.id)}','rejected')">✕ Rechazar</button>
+   </div>
+  </div>`).join("");
+}
+async function moderatePost(id,status){
+ const {error}=await supabaseClient.from("guest_posts").update({status}).eq("id",id);
+ if(error){toast("No se pudo actualizar: "+error.message);return}
+ toast(status==="approved"?"Publicación aprobada.":"Publicación rechazada.");
+ loadPending();loadFeed();
+}
+async function loadApprovedAdmin(){
+ if(!currentAdmin)return;
+ const box=document.getElementById("adminContent");
+ box.innerHTML='<div class="empty">Cargando...</div>';
+ const {data,error}=await supabaseClient.from("guest_posts")
+  .select("*").eq("status","approved").order("created_at",{ascending:false}).limit(100);
+ if(error){box.innerHTML='<div class="empty">'+safe(error.message)+'</div>';return}
+ if(!data.length){box.innerHTML='<div class="empty">No hay publicaciones.</div>';return}
+ box.innerHTML=data.map(p=>`
+  <div class="admin-list-item">
+   <div class="sectionline"><b>${safe(p.name||"Visitante")}</b><small>${safe(niceDate(p.created_at))}</small></div>
+   <p>${safe(p.content)}</p>
+   <button class="danger" onclick="moderatePost('${safe(p.id)}','rejected')">Retirar publicación</button>
+  </div>`).join("");
+}
+function openAdminPublisher(){
+ if(!currentAdmin)return;
+ document.getElementById("adminPostTitle").value="";
+ document.getElementById("adminPostText").value="";
+ document.getElementById("adminPostModal").classList.add("open");
+}
+async function adminPublish(){
+ if(!currentAdmin)return;
+ const title=document.getElementById("adminPostTitle").value.trim();
+ const content=document.getElementById("adminPostText").value.trim();
+ if(!content){toast("Escribe el contenido.");return}
+ const fullContent=title?title+"\n\n"+content:content;
+ const {data,error}=await supabaseClient.from("guest_posts").insert({
+  name:"YOUR BRIDGE HOME",content:fullContent,status:"pending"
+ }).select("id").single();
+ if(error){toast("No se pudo publicar: "+error.message);return}
+ closeModal("adminPostModal");
+ toast("Contenido enviado. Apruébalo desde Pendientes para hacerlo público.");
+ loadPending();
+}
+async function loadRequests(){
+ if(!currentAdmin)return;
+ const box=document.getElementById("adminContent");
+ box.innerHTML='<div class="empty">Cargando solicitudes...</div>';
+ const {data,error}=await supabaseClient.from("service_requests")
+  .select("*").order("created_at",{ascending:false}).limit(100);
+ if(error){box.innerHTML='<div class="empty">No se pudieron cargar las solicitudes: '+safe(error.message)+'</div>';return}
+ if(!data.length){box.innerHTML='<div class="empty">No hay solicitudes recibidas.</div>';return}
+ box.innerHTML=data.map(r=>`
+  <div class="admin-list-item">
+   <b>${safe(firstValue(r,["contact_name","name"],"Cliente"))}</b>
+   <p>Teléfono: ${safe(firstValue(r,["contact_phone","phone"],"No indicado"))}<br>
+   Servicio: ${safe(firstValue(r,["service_type","service"],"No indicado"))}<br>
+   Destino: ${safe(firstValue(r,["destination"],"No indicado"))}<br>
+   Detalles: ${safe(firstValue(r,["details","description"],""))}</p>
+   <small>${safe(niceDate(r.created_at))} · Código: ${safe(r.tracking_code||"Pendiente")}</small>
+  </div>`).join("");
+}
+
+/* CARGA DE TABLAS DE SERVICIOS */
+function renderCards(target,rows,emptyText){
+ const el=document.getElementById(target);
+ if(!rows||!rows.length){el.innerHTML='<div class="empty">'+safe(emptyText)+'</div>';return}
+ el.innerHTML=rows.map(row=>{
+  const title=firstValue(row,["title","name","service_name","destination","country","currency","type"],"YOUR BRIDGE HOME");
+  const description=firstValue(row,["description","details","content","notes","route","information"],"Consulta los detalles de este servicio.");
+  const price=firstValue(row,["price","amount","rate","value","price_str"],"");
+  const image=firstValue(row,["image_url","image","photo_url"],"");
+  return `<article class="data-card">
+   ${image&&/^https?:\/\//i.test(image)?`<img src="${safe(image)}" alt="" style="width:100%;height:130px;object-fit:cover;border-radius:9px;margin-bottom:10px">`:""}
+   <h3>${safe(title)}</h3>
+   <p>${safe(description)}</p>
+   ${price!==""?`<div class="price">${safe(price)}</div>`:""}
+   <small>${safe(firstValue(row,["status"],"YOUR BRIDGE HOME"))}</small>
+  </article>`;
+ }).join("");
+}
+async function loadPublicTable(table,target,emptyText,activeOnly=true){
+ let query=supabaseClient.from(table).select("*").limit(50);
+ if(activeOnly)query=query.eq("active",true);
+ const {data,error}=await query;
+ if(error){
+  document.getElementById(target).innerHTML='<div class="empty">'+safe(emptyText)+'<br><small>Tabla '+safe(table)+' pendiente de configurar o permisos de lectura.</small></div>';
+  return [];
+ }
+ renderCards(target,data,emptyText);
+ return data||[];
+}
+async function loadRates(){
+ const {data,error}=await supabaseClient.from("exchange_rates").select("*").limit(100);
+ if(error){document.getElementById("ratesList").innerHTML='<div class="empty">No se pudieron cargar las tasas. Revisa exchange_rates.</div>';return}
+ exchangeRates=data||[];
+ const active=exchangeRates.filter(r=>r.active!==false);
+ if(!active.length){
+  document.getElementById("ratesList").innerHTML='<div class="empty">El administrador todavía no ha publicado tasas.</div>';
+  document.getElementById("miniRates").innerHTML='<div class="rate"><span>Sin tasas publicadas</span><b>—</b></div>';
+  return;
+ }
+ document.getElementById("ratesList").innerHTML=active.map(r=>{
+  const currency=firstValue(r,["currency","code","name","from_currency"],"Moneda");
+  const value=firstValue(r,["rate","value","sell_rate","buy_rate"],"Consultar");
+  return `<div class="rate-card"><span>${safe(currency)}</span><b>${safe(value)}</b></div>`;
+ }).join("");
+ document.getElementById("miniRates").innerHTML=active.slice(0,5).map(r=>`
+  <div class="rate"><span>${safe(firstValue(r,["currency","code","name"],"Moneda"))}</span>
+  <b>${safe(firstValue(r,["rate","value","sell_rate","buy_rate"],"Consultar"))}</b></div>`).join("");
+ const options=active.map(r=>{
+  const c=firstValue(r,["currency","code","name","from_currency"],"");
+  const v=Number(firstValue(r,["rate","value","sell_rate","buy_rate"],0));
+  return {c,v};
+ }).filter(x=>x.c);
+ document.getElementById("calcFrom").innerHTML=options.map(x=>`<option value="${safe(x.c)}">${safe(x.c)}</option>`).join("");
+ document.getElementById("calcTo").innerHTML=options.map(x=>`<option value="${safe(x.c)}">${safe(x.c)}</option>`).join("");
+}
+function calculateRates(){
+ const amount=Number(document.getElementById("calcAmount").value);
+ const from=document.getElementById("calcFrom").value;
+ const to=document.getElementById("calcTo").value;
+ const getRate=code=>{
+  const r=exchangeRates.find(x=>firstValue(x,["currency","code","name","from_currency"],"")===code);
+  return Number(r?firstValue(r,["rate","value","sell_rate","buy_rate"],0):0);
+ };
+ const a=getRate(from),b=getRate(to);
+ if(!amount||amount<0||!a||!b){document.getElementById("calcResult").textContent="No hay datos suficientes para calcular.";return}
+ const result=amount*a/b;
+ document.getElementById("calcResult").textContent=amount+" "+from+" ≈ "+result.toLocaleString("es-ES",{maximumFractionDigits:2})+" "+to;
+}
+
+/* SOLICITUDES SIN REGISTRO */
+document.getElementById("requestForm").addEventListener("submit",async e=>{
+ e.preventDefault();
+ const status=document.getElementById("requestStatus");
+ status.textContent="Enviando solicitud...";
+ const payload={
+  contact_name:document.getElementById("requestName").value.trim(),
+  contact_phone:document.getElementById("requestPhone").value.trim(),
+  contact_email:document.getElementById("requestEmail").value.trim()||null,
+  service_type:document.getElementById("requestType").value,
+  destination:document.getElementById("requestDestination").value.trim(),
+  details:document.getElementById("requestDetails").value.trim(),
+  user_id:null
+ };
+ const {data,error}=await supabaseClient.from("service_requests").insert(payload).select("tracking_code").maybeSingle();
+ if(error){status.textContent="No se pudo enviar: "+error.message;return}
+ status.textContent="Solicitud enviada correctamente."+(data?.tracking_code?" Tu código de seguimiento es: "+data.tracking_code:"");
+ e.target.reset();
 });
 
+/* BÚSQUEDA DE PUBLICACIONES */
+document.getElementById("searchInput").addEventListener("input",e=>{
+ const q=e.target.value.trim().toLowerCase();
+ document.querySelectorAll("#feed .post").forEach(post=>{
+  post.classList.toggle("hidden",q&&!post.innerText.toLowerCase().includes(q));
+ });
+});
+
+/* CIERRE DE MODALES */
+document.querySelectorAll(".modal").forEach(m=>m.addEventListener("click",e=>{
+ if(e.target===m)m.classList.remove("open");
+}));
+document.getElementById("adminPassword").addEventListener("keydown",e=>{
+ if(e.key==="Enter")adminLogin();
+});
+
+/* INICIALIZACIÓN */
 async function init(){
- const {data,error}=await db.auth.getSession();
- if(error){notify(error.message);return}
- user=data.session?.user||null;
- await loadProfile();
- updateAuth();
- await loadFeed();
+ await Promise.all([
+  loadFeed(),
+  loadPublicTable("services","servicesList","No hay servicios publicados."),
+  loadPublicTable("tickets","ticketsList","No hay boletos publicados."),
+  loadPublicTable("remittances","remittancesList","No hay remesas publicadas."),
+  loadPublicTable("recharges","rechargesList","No hay recargas publicadas."),
+  loadPublicTable("destinations","destinationsList","No hay destinos publicados."),
+  loadPublicTable("visa_requirements","visasList","No hay información de visas publicada.",false),
+  loadPublicTable("offers","offersList","No hay ofertas publicadas."),
+  loadPublicTable("marketplace_listings","marketList","El mercado todavía no tiene publicaciones."),
+  loadRates()
+ ]);
 }
 init();
 </script>
