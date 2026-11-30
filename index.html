@@ -1,78 +1,467 @@
+
 <!DOCTYPE html>
 <html lang="es">
 <head>
-<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><meta name="theme-color" content="#09111f">
-<meta name="description" content="YOUR BRIDGE HOME SOCIAL: comunidad, oportunidades, viajes, remesas y servicios en un solo lugar.">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#080e19">
 <title>YOUR BRIDGE HOME SOCIAL</title>
-<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
-:root{--bg:#080f1c;--bg2:#0d1829;--panel:#111f33;--panel2:#172941;--line:#263b55;--gold:#e7b84f;--gold2:#ffdf91;--text:#f4f6fb;--muted:#9aabc0;--blue:#4e8dff;--green:#32c98a;--red:#f16e79;--shadow:0 18px 50px #0005}*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 75% -10%,#a7792420,transparent 30%),var(--bg);color:var(--text);font:14px Montserrat,Arial,sans-serif}a{color:inherit;text-decoration:none}button,input,textarea,select{font:inherit}button{cursor:pointer}.topline{height:3px;background:linear-gradient(90deg,#9b7029,var(--gold2),#9b7029)}header{height:74px;position:sticky;top:0;z-index:20;background:#091321ed;backdrop-filter:blur(16px);border-bottom:1px solid var(--line)}.nav{max-width:1450px;height:100%;margin:auto;padding:0 22px;display:flex;align-items:center;gap:24px}.logo{font-size:17px;font-weight:900;letter-spacing:1px;color:var(--gold);white-space:nowrap}.logo small{display:block;color:var(--muted);font-size:8px;letter-spacing:3px;margin-top:3px}.search{flex:1;max-width:470px;position:relative}.search input{width:100%;background:#132239;border:1px solid var(--line);border-radius:24px;padding:12px 18px 12px 42px;color:white;outline:none}.search i{position:absolute;left:16px;top:13px;color:var(--muted)}.navright{margin-left:auto;display:flex;gap:9px;align-items:center}.iconbtn{width:40px;height:40px;border-radius:50%;border:1px solid var(--line);background:#14243a;color:#dce5f2;display:grid;place-items:center;position:relative}.iconbtn:hover{border-color:var(--gold);color:var(--gold)}.avatar{width:38px;height:38px;border-radius:50%;background:linear-gradient(135deg,#ffe4a0,#b47b23);color:#152238;display:grid;place-items:center;font-weight:900;border:2px solid #e8bd62}.goldbtn{background:linear-gradient(135deg,var(--gold2),var(--gold));color:#172235;border:0;border-radius:22px;padding:11px 17px;font-weight:900}.layout{max-width:1450px;margin:24px auto;padding:0 22px;display:grid;grid-template-columns:235px minmax(0,690px) 290px;gap:22px;align-items:start}.side,.rightcol{position:sticky;top:94px}.panel{background:linear-gradient(145deg,#132239,#0f1b2d);border:1px solid var(--line);border-radius:17px;box-shadow:var(--shadow)}.profile-mini{padding:18px;text-align:center}.cover{height:68px;border-radius:12px;background:linear-gradient(120deg,#172e4a,#73501f,#172e4a);margin-bottom:-28px}.bigavatar{width:66px;height:66px;border-radius:50%;margin:auto auto 8px;position:relative;border:3px solid #132239;background:linear-gradient(135deg,#ffe4a0,#b47b23);color:#142239;display:grid;place-items:center;font-size:23px;font-weight:900}.profile-mini h3{font-size:13px;margin:4px 0}.profile-mini p{font-size:10px;color:var(--muted);margin:0}.stats{display:flex;justify-content:space-around;border-top:1px solid var(--line);margin-top:15px;padding-top:13px}.stats b{display:block;color:var(--gold);font-size:14px}.stats span{font-size:9px;color:var(--muted)}.menu{padding:10px;margin-top:14px}.menu button{width:100%;background:none;border:0;color:#c5d0df;padding:12px 13px;border-radius:10px;text-align:left;font-weight:700;font-size:11px;display:flex;gap:13px;align-items:center}.menu button i{width:18px;color:var(--gold);font-size:15px}.menu button:hover,.menu button.active{background:#e8b84f16;color:var(--gold2)}.side-note{padding:16px;margin-top:14px;color:var(--muted);font-size:10px;line-height:1.7}.side-note b{color:var(--gold)}.stories{padding:15px;margin-bottom:16px}.sectionline{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}.sectionline h3{font-size:12px;margin:0}.sectionline a{font-size:10px;color:var(--gold)}.storyrow{display:flex;gap:12px;overflow:auto;padding-bottom:3px}.story{min-width:65px;text-align:center;font-size:9px;color:var(--muted)}.storypic{height:54px;width:54px;border-radius:50%;padding:3px;margin:0 auto 6px;background:linear-gradient(135deg,var(--gold2),#8d5a19)}.storypic div{height:100%;border-radius:50%;background:#172a42;display:grid;place-items:center;color:var(--gold);font-size:18px;border:2px solid #132239}.story.add .storypic{background:var(--line)}.story.add .storypic div{background:#172a42}.composer{padding:17px;margin-bottom:16px}.composehead{display:flex;gap:11px;align-items:center}.composehead input{flex:1;min-width:0;background:#0b1728;border:1px solid var(--line);border-radius:22px;padding:13px 16px;color:white;outline:none}.composeactions{display:flex;justify-content:space-between;gap:8px;border-top:1px solid var(--line);margin-top:14px;padding-top:12px}.composeactions button{background:none;border:0;color:var(--muted);font-size:10px;font-weight:700;padding:7px}.composeactions button i{margin-right:6px;color:var(--gold)}.post{padding:18px;margin-bottom:16px}.posthead{display:flex;align-items:center;gap:10px}.postuser{flex:1}.postuser b{font-size:11px}.postuser small{display:block;color:var(--muted);font-size:9px;margin-top:3px}.more{background:none;border:0;color:var(--muted)}.posttext{font-size:12px;line-height:1.8;color:#dce4ef;margin:14px 0}.postimage{width:100%;height:230px;border-radius:13px;background:linear-gradient(135deg,#1b3652,#73521f,#101d30);display:grid;place-items:center;color:#ffdc91;font-size:32px;margin:12px 0;overflow:hidden}.postimage img{width:100%;height:100%;object-fit:cover}.postmetrics{font-size:10px;color:var(--muted);display:flex;justify-content:space-between;padding:9px 0;border-bottom:1px solid var(--line)}.postactions{display:flex;gap:4px;padding-top:8px}.postactions button{flex:1;background:none;border:0;color:var(--muted);padding:9px 3px;border-radius:8px;font-size:10px;font-weight:700}.postactions button:hover,.postactions button.liked{background:#e8b84f16;color:var(--gold)}.commentbox{display:none;margin-top:10px;gap:8px}.commentbox.show{display:flex}.commentbox input{flex:1;min-width:0;background:#0b1728;border:1px solid var(--line);border-radius:18px;padding:10px 13px;color:white}.commentbox button{border:0;border-radius:18px;background:var(--gold);padding:0 14px;font-weight:900}.comments{font-size:10px;color:#cbd5e1;margin-top:9px}.comments p{background:#0b1728;border-radius:10px;padding:9px;margin:6px 0}.rightcard{padding:16px;margin-bottom:14px}.rightcard h3{font-size:12px;margin:0 0 13px}.service{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid #263b554f}.service:last-child{border:0}.serviceicon{height:34px;width:34px;border-radius:10px;background:#e8b84f17;color:var(--gold);display:grid;place-items:center}.service b{display:block;font-size:10px}.service small{font-size:9px;color:var(--muted)}.service .arrow{margin-left:auto;color:var(--muted);font-size:10px}.rate{display:flex;justify-content:space-between;font-size:10px;padding:7px 0;border-bottom:1px solid #263b554f}.rate b{color:var(--gold)}.adbox{background:linear-gradient(135deg,#1a2e47,#45351d);border:1px solid #886a36;border-radius:15px;padding:17px}.adbox small{color:var(--gold2);font-size:9px;font-weight:800;letter-spacing:1px}.adbox h3{font-size:15px;margin:8px 0}.adbox p{font-size:10px;color:#c8d3e2}.adbox button{background:var(--gold);border:0;border-radius:20px;padding:9px 13px;font-size:10px;font-weight:900}.mobilebar{display:none}.modal{position:fixed;inset:0;background:#020711c9;z-index:60;display:none;align-items:center;justify-content:center;padding:18px}.modal.open{display:flex}.modalbox{width:min(520px,100%);background:#122239;border:1px solid #5b4b2c;border-radius:18px;padding:22px;box-shadow:var(--shadow)}.modalbox h2{color:var(--gold);font-size:17px;margin:0 0 14px}.modalbox input,.modalbox textarea,.modalbox select{width:100%;margin:7px 0;background:#091525;border:1px solid var(--line);border-radius:10px;padding:12px;color:white;outline:none}.modalbox textarea{min-height:110px;resize:vertical}.modalfoot{display:flex;justify-content:flex-end;gap:8px;margin-top:12px}.secondary{background:#233852;color:white;border:1px solid var(--line);border-radius:20px;padding:10px 15px;font-weight:700}.notice{font-size:10px;color:var(--muted);line-height:1.6;margin-top:12px}.toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:#1b2d43;border:1px solid var(--gold);padding:12px 18px;border-radius:25px;z-index:90;display:none;font-size:11px}.toast.show{display:block}.hidden{display:none!important}.mobilemenu{display:none}
-@media(max-width:1100px){.layout{grid-template-columns:210px minmax(0,1fr)}.rightcol{display:none}}
-@media(max-width:720px){header{height:62px}.nav{padding:0 13px;gap:10px}.logo{font-size:13px}.search{max-width:none}.search input{padding:10px 12px 10px 35px;font-size:11px}.search i{left:12px;top:11px}.navright .desktop{display:none}.layout{display:block;padding:0 12px;margin:14px auto 80px}.side{display:none}.rightcol{display:block;position:static;margin-top:16px}.rightcol .rightcard{display:none}.rightcol .adbox{display:block}.stories{padding:12px}.post,.composer{padding:14px}.postimage{height:190px}.mobilebar{display:flex;position:fixed;bottom:0;left:0;right:0;z-index:30;background:#091321f5;border-top:1px solid var(--line);justify-content:space-around;padding:9px 4px calc(9px + env(safe-area-inset-bottom));backdrop-filter:blur(14px)}.mobilebar button{background:none;border:0;color:var(--muted);font-size:9px;display:flex;flex-direction:column;align-items:center;gap:4px}.mobilebar button i{font-size:17px}.mobilebar button.active{color:var(--gold)}.composeactions button{font-size:9px}.composeactions button i{display:block;margin:0 0 4px}.navright{gap:5px}.iconbtn{width:35px;height:35px}.layout{max-width:600px}}
+:root{--bg:#080e19;--panel:#111d30;--gold:#e7bd65;--text:#f4f6fb;--muted:#9ba9bd;--line:#ffffff18}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(circle at top,#1b3150,#080e19 48%);color:var(--text);font-family:Montserrat,Arial,sans-serif}
+button,input,textarea{font:inherit}
+button{cursor:pointer}
+header{height:65px;position:sticky;top:0;z-index:10;background:#080e19f5;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 4%;gap:12px}
+.brand{font-size:13px;font-weight:800;color:var(--gold);display:flex;align-items:center;gap:10px}
+.logo{width:37px;height:37px;border:1px solid var(--gold);border-radius:12px;display:grid;place-items:center}
+.layout{max-width:950px;margin:22px auto;padding:0 14px}
+.panel{background:linear-gradient(145deg,#142137,#0d1728);border:1px solid var(--line);border-radius:17px;padding:17px;margin-bottom:16px}
+h1{font-size:21px;color:var(--gold);margin:0 0 8px}
+.subtitle{font-size:12px;color:var(--muted);line-height:1.6}
+.gold{background:linear-gradient(120deg,#c99a3f,#f4d58c);color:#17130a;border:0;border-radius:10px;padding:12px 16px;font-weight:800;font-size:12px}
+.outline{background:transparent;color:var(--gold);border:1px solid #dcb45d77;border-radius:10px;padding:11px 14px;font-size:12px}
+input,textarea{width:100%;background:#091321;border:1px solid var(--line);border-radius:10px;padding:13px;color:white;outline:none}
+textarea{min-height:100px;resize:vertical}
+.field{margin:13px 0}
+.field label{display:block;color:var(--muted);font-size:11px;margin-bottom:7px}
+.actions{display:flex;gap:9px;flex-wrap:wrap}
+.file-picker{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;padding:18px 12px;border:1px dashed #e7bd65aa;border-radius:13px;color:var(--gold);background:#e7bd6509;font-size:12px;font-weight:700;cursor:pointer;text-align:center}
+.file-picker:active{background:#e7bd6520}
+#photoInput{position:absolute;width:1px;height:1px;opacity:0;overflow:hidden;pointer-events:none}
+.preview-box{display:none;margin-top:12px;position:relative;background:#050a12;border-radius:13px;overflow:hidden}
+.preview-box img,.preview-box video{display:block;width:100%;max-height:380px;object-fit:contain}
+.remove{position:absolute;top:10px;right:10px;background:#000b;color:white;border:1px solid #ffffff44;border-radius:20px;padding:9px 12px}
+.post{padding:16px;margin-bottom:14px}
+.post-head{display:flex;align-items:center;gap:10px}
+.avatar{width:42px;height:42px;border-radius:50%;object-fit:cover;background:#243650}
+.post-name{font-size:12px;font-weight:700}
+.post-date{font-size:10px;color:var(--muted);margin-top:4px}
+.post-text{font-size:13px;line-height:1.7;white-space:pre-wrap;margin:14px 0}
+.post-media{width:100%;max-height:520px;object-fit:contain;background:#050a12;border-radius:12px;margin-top:8px}
+.post-actions{border-top:1px solid var(--line);padding-top:10px;margin-top:12px;display:flex;gap:12px}
+.post-actions button{background:transparent;border:0;color:var(--muted);font-size:11px;padding:8px}
+.comment{background:#091321;border-radius:10px;padding:9px;margin-top:7px;font-size:11px;line-height:1.6}
+.comment strong{color:var(--gold)}
+.comment-form{display:flex;gap:8px;margin-top:10px}
+.comment-form input{flex:1;min-width:0}
+.empty{text-align:center;color:var(--muted);padding:30px 10px;font-size:12px}
+.modal{position:fixed;inset:0;background:#000c;z-index:30;display:none;align-items:center;justify-content:center;padding:15px}
+.modal.show{display:flex}
+.modal-content{background:#111d30;border:1px solid #dcb45d66;border-radius:18px;padding:22px;width:100%;max-width:420px}
+.modal-title{color:var(--gold);font-size:17px;margin:0 0 17px}
+.toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:#1b2b42;border:1px solid #dcb45d88;border-radius:12px;padding:12px 17px;z-index:50;display:none;font-size:12px;max-width:90%;text-align:center}
+@media(max-width:600px){header{padding:0 12px}.brand{font-size:11px}.layout{margin:13px auto;padding:0 9px}.panel{padding:14px}.gold{padding:11px 12px}}
 </style>
 </head>
 <body>
-<div class="topline"></div>
-<header><div class="nav">
- <a class="logo" href="#inicio">YOUR BRIDGE HOME<small>S O C I A L</small></a>
- <div class="search"><i class="fa-solid fa-magnifying-glass"></i><input id="searchInput" placeholder="Buscar personas, publicaciones y servicios..."></div>
- <div class="navright"><button class="iconbtn desktop" title="Inicio" onclick="goHome()"><i class="fa-solid fa-house"></i></button><button class="iconbtn" title="Mensajes" onclick="toast('Mensajes privados: se activarán al conectar Supabase.')"><i class="fa-regular fa-comment-dots"></i></button><button class="iconbtn" title="Notificaciones" onclick="toast('No tienes notificaciones nuevas.')"><i class="fa-regular fa-bell"></i></button><button class="goldbtn desktop" onclick="openAuth()">Entrar / Registrarse</button><div class="avatar" id="navAvatar">Y</div></div>
-</div></header>
-<div class="layout" id="inicio">
-<aside class="side">
- <div class="panel profile-mini"><div class="cover"></div><div class="bigavatar" id="sideAvatar">Y</div><h3 id="sideName">Bienvenido a YBH Social</h3><p>Tu comunidad internacional</p><div class="stats"><div><b id="postCount">0</b><span>Publicaciones</span></div><div><b>0</b><span>Amigos</span></div><div><b>0</b><span>Seguidores</span></div></div></div>
- <div class="panel menu"><button class="active" onclick="goHome()"><i class="fa-solid fa-house"></i> Inicio</button><button onclick="toast('La sección Amigos estará conectada a tu base de datos.')"><i class="fa-solid fa-user-group"></i> Amigos</button><button onclick="toast('Explorar estará disponible al conectar Supabase.')"><i class="fa-regular fa-compass"></i> Explorar</button><button onclick="document.getElementById('servicios').scrollIntoView({behavior:'smooth'})"><i class="fa-solid fa-globe"></i> Servicios YBH</button><button onclick="toast('Mensajes privados: próxima fase.')"><i class="fa-regular fa-envelope"></i> Mensajes</button><button onclick="toast('Tu perfil se habilitará al registrarte.')"><i class="fa-regular fa-user"></i> Mi perfil</button><button onclick="openAuth()"><i class="fa-solid fa-right-to-bracket"></i> Iniciar sesión</button></div>
- <div class="panel side-note"><b>YOUR BRIDGE HOME SOCIAL</b><br>Una comunidad para conectar personas, compartir oportunidades y acceder a servicios en distintos países.<br><br>© 2026 YBH Social</div>
-</aside>
-<main>
- <div class="panel stories"><div class="sectionline"><h3>Historias de la comunidad</h3><a href="#" onclick="toast('Las historias estarán disponibles en la siguiente fase.');return false">Ver todas</a></div><div class="storyrow"><div class="story add" onclick="toast('Inicia sesión para publicar una historia.')"><div class="storypic"><div><i class="fa-solid fa-plus"></i></div></div>Tu historia</div><div class="story"><div class="storypic"><div><i class="fa-solid fa-plane"></i></div></div>Viajes</div><div class="story"><div class="storypic"><div><i class="fa-solid fa-earth-americas"></i></div></div>Destinos</div><div class="story"><div class="storypic"><div><i class="fa-solid fa-store"></i></div></div>Mercado</div><div class="story"><div class="storypic"><div><i class="fa-solid fa-bolt"></i></div></div>Ofertas</div><div class="story"><div class="storypic"><div><i class="fa-solid fa-users"></i></div></div>Comunidad</div></div></div>
- <div class="panel composer"><div class="composehead"><div class="avatar" id="composeAvatar">Y</div><input id="quickPost" placeholder="¿Qué quieres compartir con la comunidad?" onclick="openPost()" readonly></div><div class="composeactions"><button onclick="openPost()"><i class="fa-regular fa-image"></i> Foto / vídeo</button><button onclick="openPost()"><i class="fa-regular fa-face-smile"></i> Sentimiento</button><button onclick="openPost()"><i class="fa-solid fa-bullhorn"></i> Anuncio</button><button onclick="openPost()"><i class="fa-solid fa-pen"></i> Publicar</button></div></div>
- <div class="sectionline" style="padding:0 4px"><h3>Tu comunidad</h3><a href="#" onclick="toast('Mostrando las publicaciones recientes.');return false">Más recientes <i class="fa-solid fa-chevron-down"></i></a></div>
- <div id="feed">
-  <article class="panel post"><div class="posthead"><div class="avatar">Y</div><div class="postuser"><b>YOUR BRIDGE HOME SOCIAL</b><small><i class="fa-solid fa-earth-americas"></i> Publicación destacada · Comunidad</small></div><button class="more"><i class="fa-solid fa-ellipsis"></i></button></div><div class="posttext">¡Bienvenido a <b style="color:var(--gold)">YOUR BRIDGE HOME SOCIAL</b>! 🌍<br>Un espacio para conectar con personas, descubrir oportunidades, compartir experiencias y acceder a servicios de viajes, remesas, recargas y mucho más. ¡Esta comunidad también es tu puente hacia nuevas oportunidades!</div><div class="postimage"><div style="text-align:center"><i class="fa-solid fa-earth-americas"></i><div style="font-size:16px;font-weight:900;letter-spacing:2px;margin-top:10px">TU COMUNIDAD · TU MUNDO</div><div style="font-size:10px;letter-spacing:3px;margin-top:5px">YOUR BRIDGE HOME SOCIAL</div></div></div><div class="postmetrics"><span><i class="fa-solid fa-heart" style="color:var(--red)"></i> <span class="likes-count">24</span> reacciones</span><span>3 comentarios · 5 compartidos</span></div><div class="postactions"><button onclick="likePost(this)"><i class="fa-regular fa-heart"></i> Me gusta</button><button onclick="toggleComments(this)"><i class="fa-regular fa-comment"></i> Comentar</button><button onclick="sharePost()"><i class="fa-solid fa-share"></i> Compartir</button></div><div class="commentbox"><input placeholder="Escribe un comentario..."><button onclick="addComment(this)">Enviar</button></div><div class="comments"></div></article>
-  <article class="panel post"><div class="posthead"><div class="avatar" style="background:linear-gradient(135deg,#b9d8ff,#4779bd)"><i class="fa-solid fa-plane"></i></div><div class="postuser"><b>Comunidad de Viajeros</b><small>Información y oportunidades · Publicación de ejemplo</small></div><button class="more"><i class="fa-solid fa-ellipsis"></i></button></div><div class="posttext">¿Cuál es el próximo destino que te gustaría conocer? ✈️ Comparte tus planes, pregunta por rutas y conecta con otros viajeros.</div><div class="postmetrics"><span><i class="fa-solid fa-heart" style="color:var(--red)"></i> <span class="likes-count">12</span> reacciones</span><span>2 comentarios</span></div><div class="postactions"><button onclick="likePost(this)"><i class="fa-regular fa-heart"></i> Me gusta</button><button onclick="toggleComments(this)"><i class="fa-regular fa-comment"></i> Comentar</button><button onclick="sharePost()"><i class="fa-solid fa-share"></i> Compartir</button></div><div class="commentbox"><input placeholder="Escribe un comentario..."><button onclick="addComment(this)">Enviar</button></div><div class="comments"></div></article>
- </div>
+
+<header>
+ <div class="brand"><div class="logo"><i class="fa-solid fa-bridge"></i></div>YOUR BRIDGE HOME SOCIAL</div>
+ <button class="outline" onclick="openAuth()"><i class="fa-solid fa-user"></i> Mi cuenta</button>
+</header>
+
+<main class="layout">
+ <section class="panel">
+  <h1>Tu comunidad. Tus oportunidades.</h1>
+  <div class="subtitle">Comparte fotografías, vídeos y publicaciones con la comunidad YOUR BRIDGE HOME SOCIAL.</div>
+ </section>
+
+ <section class="panel">
+  <div class="field">
+   <label>¿Qué quieres compartir?</label>
+   <textarea id="postText" placeholder="Escribe algo para la comunidad..."></textarea>
+  </div>
+
+  <div class="field">
+   <label>Fotografía o vídeo</label>
+
+   <!-- SELECTOR DIRECTO DE ARCHIVOS DEL TELÉFONO -->
+   <label class="file-picker" for="photoInput">
+    <i class="fa-solid fa-camera fa-xl"></i>
+    <span>SELECCIONAR FOTO O VÍDEO DEL MÓVIL</span>
+   </label>
+   <input
+    id="photoInput"
+    type="file"
+    accept="image/*,video/*"
+    onchange="selectMedia(event)"
+   >
+
+   <!-- VISTA PREVIA DEL ARCHIVO SELECCIONADO -->
+   <div class="preview-box" id="previewBox">
+    <img id="imagePreview" alt="Vista previa">
+    <video id="videoPreview" controls playsinline></video>
+    <button class="remove" onclick="removeMedia()"><i class="fa-solid fa-trash"></i> Quitar</button>
+   </div>
+   <p class="subtitle" id="fileName">No has seleccionado ningún archivo.</p>
+  </div>
+
+  <div class="field">
+   <label>Visibilidad</label>
+   <select id="visibility" style="width:100%;background:#091321;color:white;padding:12px;border:1px solid var(--line);border-radius:10px">
+    <option value="public">Público</option>
+    <option value="followers">Seguidores</option>
+    <option value="private">Solo yo</option>
+   </select>
+  </div>
+
+  <button class="gold" id="publishButton" style="width:100%" onclick="publishPost()">
+   <i class="fa-solid fa-paper-plane"></i> PUBLICAR
+  </button>
+ </section>
+
+ <section>
+  <h2 style="font-size:15px;color:var(--gold)">Publicaciones de la comunidad</h2>
+  <div id="feed"><div class="empty">Cargando publicaciones...</div></div>
+ </section>
 </main>
-<aside class="rightcol" id="servicios">
- <div class="panel rightcard"><div class="sectionline"><h3>Servicios YOUR BRIDGE HOME</h3><a href="#servicios">Ver todo</a></div>
-  <a class="service" href="#" onclick="serviceInfo('Viajes y boletos');return false"><span class="serviceicon"><i class="fa-solid fa-plane"></i></span><span><b>Viajes y boletos</b><small>Vuelos y transporte</small></span><i class="fa-solid fa-chevron-right arrow"></i></a>
-  <a class="service" href="#" onclick="serviceInfo('Remesas internacionales');return false"><span class="serviceicon"><i class="fa-solid fa-money-bill-transfer"></i></span><span><b>Remesas</b><small>Envíos internacionales</small></span><i class="fa-solid fa-chevron-right arrow"></i></a>
-  <a class="service" href="#" onclick="serviceInfo('Recargas móviles');return false"><span class="serviceicon"><i class="fa-solid fa-mobile-screen"></i></span><span><b>Recargas</b><small>Saldo e internet</small></span><i class="fa-solid fa-chevron-right arrow"></i></a>
-  <a class="service" href="#" onclick="serviceInfo('Mercado comunitario');return false"><span class="serviceicon"><i class="fa-solid fa-store"></i></span><span><b>Mercado</b><small>Compra, vende y ofrece</small></span><i class="fa-solid fa-chevron-right arrow"></i></a>
-  <a class="service" href="#" onclick="serviceInfo('Tasas de cambio');return false"><span class="serviceicon"><i class="fa-solid fa-coins"></i></span><span><b>Tasas de cambio</b><small>Consulta y calcula</small></span><i class="fa-solid fa-chevron-right arrow"></i></a>
-  <a class="service" href="#" onclick="serviceInfo('Visas y trámites');return false"><span class="serviceicon"><i class="fa-solid fa-passport"></i></span><span><b>Visas y trámites</b><small>Orientación y solicitudes</small></span><i class="fa-solid fa-chevron-right arrow"></i></a>
+
+<!-- VENTANA DE ACCESO -->
+<div class="modal" id="authModal">
+ <div class="modal-content">
+  <h2 class="modal-title" id="authTitle">Iniciar sesión</h2>
+  <div id="authForm">
+   <div class="field" id="nameField" style="display:none">
+    <label>Nombre completo</label><input id="fullName" placeholder="Tu nombre">
+   </div>
+   <div class="field" id="usernameField" style="display:none">
+    <label>Nombre de usuario</label><input id="username" placeholder="usuario123">
+   </div>
+   <div class="field"><label>Correo electrónico</label><input id="email" type="email" placeholder="correo@ejemplo.com"></div>
+   <div class="field"><label>Contraseña</label><input id="password" type="password" placeholder="Contraseña"></div>
+   <button class="gold" style="width:100%" id="authButton" onclick="authenticate()">Iniciar sesión</button>
+   <p class="subtitle" id="authSwitch" style="text-align:center;margin-top:15px">
+    ¿No tienes cuenta? <a href="#" onclick="setMode('signup');return false" style="color:var(--gold)">Regístrate</a>
+   </p>
+  </div>
+  <div id="loggedBox" style="display:none">
+   <p id="loggedEmail" class="subtitle"></p>
+   <button class="outline" onclick="logout()">Cerrar sesión</button>
+  </div>
+  <button class="outline" style="width:100%;margin-top:12px" onclick="closeAuth()">Cerrar</button>
  </div>
- <div class="panel rightcard"><h3>Mercado de referencia · ejemplo</h3><div class="rate"><span>USD / CUP</span><b>Consultar</b></div><div class="rate"><span>EUR / CUP</span><b>Consultar</b></div><div class="rate"><span>RUB / CUP</span><b>Consultar</b></div><p class="notice">Las tasas reales se mostrarán cuando el administrador conecte y actualice los datos.</p></div>
- <div class="adbox"><small>DESCUBRE MÁS</small><h3>Conecta con el mundo.</h3><p>Comparte oportunidades y encuentra servicios en la comunidad YBH.</p><button onclick="openAuth()">Únete a la comunidad</button></div>
-</aside>
 </div>
-<nav class="mobilebar"><button class="active" onclick="goHome()"><i class="fa-solid fa-house"></i>Inicio</button><button onclick="toast('Amigos: próxima fase.')"><i class="fa-solid fa-user-group"></i>Amigos</button><button onclick="openPost()"><i class="fa-solid fa-circle-plus"></i>Publicar</button><button onclick="toast('Mensajes: próxima fase.')"><i class="fa-regular fa-comment-dots"></i>Chat</button><button onclick="openAuth()"><i class="fa-regular fa-user"></i>Perfil</button></nav>
-<div class="modal" id="postModal"><div class="modalbox"><h2>Crear publicación</h2><textarea id="postText" placeholder="¿Qué quieres compartir con la comunidad?"></textarea><input id="postImage" placeholder="URL de imagen (opcional)"><div class="modalfoot"><button class="secondary" onclick="closeModal('postModal')">Cancelar</button><button class="goldbtn" onclick="publishPost()">Publicar</button></div><p class="notice">En esta primera versión las publicaciones se guardan en este navegador. Para compartirlas entre usuarios, conectar el nuevo proyecto Supabase y configurar las tablas sociales.</p></div></div>
-<div class="modal" id="authModal"><div class="modalbox"><h2>Bienvenido a YBH Social</h2><input id="authName" placeholder="Nombre completo"><input id="authEmail" type="email" placeholder="Correo electrónico"><input id="authPassword" type="password" placeholder="Contraseña"><select id="authMode"><option value="signup">Crear cuenta</option><option value="login">Iniciar sesión</option></select><div class="modalfoot"><button class="secondary" onclick="closeModal('authModal')">Cerrar</button><button class="goldbtn" onclick="demoAuth()">Continuar</button></div><p class="notice">Formulario visual de demostración. La autenticación real se activará al introducir las credenciales del nuevo proyecto Supabase.</p></div></div>
+
 <div class="toast" id="toast"></div>
+
 <script>
-// CONFIGURACIÓN: al crear el proyecto Supabase nuevo, coloca aquí su URL y su clave publishable/anon.
-const SUPABASE_URL = 'PEGA_AQUI_LA_URL_DE_TU_NUEVO_PROYECTO';
-const SUPABASE_ANON_KEY = 'PEGA_AQUI_TU_CLAVE_PUBLICABLE';
-let supabaseClient = null;
-if (window.supabase && SUPABASE_URL.startsWith('https://') && !SUPABASE_URL.includes('PEGA_AQUI') && !SUPABASE_ANON_KEY.includes('PEGA_AQUI')) {
-  supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+const SUPABASE_URL='https://nkveatekkwgohwawupid.supabase.co';
+const SUPABASE_ANON_KEY='sb_publishable_mL9XinaawoAX48aopvRL9Q_iEhDWGiY';
+const BUCKET='social-media';
+
+const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);
+
+let user=null;
+let profile=null;
+let selectedFile=null;
+let previewURL=null;
+let mode='login';
+
+const $=id=>document.getElementById(id);
+
+function notify(msg){
+ const t=$('toast');
+ t.textContent=msg;
+ t.style.display='block';
+ clearTimeout(window.noticeTimer);
+ window.noticeTimer=setTimeout(()=>t.style.display='none',4000);
 }
-function toast(msg){const t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');clearTimeout(window.toastTimer);window.toastTimer=setTimeout(()=>t.classList.remove('show'),2800)}
-function openPost(){document.getElementById('postModal').classList.add('open')}
-function openAuth(){document.getElementById('authModal').classList.add('open')}
-function closeModal(id){document.getElementById(id).classList.remove('open')}
-function likePost(btn){btn.classList.toggle('liked');const liked=btn.classList.contains('liked');btn.innerHTML=`<i class="${liked?'fa-solid':'fa-regular'} fa-heart"></i> ${liked?'Te gusta':'Me gusta'}`;const post=btn.closest('.post');const count=post.querySelector('.likes-count');count.textContent=Math.max(0,Number(count.textContent)+(liked?1:-1))}
-function toggleComments(btn){const box=btn.closest('.post').querySelector('.commentbox');box.classList.toggle('show');if(box.classList.contains('show'))box.querySelector('input').focus()}
-function addComment(btn){const input=btn.previousElementSibling;const val=input.value.trim();if(!val)return;const area=btn.closest('.post').querySelector('.comments');const p=document.createElement('p');p.textContent='Tú: '+val;area.appendChild(p);input.value='';toast('Comentario añadido en esta vista.')}
-function sharePost(){if(navigator.share){navigator.share({title:'YOUR BRIDGE HOME SOCIAL',text:'Conecta con nuestra comunidad.',url:location.href}).catch(()=>{})}else{navigator.clipboard?.writeText(location.href);toast('Enlace copiado para compartir.') }}
-function publishPost(){const text=document.getElementById('postText').value.trim();const img=document.getElementById('postImage').value.trim();if(!text){toast('Escribe algo antes de publicar.');return}const article=document.createElement('article');article.className='panel post';const safeText=text.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])).replace(/\n/g,'<br>');let imageHtml='';if(img){try{const u=new URL(img);if(['http:','https:'].includes(u.protocol))imageHtml=`<div class="postimage"><img src="${u.href}" alt="Imagen de publicación" onerror="this.parentElement.remove()"></div>`}catch(e){}}article.innerHTML=`<div class="posthead"><div class="avatar" id="newPostAvatar">${(document.getElementById('sideName').textContent||'T').trim().charAt(0).toUpperCase()}</div><div class="postuser"><b id="newPostName">${escapeHtml(document.getElementById('sideName').textContent==='Bienvenido a YBH Social'?'Mi perfil':document.getElementById('sideName').textContent)}</b><small>Ahora · Comunidad</small></div></div><div class="posttext">${safeText}</div>${imageHtml}<div class="postmetrics"><span><i class="fa-solid fa-heart" style="color:var(--red)"></i> <span class="likes-count">0</span> reacciones</span><span>0 comentarios</span></div><div class="postactions"><button onclick="likePost(this)"><i class="fa-regular fa-heart"></i> Me gusta</button><button onclick="toggleComments(this)"><i class="fa-regular fa-comment"></i> Comentar</button><button onclick="sharePost()"><i class="fa-solid fa-share"></i> Compartir</button></div><div class="commentbox"><input placeholder="Escribe un comentario..."><button onclick="addComment(this)">Enviar</button></div><div class="comments"></div>`;document.getElementById('feed').prepend(article);document.getElementById('postText').value='';document.getElementById('postImage').value='';closeModal('postModal');document.getElementById('postCount').textContent=Number(document.getElementById('postCount').textContent)+1;toast('Publicación añadida a esta vista.');}
-function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
-function demoAuth(){const name=document.getElementById('authName').value.trim();const email=document.getElementById('authEmail').value.trim();const pass=document.getElementById('authPassword').value;const mode=document.getElementById('authMode').value;if(!email||!pass){toast('Introduce correo y contraseña.');return}if(!supabaseClient){toast('Falta conectar las credenciales del nuevo proyecto Supabase.');return} (async()=>{try{let result;if(mode==='signup')result=await supabaseClient.auth.signUp({email,password:pass,options:{data:{full_name:name||email.split('@')[0]}}});else result=await supabaseClient.auth.signInWithPassword({email,password:pass});if(result.error)throw result.error;const display=name||email.split('@')[0];document.getElementById('sideName').textContent=display;document.getElementById('navAvatar').textContent=display.charAt(0).toUpperCase();document.getElementById('sideAvatar').textContent=display.charAt(0).toUpperCase();document.getElementById('composeAvatar').textContent=display.charAt(0).toUpperCase();closeModal('authModal');toast(mode==='signup'?'Cuenta creada. Revisa tu correo si se solicita confirmación.':'Sesión iniciada.')}catch(e){toast(e.message||'No se pudo completar la autenticación.')}})()}
-function serviceInfo(name){toast(name+': sección preparada para conectar con el sistema de servicios.')}
-function goHome(){window.scrollTo({top:0,behavior:'smooth'})}
-document.getElementById('searchInput').addEventListener('keydown',e=>{if(e.key==='Enter'){const q=e.target.value.trim().toLowerCase();let found=0;document.querySelectorAll('.post').forEach(p=>{const match=!q||p.innerText.toLowerCase().includes(q);p.classList.toggle('hidden',!match);if(match)found++});toast(q?`${found} publicación(es) encontradas en el contenido cargado.`:'Mostrando todas las publicaciones.')}});
-document.querySelectorAll('.modal').forEach(m=>m.addEventListener('click',e=>{if(e.target===m)m.classList.remove('open')}));
+function safe(v){
+ return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+function closeAuth(){$('authModal').classList.remove('show')}
+function openAuth(){
+ $('authModal').classList.add('show');
+ updateAuth();
+}
+function setMode(m){
+ mode=m;
+ $('authTitle').textContent=m==='signup'?'Crear cuenta':'Iniciar sesión';
+ $('authButton').textContent=m==='signup'?'Registrarme':'Iniciar sesión';
+ $('nameField').style.display=m==='signup'?'block':'none';
+ $('usernameField').style.display=m==='signup'?'block':'none';
+ $('authSwitch').innerHTML=m==='signup'
+  ?'¿Ya tienes cuenta? <a href="#" onclick="setMode(\'login\');return false" style="color:var(--gold)">Inicia sesión</a>'
+  :'¿No tienes cuenta? <a href="#" onclick="setMode(\'signup\');return false" style="color:var(--gold)">Regístrate</a>';
+}
+function updateAuth(){
+ const logged=!!user;
+ $('authForm').style.display=logged?'none':'block';
+ $('loggedBox').style.display=logged?'block':'none';
+ $('loggedEmail').textContent=logged?'Sesión iniciada: '+user.email:'';
+ if(!logged)setMode(mode);
+}
+async function authenticate(){
+ const email=$('email').value.trim();
+ const password=$('password').value;
+ if(!email||!password){notify('Completa correo y contraseña.');return}
+ if(password.length<6){notify('La contraseña debe tener al menos 6 caracteres.');return}
+ const btn=$('authButton');
+ btn.disabled=true;
+ try{
+  if(mode==='signup'){
+   const fullName=$('fullName').value.trim();
+   const username=$('username').value.trim().toLowerCase().replace(/[^a-z0-9_]/g,'');
+   if(!fullName||!username){notify('Completa tu nombre y usuario.');return}
+   const {data,error}=await db.auth.signUp({
+    email,password,
+    options:{data:{full_name:fullName,username}}
+   });
+   if(error)throw error;
+   if(data.session)notify('Cuenta creada correctamente.');
+   else notify('Registro enviado. Revisa tu correo si se solicita confirmación.');
+  }else{
+   const {error}=await db.auth.signInWithPassword({email,password});
+   if(error)throw error;
+   notify('¡Bienvenido!');
+  }
+ }catch(e){notify(e.message)}
+ finally{btn.disabled=false}
+}
+async function logout(){
+ const {error}=await db.auth.signOut();
+ if(error){notify(error.message);return}
+ closeAuth();
+ notify('Sesión cerrada.');
+}
+async function loadProfile(){
+ if(!user){profile=null;return}
+ const {data,error}=await db.from('profiles').select('*').eq('id',user.id).maybeSingle();
+ if(error)console.warn(error);
+ profile=data||{full_name:user.user_metadata?.full_name,username:user.user_metadata?.username};
+}
+function avatar(p){
+ const name=encodeURIComponent(p?.full_name||p?.username||'YBH');
+ return p?.avatar_url||`https://ui-avatars.com/api/?name=${name}&background=182b46&color=e7bd65`;
+}
+
+/* SELECCIÓN DESDE EL MÓVIL, SIN URL */
+function selectMedia(event){
+ const file=event.target.files?.[0];
+ if(!file)return;
+
+ if(!file.type.startsWith('image/')&&!file.type.startsWith('video/')){
+  notify('Selecciona una fotografía o un vídeo.');
+  return;
+ }
+ if(file.size>50*1024*1024){
+  notify('El archivo supera el límite de 50 MB.');
+  $('photoInput').value='';
+  return;
+ }
+
+ selectedFile=file;
+ if(previewURL)URL.revokeObjectURL(previewURL);
+ previewURL=URL.createObjectURL(file);
+
+ $('previewBox').style.display='block';
+ $('imagePreview').style.display='none';
+ $('videoPreview').style.display='none';
+
+ if(file.type.startsWith('image/')){
+  $('imagePreview').src=previewURL;
+  $('imagePreview').style.display='block';
+ }else{
+  $('videoPreview').src=previewURL;
+  $('videoPreview').style.display='block';
+ }
+ $('fileName').textContent='Archivo seleccionado: '+file.name;
+ notify('Archivo seleccionado correctamente.');
+}
+function removeMedia(){
+ selectedFile=null;
+ $('photoInput').value='';
+ if(previewURL)URL.revokeObjectURL(previewURL);
+ previewURL=null;
+ $('previewBox').style.display='none';
+ $('imagePreview').src='';
+ $('videoPreview').pause();
+ $('videoPreview').src='';
+ $('fileName').textContent='No has seleccionado ningún archivo.';
+}
+
+/* SUBIDA REAL A STORAGE */
+async function uploadFile(file,postId){
+ const ext=(file.name.split('.').pop()||'bin').toLowerCase().replace(/[^a-z0-9]/g,'');
+ const path=`${user.id}/${postId}/${Date.now()}.${ext}`;
+
+ const {error:uploadError}=await db.storage.from(BUCKET).upload(path,file,{
+  upsert:false,
+  contentType:file.type,
+  cacheControl:'3600'
+ });
+ if(uploadError)throw uploadError;
+
+ const {data}=db.storage.from(BUCKET).getPublicUrl(path);
+ const type=file.type.startsWith('video/')?'video':'image';
+
+ const {error:mediaError}=await db.from('post_media').insert({
+  post_id:postId,
+  user_id:user.id,
+  media_url:data.publicUrl,
+  media_type:type
+ });
+ if(mediaError)throw mediaError;
+}
+
+/* CREAR PUBLICACIÓN */
+async function publishPost(){
+ if(!user){notify('Inicia sesión para publicar.');openAuth();return}
+ const content=$('postText').value.trim();
+ const file=selectedFile;
+ if(!content&&!file){notify('Escribe algo o selecciona una fotografía.');return}
+
+ const btn=$('publishButton');
+ btn.disabled=true;
+ btn.textContent='Publicando...';
+
+ let created=null;
+ try{
+  const {data,error}=await db.from('posts').insert({
+   user_id:user.id,
+   content:content,
+   visibility:$('visibility').value,
+   post_type:file?(file.type.startsWith('video/')?'video':'image'):'text'
+  }).select().single();
+
+  if(error)throw error;
+  created=data;
+
+  if(file)await uploadFile(file,created.id);
+
+  $('postText').value='';
+  removeMedia();
+  notify('¡Publicación compartida!');
+  await loadFeed();
+ }catch(e){
+  console.error(e);
+  notify('Error: '+e.message);
+  if(created)notify('El texto se guardó, pero falló el archivo. Revisa Storage.');
+ }finally{
+  btn.disabled=false;
+  btn.innerHTML='<i class="fa-solid fa-paper-plane"></i> PUBLICAR';
+ }
+}
+
+/* MURO */
+async function loadFeed(){
+ const feed=$('feed');
+ feed.innerHTML='<div class="empty">Cargando publicaciones...</div>';
+ try{
+  let q=db.from('posts').select('*').eq('visibility','public').order('created_at',{ascending:false}).limit(40);
+  if(user)q=db.from('posts').select('*').order('created_at',{ascending:false}).limit(40);
+
+  const {data:posts,error}=await q;
+  if(error)throw error;
+  if(!posts?.length){
+   feed.innerHTML='<div class="panel empty">Todavía no hay publicaciones. ¡Comparte la primera!</div>';
+   return;
+  }
+
+  const ids=[...new Set(posts.map(p=>p.user_id))];
+  const postIds=posts.map(p=>p.id);
+  const {data:profiles}=await db.from('profiles').select('*').in('id',ids);
+  const {data:media}=await db.from('post_media').select('*').in('post_id',postIds);
+  const {data:comments}=await db.from('comments').select('*').in('post_id',postIds).order('created_at');
+
+  const people={};
+  (profiles||[]).forEach(p=>people[p.id]=p);
+
+  feed.innerHTML=posts.map(post=>{
+   const p=people[post.user_id]||{};
+   const attachments=(media||[]).filter(m=>m.post_id===post.id);
+   const postComments=(comments||[]).filter(c=>c.post_id===post.id);
+
+   const mediaHTML=attachments.map(m=>{
+    const url=safe(m.media_url);
+    return m.media_type==='video'
+     ?`<video class="post-media" controls playsinline src="${url}"></video>`
+     :`<img class="post-media" src="${url}" alt="Fotografía de publicación">`;
+   }).join('');
+
+   const commentsHTML=postComments.map(c=>
+    `<div class="comment">${safe(c.content)}</div>`
+   ).join('');
+
+   const date=post.created_at?new Date(post.created_at).toLocaleString('es-ES'):'';
+   const del=user?.id===post.user_id
+    ?`<button class="outline" onclick="deletePost('${safe(post.id)}')"><i class="fa-solid fa-trash"></i></button>`:'';
+
+   return `<article class="panel post">
+    <div class="post-head">
+     <img class="avatar" src="${safe(avatar(p))}" alt="">
+     <div style="flex:1"><div class="post-name">${safe(p.full_name||p.username||'Usuario YBH')}</div><div class="post-date">${safe(date)}</div></div>
+     ${del}
+    </div>
+    ${post.content?`<div class="post-text">${safe(post.content)}</div>`:''}
+    ${mediaHTML}
+    <div class="post-actions">
+     <button onclick="toggleComments('${safe(post.id)}')"><i class="fa-regular fa-comment"></i> Comentar (${postComments.length})</button>
+     <button onclick="sharePost('${safe(post.id)}')"><i class="fa-solid fa-share"></i> Compartir</button>
+    </div>
+    <div id="comments-${safe(post.id)}" style="display:none">
+     <div>${commentsHTML}</div>
+     <div class="comment-form">
+      <input id="comment-${safe(post.id)}" placeholder="Escribe un comentario...">
+      <button class="gold" onclick="sendComment('${safe(post.id)}')">Enviar</button>
+     </div>
+    </div>
+   </article>`;
+  }).join('');
+ }catch(e){
+  console.error(e);
+  feed.innerHTML=`<div class="panel empty">No se pudo cargar el muro.<br>${safe(e.message)}</div>`;
+ }
+}
+function toggleComments(id){
+ if(!user){notify('Inicia sesión para comentar.');openAuth();return}
+ const el=$('comments-'+id);
+ el.style.display=el.style.display==='block'?'none':'block';
+}
+async function sendComment(id){
+ const content=$('comment-'+id).value.trim();
+ if(!content)return;
+ const {error}=await db.from('comments').insert({post_id:id,user_id:user.id,content});
+ if(error){notify(error.message);return}
+ notify('Comentario publicado.');
+ await loadFeed();
+ $('comments-'+id).style.display='block';
+}
+async function deletePost(id){
+ if(!user||!confirm('¿Eliminar esta publicación?'))return;
+ const {error}=await db.from('posts').delete().eq('id',id).eq('user_id',user.id);
+ if(error){notify(error.message);return}
+ notify('Publicación eliminada.');
+ loadFeed();
+}
+function sharePost(id){
+ const url=location.href.split('#')[0]+'#post-'+id;
+ if(navigator.share)navigator.share({title:'YOUR BRIDGE HOME SOCIAL',url}).catch(()=>{});
+ else if(navigator.clipboard)navigator.clipboard.writeText(url).then(()=>notify('Enlace copiado.'));
+}
+
+db.auth.onAuthStateChange((event,session)=>{
+ setTimeout(async()=>{
+  user=session?.user||null;
+  await loadProfile();
+  updateAuth();
+  await loadFeed();
+ },0);
+});
+
+async function init(){
+ const {data,error}=await db.auth.getSession();
+ if(error){notify(error.message);return}
+ user=data.session?.user||null;
+ await loadProfile();
+ updateAuth();
+ await loadFeed();
+}
+init();
 </script>
-</body></html>
+</body>
+</html>
