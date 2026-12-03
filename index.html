@@ -19,7 +19,7 @@ button,input,textarea,select{font:inherit}button{cursor:pointer}
 .logo{width:43px;height:43px;border-radius:14px;font-size:20px}.brand h1{font-size:16px;margin:0;letter-spacing:1px}.brand small{display:block;color:var(--muted);font-size:9px;margin-top:4px;letter-spacing:2px}
 .profile{padding:14px 18px;display:flex;align-items:center;gap:11px;border-bottom:1px solid var(--line);flex-shrink:0}
 .avatar{width:43px;height:43px;border-radius:50%;display:grid;place-items:center;flex-shrink:0;background:linear-gradient(135deg,#d9bd73,#80652d);color:#151a20;font-weight:800;overflow:hidden}.avatar img{width:100%;height:100%;object-fit:cover}
-.profile-info,.chat-info,.user-details{min-width:0;flex:1}.profile-info strong{display:block;font-size:12px;overflow:hidden;text-overflow:ellipsis}.profile-info small{color:var(--green);font-size:10px}
+.profile-info,.chat-info,.user-details{min-width:0;flex:1}.profile-info strong{display:block;font-size:12px;overflow:hidden;text-overflow:ellipsis}.profile-info small{color:var(--green);font-size:10px}.admin-lock-btn{width:42px;height:42px;min-width:42px;padding:0;display:grid;place-items:center;font-size:19px;color:var(--gold2);border-color:rgba(216,180,90,.55);box-shadow:0 0 12px rgba(216,180,90,.12)}
 .icon-btn{border:1px solid var(--line);background:var(--panel2);color:var(--gold2);border-radius:10px;padding:9px 11px;position:relative}
 .search-area{padding:14px;flex-shrink:0}.search-box{width:100%;border:1px solid var(--line);background:#0b1420;color:white;border-radius:12px;padding:13px;outline:none}.search-box:focus,.field:focus{border-color:var(--gold)}
 .section-title{padding:8px 17px 10px;color:var(--muted);font-size:10px;font-weight:700;letter-spacing:1.5px;flex-shrink:0}
@@ -122,11 +122,11 @@ html,body{width:100%;height:100%;min-height:0;overflow:hidden;overscroll-behavio
 <div class="app" id="app">
 <aside class="sidebar">
  <div class="brand"><div class="logo">B</div><div><h1>BRIDGE CHAT</h1><small>YOUR BRIDGE HOME</small></div></div>
- <div class="profile"><div class="avatar" id="myAvatar">B</div><div class="profile-info"><strong id="myName">Conectando...</strong><small>● En línea</small></div><button class="icon-btn" onclick="openProfile()" title="Editar perfil">⚙</button></div>
+ <div class="profile"><div class="avatar" id="myAvatar">B</div><div class="profile-info"><strong id="myName">Conectando...</strong><small id="myStatus">● En línea</small></div><button class="icon-btn admin-lock-btn" id="adminOpenBtn" style="display:none" onclick="openAdmin()" title="Administración" aria-label="Abrir administración">🔒</button><button class="icon-btn" onclick="openProfile()" title="Editar perfil" aria-label="Editar perfil">⚙</button></div>
  <div class="search-area"><input class="search-box" id="userSearch" placeholder="Buscar personas..." oninput="searchUsers(this.value)"></div>
  <div id="searchResults"></div><div class="section-title">CONVERSACIONES</div>
  <div class="chat-list" id="chatList"><div class="empty-list">Cargando conversaciones...</div></div>
- <div class="sidebar-footer"><button class="secondary-btn" onclick="openNotifications()">🔔 Avisos <span id="sideUnread"></span></button><button class="secondary-btn" onclick="openProfile()">Mi perfil</button><button class="secondary-btn" id="adminOpenBtn" style="display:none" onclick="openAdmin()">Administración</button><button class="secondary-btn" onclick="logout()">Salir</button></div>
+ <div class="sidebar-footer"><button class="secondary-btn" onclick="openNotifications()">🔔 Avisos <span id="sideUnread"></span></button><button class="secondary-btn" onclick="openProfile()">Mi perfil</button><button class="secondary-btn" onclick="logout()">Salir</button></div>
 </aside>
 <main class="main">
  <header class="topbar"><button class="icon-btn mobile-back" onclick="backToList()">‹</button><div class="avatar" id="chatAvatar">B</div><div class="chat-heading"><strong id="chatTitle">BRIDGE CHAT</strong><small id="chatSubtitle">Tu puente para comunicarte</small></div><button class="icon-btn" onclick="openNotifications()" title="Notificaciones">🔔<span class="badge-count" id="bellCount">0</span></button><button class="icon-btn" onclick="refreshMessages()" title="Actualizar">↻</button></header>
@@ -199,7 +199,7 @@ async function ensureProfile(){
  }
  updateMyProfileUI();
 }
-function updateMyProfileUI(){$("myName").textContent=myProfile.display_name||"Usuario";avatar($("myAvatar"),myProfile.display_name);$("profileName").value=myProfile.display_name||"";$("profileBio").value=myProfile.bio||""}
+function updateMyProfileUI(){$("myName").textContent=isAdmin?"🔒":(myProfile.display_name||"Usuario");$("myStatus").textContent=isAdmin?"Administración protegida":"● En línea";avatar($("myAvatar"),isAdmin?"🔒":myProfile.display_name);$("profileName").value=myProfile.display_name||"";$("profileBio").value=myProfile.bio||""}
 function openProfile(){if(!myProfile)return;updateMyProfileUI();openModal("profileModal")}
 async function saveProfile(){
  const name=$("profileName").value.trim(),bio=$("profileBio").value.trim();if(!name){notify("Escribe tu nombre.");return}
@@ -207,9 +207,9 @@ async function saveProfile(){
  if(error){notify("No se pudo guardar: "+error.message);return}myProfile=data;updateMyProfileUI();closeModal("profileModal");notify("Perfil actualizado.")
 }
 async function checkAdmin(){
- isAdmin=false;$("adminOpenBtn").style.display="none";if(currentUser.id!==ADMIN_ID)return;
- const {data,error}=await db.rpc("bridge2_is_admin");if(error){console.error(error);return}
- isAdmin=data===true||data==="true";$("adminOpenBtn").style.display=isAdmin?"block":"none";
+ isAdmin=false;$("adminOpenBtn").style.display="none";if(currentUser.id!==ADMIN_ID){updateMyProfileUI();return}
+ const {data,error}=await db.rpc("bridge2_is_admin");if(error){console.error(error);updateMyProfileUI();return}
+ isAdmin=data===true||data==="true";$("adminOpenBtn").style.display=isAdmin?"grid":"none";updateMyProfileUI();
 }
 async function searchUsers(value){
  clearTimeout(searchTimer);const term=value.trim(),box=$("searchResults");if(term.length<2){box.innerHTML="";return}
