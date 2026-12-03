@@ -329,14 +329,47 @@ async function markAllRead(){
 async function loadActiveAd(){
  const slot=$("adSlot");if(!slot||!currentUser)return;
  try{
-  const now=new Date().toISOString();const {data,error}=await db.from("bridge_ads_campaigns").select("*").eq("is_active",true).or("starts_at.is.null,starts_at.lte."+now).or("ends_at.is.null,ends_at.gte."+now).limit(1);
-  if(error)throw error;activeCampaign=data?.[0]||null;if(!activeCampaign){slot.innerHTML="";return}
-  slot.innerHTML="";const card=document.createElement("div");card.className="ad-box";const img=document.createElement("img");const image=validUrl(activeCampaign.image_url||"");if(image)img.src=image;else img.style.display="none";
-  const copy=document.createElement("div");copy.className="ad-copy";const label=document.createElement("small");label.textContent="PUBLICIDAD · "+(activeCampaign.advertiser||"ANUNCIANTE");const title=document.createElement("strong");title.textContent=activeCampaign.title;const desc=document.createElement("p");desc.textContent=activeCampaign.description||"";copy.append(label,title,desc);const btn=document.createElement("button");btn.className="gold-btn";btn.textContent="Ver";btn.onclick=()=>clickAd(activeCampaign);card.append(img,copy,btn);slot.append(card);
-  await db.from("bridge_ads_events").insert({campaign_id:activeCampaign.id,user_id:currentUser.id,event_type:"impression"});
- }catch(e){console.warn("Publicidad no disponible:",e.message);slot.innerHTML=""}
+  const now=new Date();
+  const {data,error}=await db.from("bridge_ads_campaigns").select("id,advertiser,title,description,image_url,target_url,starts_at,ends_at,is_active,created_at").eq("is_active",true).order("created_at",{ascending:false}).limit(50);
+  if(error)throw error;
+  const campaigns=(data||[]).filter(ad=>{
+   const start=ad.starts_at?new Date(ad.starts_at):null;
+   const end=ad.ends_at?new Date(ad.ends_at):null;
+   return (!start||start<=now)&&(!end||end>=now);
+  });
+  activeCampaign=campaigns[0]||null;
+  if(!activeCampaign){slot.innerHTML="";return}
+  slot.innerHTML="";
+  const card=document.createElement("div");card.className="ad-box";
+  const img=document.createElement("img");
+  const image=validUrl(activeCampaign.image_url||"");
+  if(image){img.src=image;img.alt=activeCampaign.title||"Publicidad";img.onerror=()=>{img.style.display="none"}}else img.style.display="none";
+  const copy=document.createElement("div");copy.className="ad-copy";
+  const label=document.createElement("small");label.textContent="PUBLICIDAD · "+(activeCampaign.advertiser||"ANUNCIANTE");
+  const title=document.createElement("strong");title.textContent=activeCampaign.title||"Publicidad";
+  const desc=document.createElement("p");desc.textContent=activeCampaign.description||"";
+  copy.append(label,title,desc);
+  const btn=document.createElement("button");btn.className="gold-btn";btn.textContent="Ver";btn.onclick=()=>clickAd(activeCampaign);
+  card.append(img,copy,btn);slot.append(card);
+  // El registro de impresión nunca debe impedir que el anuncio se muestre.
+  try{
+   const {error:eventError}=await db.from("bridge_ads_events").insert({campaign_id:activeCampaign.id,user_id:currentUser.id,event_type:"impression"});
+   if(eventError)console.warn("Impresión no registrada:",eventError.message);
+  }catch(eventErr){console.warn("Impresión no disponible:",eventErr.message)}
+ }catch(e){
+  console.warn("Publicidad no disponible:",e.message);
+  activeCampaign=null;slot.innerHTML="";
+ }
 }
-async function clickAd(ad){await db.from("bridge_ads_events").insert({campaign_id:ad.id,user_id:currentUser.id,event_type:"click"});const url=validUrl(ad.target_url||"");if(url)window.open(url,"_blank","noopener");else notify("Este anuncio no tiene enlace de destino.")}
+async function clickAd(ad){
+ if(!ad)return;
+ try{
+  const {error}=await db.from("bridge_ads_events").insert({campaign_id:ad.id,user_id:currentUser.id,event_type:"click"});
+  if(error)console.warn("Clic no registrado:",error.message);
+ }catch(e){console.warn("Clic no disponible:",e.message)}
+ const url=validUrl(ad.target_url||"");
+ if(url)window.open(url,"_blank","noopener");else notify("Este anuncio no tiene enlace de destino.");
+}
 
 /* ADMIN */
 async function openAdmin(){if(!isAdmin||currentUser.id!==ADMIN_ID){notify("No tienes permiso.");return}openModal("adminModal");await refreshAdmin()}
