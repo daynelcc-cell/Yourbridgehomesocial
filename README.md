@@ -1,1 +1,1 @@
-# shopbridge
+Bridge-chat
