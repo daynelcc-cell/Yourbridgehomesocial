@@ -3,7 +3,7 @@
 <html lang="es">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#101820">
 <title>BRIDGE CHAT</title>
 
@@ -25,16 +25,20 @@
   --danger:#e36c6c;
 }
 *{box-sizing:border-box}
-body{
+
+html,body{
   margin:0;
+  width:100%;
+  height:100%;
   background:var(--bg);
   color:var(--text);
   font-family:Montserrat,Arial,sans-serif;
-  height:100dvh;
   overflow:hidden;
 }
+
 button,input,textarea{font:inherit}
 button{cursor:pointer}
+
 .app{
   height:100dvh;
   display:grid;
@@ -43,20 +47,26 @@ button{cursor:pointer}
   margin:auto;
   background:var(--bg);
 }
+
 .sidebar{
   background:#101a26;
   border-right:1px solid var(--line);
   display:flex;
   flex-direction:column;
   min-width:0;
+  min-height:0;
+  overflow:hidden;
 }
+
 .brand{
   padding:20px;
   display:flex;
   align-items:center;
   gap:12px;
   border-bottom:1px solid var(--line);
+  flex-shrink:0;
 }
+
 .logo{
   width:43px;height:43px;
   border-radius:14px;
@@ -65,15 +75,22 @@ button{cursor:pointer}
   background:linear-gradient(135deg,var(--gold2),var(--gold));
   font-weight:900;font-size:20px;
 }
+
 .brand h1{font-size:16px;margin:0;letter-spacing:1px}
-.brand small{display:block;color:var(--muted);font-size:9px;margin-top:4px;letter-spacing:2px}
+.brand small{
+  display:block;color:var(--muted);
+  font-size:9px;margin-top:4px;letter-spacing:2px
+}
+
 .profile{
   padding:14px 18px;
   display:flex;
   align-items:center;
   gap:11px;
   border-bottom:1px solid var(--line);
+  flex-shrink:0;
 }
+
 .avatar{
   width:43px;height:43px;
   border-radius:50%;
@@ -84,10 +101,15 @@ button{cursor:pointer}
   font-weight:800;
   overflow:hidden;
 }
+
 .avatar img{width:100%;height:100%;object-fit:cover}
 .profile-info{min-width:0;flex:1}
-.profile-info strong{display:block;font-size:12px;overflow:hidden;text-overflow:ellipsis}
+.profile-info strong{
+  display:block;font-size:12px;
+  overflow:hidden;text-overflow:ellipsis
+}
 .profile-info small{color:var(--green);font-size:10px}
+
 .icon-btn{
   border:1px solid var(--line);
   background:var(--panel2);
@@ -95,7 +117,9 @@ button{cursor:pointer}
   border-radius:10px;
   padding:9px 11px;
 }
-.search-area{padding:14px}
+
+.search-area{padding:14px;flex-shrink:0}
+
 .search-box{
   width:100%;
   border:1px solid var(--line);
@@ -105,15 +129,25 @@ button{cursor:pointer}
   padding:13px;
   outline:none;
 }
+
 .search-box:focus{border-color:var(--gold)}
+
 .section-title{
   padding:4px 17px 10px;
   color:var(--muted);
   font-size:10px;
   font-weight:700;
   letter-spacing:1.5px;
+  flex-shrink:0;
 }
-.chat-list{overflow-y:auto;flex:1}
+
+.chat-list{
+  overflow-y:auto;
+  flex:1;
+  min-height:0;
+  overscroll-behavior:contain;
+}
+
 .chat-item{
   padding:13px 16px;
   display:flex;
@@ -122,56 +156,83 @@ button{cursor:pointer}
   border-bottom:1px solid rgba(255,255,255,.035);
   cursor:pointer;
 }
+
 .chat-item:hover,.chat-item.active{background:#1b2b3d}
 .chat-item.active{border-left:3px solid var(--gold)}
 .chat-info{min-width:0;flex:1}
 .chat-info strong{font-size:12px;display:block}
+
 .chat-info small{
   display:block;color:var(--muted);
   font-size:10px;margin-top:5px;
   white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
 }
+
 .empty-list{
-  color:var(--muted);font-size:12px;
-  text-align:center;padding:30px 18px;line-height:1.8;
+  color:var(--muted);
+  font-size:12px;
+  text-align:center;
+  padding:30px 18px;
+  line-height:1.8;
 }
+
 .sidebar-footer{
   border-top:1px solid var(--line);
   padding:12px;
-  display:flex;gap:8px;
+  display:flex;
+  gap:8px;
+  flex-shrink:0;
 }
+
 .sidebar-footer button{flex:1;font-size:10px}
+
 .main{
   min-width:0;
+  min-height:0;
   display:flex;
   flex-direction:column;
   position:relative;
+  overflow:hidden;
   background:
     radial-gradient(ellipse at 50% 40%,rgba(36,65,91,.16),transparent 65%),
     #0b1119;
 }
+
 .topbar{
   min-height:70px;
   padding:12px 20px;
-  display:flex;align-items:center;gap:12px;
+  display:flex;
+  align-items:center;
+  gap:12px;
   background:rgba(16,26,38,.95);
   border-bottom:1px solid var(--line);
+  flex-shrink:0;
 }
+
 .topbar .avatar{width:40px;height:40px}
 .chat-heading{flex:1;min-width:0}
 .chat-heading strong{font-size:13px;display:block}
 .chat-heading small{font-size:10px;color:var(--green)}
+
 .messages{
-  flex:1;overflow-y:auto;
+  flex:1 1 0;
+  min-height:0;
+  overflow-y:auto;
   padding:22px max(18px,5%);
-  display:flex;flex-direction:column;gap:12px;
+  display:flex;
+  flex-direction:column;
+  gap:12px;
+  overscroll-behavior:contain;
+  -webkit-overflow-scrolling:touch;
 }
+
 .welcome{
   margin:auto;
   text-align:center;
   max-width:370px;
   padding:30px;
 }
+
 .welcome-logo{
   width:75px;height:75px;
   margin:0 auto 20px;
@@ -181,8 +242,10 @@ button{cursor:pointer}
   display:grid;place-items:center;
   font-size:34px;font-weight:900;
 }
+
 .welcome h2{font-size:21px;margin:0 0 10px}
 .welcome p{color:var(--muted);font-size:12px;line-height:1.8}
+
 .message{
   max-width:min(76%,550px);
   align-self:flex-start;
@@ -193,107 +256,273 @@ button{cursor:pointer}
   position:relative;
   overflow-wrap:anywhere;
 }
+
 .message.mine{
   align-self:flex-end;
   background:#263b42;
   border-color:rgba(216,180,90,.13);
   border-radius:15px 15px 4px 15px;
 }
-.message-author{font-size:10px;color:var(--gold2);font-weight:700;margin-bottom:6px}
-.message-text{font-size:12px;line-height:1.65;white-space:pre-wrap}
+
+.message-author{
+  font-size:10px;
+  color:var(--gold2);
+  font-weight:700;
+  margin-bottom:6px;
+}
+
+.message-text{
+  font-size:12px;
+  line-height:1.65;
+  white-space:pre-wrap;
+}
+
 .message-meta{
-  font-size:9px;color:#a6b4bd;
-  text-align:right;margin-top:7px;
+  font-size:9px;
+  color:#a6b4bd;
+  text-align:right;
+  margin-top:7px;
 }
+
 .message-actions{
-  display:flex;gap:5px;flex-wrap:wrap;margin-top:8px;
+  display:flex;
+  gap:5px;
+  flex-wrap:wrap;
+  margin-top:8px;
 }
+
 .message-actions button{
   border:1px solid var(--line);
   background:rgba(0,0,0,.15);
   color:#e7d49e;
   border-radius:8px;
-  font-size:10px;padding:5px 7px;
+  font-size:10px;
+  padding:5px 7px;
 }
+
 .message-actions button:hover{background:rgba(216,180,90,.16)}
 .reaction-line{font-size:11px;color:var(--gold2);margin-top:5px}
+
 .composer{
   padding:14px 18px;
   border-top:1px solid var(--line);
   background:#101a26;
-  display:flex;gap:10px;align-items:flex-end;
+  display:flex;
+  gap:10px;
+  align-items:flex-end;
+  flex-shrink:0;
+  position:relative;
+  z-index:5;
 }
+
 .composer textarea{
-  flex:1;resize:none;max-height:120px;min-height:44px;
-  background:#0b1420;border:1px solid var(--line);
-  color:white;border-radius:13px;padding:13px;
-  outline:none;font-size:12px;
+  flex:1;
+  min-width:0;
+  resize:none;
+  max-height:120px;
+  min-height:44px;
+  background:#0b1420;
+  border:1px solid var(--line);
+  color:white;
+  border-radius:13px;
+  padding:13px;
+  outline:none;
+  font-size:16px;
 }
+
 .composer textarea:focus{border-color:var(--gold)}
+
 .send-btn,.gold-btn{
   background:linear-gradient(135deg,var(--gold2),var(--gold));
-  color:#111820;border:0;border-radius:12px;
-  font-weight:800;padding:13px 18px;
+  color:#111820;
+  border:0;
+  border-radius:12px;
+  font-weight:800;
+  padding:13px 18px;
 }
-.send-btn{height:44px}
+
+.send-btn{
+  height:44px;
+  min-width:48px;
+  flex-shrink:0;
+}
+
 .gold-btn:hover,.send-btn:hover{filter:brightness(1.08)}
+
 .secondary-btn{
-  background:#1b2b3d;color:var(--text);
+  background:#1b2b3d;
+  color:var(--text);
   border:1px solid var(--line);
-  padding:11px 14px;border-radius:11px;
+  padding:11px 14px;
+  border-radius:11px;
 }
-.danger-btn{background:#48282c;color:#ffd9d9;border:1px solid #774044}
+
+.danger-btn{
+  background:#48282c;
+  color:#ffd9d9;
+  border:1px solid #774044;
+}
+
 .overlay{
-  position:fixed;inset:0;background:rgba(0,0,0,.7);
-  display:none;align-items:center;justify-content:center;
-  z-index:20;padding:16px;
+  position:fixed;
+  inset:0;
+  background:rgba(0,0,0,.7);
+  display:none;
+  align-items:center;
+  justify-content:center;
+  z-index:20;
+  padding:16px;
 }
+
 .overlay.show{display:flex}
+
 .modal{
-  width:100%;max-width:430px;max-height:90dvh;overflow:auto;
-  background:#132131;border:1px solid rgba(216,180,90,.25);
-  border-radius:19px;padding:22px;
+  width:100%;
+  max-width:430px;
+  max-height:90dvh;
+  overflow:auto;
+  background:#132131;
+  border:1px solid rgba(216,180,90,.25);
+  border-radius:19px;
+  padding:22px;
   box-shadow:0 20px 70px #0009;
 }
+
 .modal h2{font-size:17px;margin:0 0 17px}
-.modal label{font-size:10px;color:var(--muted);display:block;margin:13px 0 6px}
-.modal input,.modal textarea{
-  width:100%;background:#0b1420;color:white;
-  border:1px solid var(--line);border-radius:10px;
-  padding:12px;outline:none;
+
+.modal label{
+  font-size:10px;
+  color:var(--muted);
+  display:block;
+  margin:13px 0 6px;
 }
+
+.modal input,.modal textarea{
+  width:100%;
+  background:#0b1420;
+  color:white;
+  border:1px solid var(--line);
+  border-radius:10px;
+  padding:12px;
+  outline:none;
+}
+
 .modal textarea{resize:vertical;min-height:80px}
 .modal-actions{display:flex;gap:9px;margin-top:18px}
 .modal-actions button{flex:1}
+
 .result-user{
-  display:flex;align-items:center;gap:10px;
-  padding:11px 5px;border-bottom:1px solid var(--line);
+  display:flex;
+  align-items:center;
+  gap:10px;
+  padding:11px 5px;
+  border-bottom:1px solid var(--line);
 }
+
 .result-user .user-details{flex:1;min-width:0}
 .result-user strong{font-size:12px}
-.result-user small{display:block;color:var(--muted);font-size:10px;margin-top:4px}
-.status{
-  position:fixed;left:50%;bottom:85px;transform:translateX(-50%);
-  background:#263b42;color:white;padding:11px 16px;
-  border-radius:10px;font-size:11px;z-index:50;
-  display:none;max-width:90%;text-align:center;
+.result-user small{
+  display:block;
+  color:var(--muted);
+  font-size:10px;
+  margin-top:4px;
 }
+
+.status{
+  position:fixed;
+  left:50%;
+  bottom:85px;
+  transform:translateX(-50%);
+  background:#263b42;
+  color:white;
+  padding:11px 16px;
+  border-radius:10px;
+  font-size:11px;
+  z-index:50;
+  display:none;
+  max-width:90%;
+  text-align:center;
+}
+
 .status.show{display:block}
 .mobile-back{display:none}
+
+/* ===== MÓVILES Y ANDROID ===== */
 @media(max-width:700px){
-  .app{grid-template-columns:1fr}
-  .sidebar{grid-column:1;grid-row:1}
-  .main{grid-column:1;grid-row:1;display:none}
+
+  html,body{
+    width:100%;
+    height:100%;
+    min-height:0;
+    overflow:hidden;
+    overscroll-behavior:none;
+  }
+
+  .app{
+    position:fixed;
+    top:var(--vv-top,0px);
+    left:0;
+    right:0;
+    width:100%;
+    height:var(--vv-height,100dvh);
+    min-height:0;
+    overflow:hidden;
+    display:grid;
+    grid-template-columns:1fr;
+    grid-template-rows:minmax(0,1fr);
+  }
+
+  .sidebar{
+    grid-column:1;
+    grid-row:1;
+    height:100%;
+    min-height:0;
+  }
+
+  .main{
+    grid-column:1;
+    grid-row:1;
+    display:none;
+    height:100%;
+    min-height:0;
+    flex-direction:column;
+  }
+
   .app.chat-open .sidebar{display:none}
   .app.chat-open .main{display:flex}
+
   .mobile-back{display:block}
   .brand{padding:13px 16px}
   .profile{padding:10px 16px}
   .search-area{padding:10px 14px}
   .chat-list{padding-bottom:10px}
   .topbar{min-height:62px;padding:9px 12px}
-  .messages{padding:16px 12px}
-  .composer{padding:10px}
+
+  .messages{
+    flex:1 1 0;
+    min-height:0;
+    padding:16px 12px;
+    overflow-y:auto;
+    overscroll-behavior:contain;
+    -webkit-overflow-scrolling:touch;
+  }
+
+  .composer{
+    position:relative;
+    z-index:5;
+    flex:0 0 auto;
+    width:100%;
+    padding:10px 10px max(10px,env(safe-area-inset-bottom));
+    background:#101a26;
+  }
+
+  .composer textarea{
+    min-width:0;
+    max-height:100px;
+    font-size:16px;
+  }
+
+  .send-btn{flex-shrink:0}
   .message{max-width:86%}
 }
 </style>
@@ -329,6 +558,7 @@ button{cursor:pointer}
     <div id="searchResults"></div>
 
     <div class="section-title">CONVERSACIONES</div>
+
     <div class="chat-list" id="chatList">
       <div class="empty-list">Cargando conversaciones...</div>
     </div>
@@ -360,7 +590,7 @@ button{cursor:pointer}
 
     <form class="composer" id="messageForm">
       <textarea id="messageInput" placeholder="Escribe un mensaje..." rows="1"></textarea>
-      <button class="send-btn" type="submit">➤</button>
+      <button class="send-btn" id="sendButton" type="submit">➤</button>
     </form>
   </main>
 </div>
@@ -406,6 +636,9 @@ let messageChannel = null;
 let searchTimer = null;
 let chatCache = [];
 let busy = false;
+let refreshing = false;
+let refreshTimer = null;
+let realtimeStatus = "CLOSED";
 
 const $ = id => document.getElementById(id);
 
@@ -413,7 +646,8 @@ function notify(message){
   const el=$("status");
   el.textContent=message;
   el.classList.add("show");
-  setTimeout(()=>el.classList.remove("show"),3200);
+  clearTimeout(el._timer);
+  el._timer=setTimeout(()=>el.classList.remove("show"),3200);
 }
 
 function initials(name){
@@ -427,6 +661,8 @@ function avatar(el,name){
 function closeModal(id){$(id).classList.remove("show")}
 function openModal(id){$(id).classList.add("show")}
 
+/* ===== INICIO ===== */
+
 async function startApp(){
   try{
     let {data:{session},error}=await db.auth.getSession();
@@ -439,15 +675,22 @@ async function startApp(){
     }
 
     currentUser=session.user;
+
     await ensureProfile();
     await loadConversations();
 
     $("messageForm").addEventListener("submit",sendMessage);
+
     $("messageInput").addEventListener("keydown",e=>{
       if(e.key==="Enter" && !e.shiftKey){
         e.preventDefault();
         $("messageForm").requestSubmit();
       }
+    });
+
+    $("messageInput").addEventListener("input",function(){
+      this.style.height="44px";
+      this.style.height=Math.min(this.scrollHeight,100)+"px";
     });
 
     db.auth.onAuthStateChange((_event,session)=>{
@@ -462,6 +705,8 @@ async function startApp(){
     $("myName").textContent="Error de conexión";
   }
 }
+
+/* ===== PERFIL ===== */
 
 async function ensureProfile(){
   const {data,error}=await db
@@ -539,6 +784,8 @@ async function saveProfile(){
   notify("Perfil actualizado.");
 }
 
+/* ===== BUSCAR PERSONAS ===== */
+
 async function searchUsers(value){
   clearTimeout(searchTimer);
   const term=value.trim();
@@ -600,6 +847,8 @@ async function searchUsers(value){
     });
   },350);
 }
+
+/* ===== CREAR CHAT ===== */
 
 async function createPrivateChat(person){
   if(busy) return;
@@ -665,6 +914,8 @@ async function createPrivateChat(person){
   }
 }
 
+/* ===== LISTA DE CONVERSACIONES ===== */
+
 async function loadConversations(){
   const {data:members,error}=await db
     .from("bridge2_chat_members")
@@ -707,12 +958,14 @@ async function loadConversations(){
     const other=(people||[]).find(p=>p.user_id!==currentUser.id);
 
     let person=null;
+
     if(other){
       const {data}=await db
         .from("bridge2_profiles")
         .select("id,display_name,username,bio")
         .eq("id",other.user_id)
         .maybeSingle();
+
       person=data;
     }
 
@@ -760,6 +1013,8 @@ function renderConversations(){
   });
 }
 
+/* ===== ABRIR CONVERSACIÓN ===== */
+
 async function openChat(chat,person){
   activeChat=chat;
   activePerson=person;
@@ -771,6 +1026,7 @@ async function openChat(chat,person){
   avatar($("chatAvatar"),name);
 
   $("app").classList.add("chat-open");
+
   renderConversations();
 
   await refreshMessages();
@@ -779,112 +1035,152 @@ async function openChat(chat,person){
 
 function backToList(){
   $("app").classList.remove("chat-open");
+
+  if(messageChannel){
+    db.removeChannel(messageChannel);
+    messageChannel=null;
+  }
+
+  if(refreshTimer){
+    clearInterval(refreshTimer);
+    refreshTimer=null;
+  }
 }
+
+/* ===== ACTUALIZAR MENSAJES ===== */
 
 async function refreshMessages(){
-  if(!activeChat) return;
+  if(!activeChat || refreshing || !currentUser) return;
+
+  const chatId=activeChat.id;
+  refreshing=true;
 
   const box=$("messages");
-  box.innerHTML='<div class="empty-list">Cargando mensajes...</div>';
+  const oldScrollTop=box.scrollTop;
+  const wasNearBottom=
+    box.scrollHeight-box.scrollTop-box.clientHeight<140;
 
-  const {data:messages,error}=await db
-    .from("bridge2_messages")
-    .select("*")
-    .eq("chat_id",activeChat.id)
-    .order("created_at",{ascending:true})
-    .limit(300);
+  try{
+    const {data:messages,error}=await db
+      .from("bridge2_messages")
+      .select("*")
+      .eq("chat_id",chatId)
+      .order("created_at",{ascending:true})
+      .limit(300);
 
-  if(error){
-    console.error(error);
-    box.innerHTML='<div class="empty-list">No se pudieron cargar los mensajes: '+escapeHTML(error.message)+'</div>';
-    return;
-  }
+    if(error) throw error;
 
-  const {data:deletions}=await db
-    .from("bridge2_message_deletions")
-    .select("message_id")
-    .eq("user_id",currentUser.id);
+    if(!activeChat || activeChat.id!==chatId) return;
 
-  const hidden=new Set((deletions||[]).map(x=>x.message_id));
-  const visible=(messages||[]).filter(m=>!hidden.has(m.id));
+    const {data:deletions,error:deletionError}=await db
+      .from("bridge2_message_deletions")
+      .select("message_id")
+      .eq("user_id",currentUser.id);
 
-  if(!visible.length){
-    box.innerHTML='<div class="welcome"><div class="welcome-logo">B</div><h2>Conversación privada</h2><p>Envía el primer mensaje para comenzar.</p></div>';
-    return;
-  }
+    if(deletionError) throw deletionError;
 
-  const senderIds=[...new Set(visible.map(m=>m.sender_id))];
+    const hidden=new Set((deletions||[]).map(x=>x.message_id));
+    const visible=(messages||[]).filter(m=>!hidden.has(m.id));
 
-  const {data:profiles}=await db
-    .from("bridge2_profiles")
-    .select("id,display_name")
-    .in("id",senderIds);
-
-  const names={};
-  (profiles||[]).forEach(p=>names[p.id]=p.display_name);
-
-  const messageIds=visible.map(m=>m.id);
-
-  const {data:reactions}=await db
-    .from("bridge2_message_reactions")
-    .select("message_id,user_id,reaction")
-    .in("message_id",messageIds);
-
-  box.innerHTML="";
-
-  visible.forEach(message=>{
-    const mine=message.sender_id===currentUser.id;
-    const item=document.createElement("div");
-    item.className="message"+(mine?" mine":"");
-
-    const author=document.createElement("div");
-    author.className="message-author";
-    author.textContent=mine?"Tú":(names[message.sender_id]||"Usuario");
-
-    const content=document.createElement("div");
-    content.className="message-text";
-    content.textContent=message.deleted_for_everyone
-      ?"Este mensaje fue eliminado."
-      :message.content;
-
-    const meta=document.createElement("div");
-    meta.className="message-meta";
-    meta.textContent=formatTime(message.created_at);
-
-    item.append(author,content,meta);
-
-    if(!message.deleted_for_everyone){
-      const actions=document.createElement("div");
-      actions.className="message-actions";
-
-      ["❤️","👍","😂","😮"].forEach(emoji=>{
-        const b=document.createElement("button");
-        b.textContent=emoji;
-        b.onclick=()=>toggleReaction(message.id,emoji);
-        actions.append(b);
-      });
-
-      const del=document.createElement("button");
-      del.textContent=mine?"Eliminar":"Borrar para mí";
-      del.onclick=()=>askDelete(message,mine);
-      actions.append(del);
-
-      item.append(actions);
-
-      const msgReactions=(reactions||[]).filter(r=>r.message_id===message.id);
-      if(msgReactions.length){
-        const line=document.createElement("div");
-        line.className="reaction-line";
-        line.textContent=msgReactions.map(r=>r.reaction).join(" ");
-        item.append(line);
-      }
+    if(!visible.length){
+      box.innerHTML='<div class="welcome"><div class="welcome-logo">B</div><h2>Conversación privada</h2><p>Envía el primer mensaje para comenzar.</p></div>';
+      return;
     }
 
-    box.append(item);
-  });
+    const senderIds=[...new Set(visible.map(m=>m.sender_id))];
 
-  box.scrollTop=box.scrollHeight;
+    const {data:profiles,error:profileError}=await db
+      .from("bridge2_profiles")
+      .select("id,display_name")
+      .in("id",senderIds);
+
+    if(profileError) throw profileError;
+
+    const names={};
+    (profiles||[]).forEach(p=>names[p.id]=p.display_name);
+
+    const messageIds=visible.map(m=>m.id);
+
+    const {data:reactions,error:reactionError}=await db
+      .from("bridge2_message_reactions")
+      .select("message_id,user_id,reaction")
+      .in("message_id",messageIds);
+
+    if(reactionError) throw reactionError;
+
+    if(!activeChat || activeChat.id!==chatId) return;
+
+    box.innerHTML="";
+
+    visible.forEach(message=>{
+      const mine=message.sender_id===currentUser.id;
+
+      const item=document.createElement("div");
+      item.className="message"+(mine?" mine":"");
+
+      const author=document.createElement("div");
+      author.className="message-author";
+      author.textContent=mine?"Tú":(names[message.sender_id]||"Usuario");
+
+      const content=document.createElement("div");
+      content.className="message-text";
+      content.textContent=message.deleted_for_everyone
+        ?"Este mensaje fue eliminado."
+        :message.content;
+
+      const meta=document.createElement("div");
+      meta.className="message-meta";
+      meta.textContent=formatTime(message.created_at);
+
+      item.append(author,content,meta);
+
+      if(!message.deleted_for_everyone){
+        const actions=document.createElement("div");
+        actions.className="message-actions";
+
+        ["❤️","👍","😂","😮"].forEach(emoji=>{
+          const b=document.createElement("button");
+          b.textContent=emoji;
+          b.onclick=()=>toggleReaction(message.id,emoji);
+          actions.append(b);
+        });
+
+        const del=document.createElement("button");
+        del.textContent=mine?"Eliminar":"Borrar para mí";
+        del.onclick=()=>askDelete(message,mine);
+        actions.append(del);
+
+        item.append(actions);
+
+        const msgReactions=(reactions||[])
+          .filter(r=>r.message_id===message.id);
+
+        if(msgReactions.length){
+          const line=document.createElement("div");
+          line.className="reaction-line";
+          line.textContent=msgReactions.map(r=>r.reaction).join(" ");
+          item.append(line);
+        }
+      }
+
+      box.append(item);
+    });
+
+    if(wasNearBottom){
+      box.scrollTop=box.scrollHeight;
+    }else{
+      box.scrollTop=oldScrollTop;
+    }
+
+  }catch(error){
+    console.error("Error actualizando mensajes:",error);
+    notify("Error actualizando mensajes: "+error.message);
+  }finally{
+    refreshing=false;
+  }
 }
+
+/* ===== ENVIAR MENSAJES ===== */
 
 async function sendMessage(event){
   event.preventDefault();
@@ -899,27 +1195,38 @@ async function sendMessage(event){
 
   if(!content) return;
 
+  const chatId=activeChat.id;
+
   input.disabled=true;
+  $("sendButton").disabled=true;
 
-  const {error}=await db
-    .from("bridge2_messages")
-    .insert({
-      chat_id:activeChat.id,
-      sender_id:currentUser.id,
-      content:content,
-      message_type:"text"
-    });
+  try{
+    const {error}=await db
+      .from("bridge2_messages")
+      .insert({
+        chat_id:chatId,
+        sender_id:currentUser.id,
+        content:content,
+        message_type:"text"
+      });
 
-  input.disabled=false;
+    if(error) throw error;
 
-  if(error){
+    input.value="";
+    input.style.height="44px";
+
+    await refreshMessages();
+
+  }catch(error){
     notify("No se pudo enviar: "+error.message);
-    return;
+  }finally{
+    input.disabled=false;
+    $("sendButton").disabled=false;
+    input.focus();
   }
-
-  input.value="";
-  await refreshMessages();
 }
+
+/* ===== REACCIONES ===== */
 
 async function toggleReaction(messageId,emoji){
   const {data:existing,error}=await db
@@ -957,8 +1264,11 @@ async function toggleReaction(messageId,emoji){
   await refreshMessages();
 }
 
+/* ===== ELIMINAR MENSAJES ===== */
+
 function askDelete(message,mine){
   $("confirmTitle").textContent="Eliminar mensaje";
+
   $("confirmText").textContent=mine
     ?"¿Quieres eliminar este mensaje para todos o solamente para ti?"
     :"¿Quieres eliminar este mensaje solamente de tu conversación?";
@@ -984,6 +1294,7 @@ function askDelete(message,mine){
         notify("No se pudo eliminar: "+error.message);
         return;
       }
+
     }else{
       const {error}=await db
         .from("bridge2_message_deletions")
@@ -1005,10 +1316,17 @@ function askDelete(message,mine){
   openModal("confirmModal");
 }
 
+/* ===== SINCRONIZACIÓN EN TIEMPO REAL ===== */
+
 function subscribeToMessages(){
   if(messageChannel){
     db.removeChannel(messageChannel);
     messageChannel=null;
+  }
+
+  if(refreshTimer){
+    clearInterval(refreshTimer);
+    refreshTimer=null;
   }
 
   if(!activeChat) return;
@@ -1017,6 +1335,7 @@ function subscribeToMessages(){
 
   messageChannel=db
     .channel("bridge-chat-"+chatId)
+
     .on(
       "postgres_changes",
       {
@@ -1025,8 +1344,11 @@ function subscribeToMessages(){
         table:"bridge2_messages",
         filter:"chat_id=eq."+chatId
       },
-      ()=>refreshMessages()
+      ()=>{
+        refreshMessages();
+      }
     )
+
     .on(
       "postgres_changes",
       {
@@ -1034,10 +1356,33 @@ function subscribeToMessages(){
         schema:"public",
         table:"bridge2_message_reactions"
       },
-      ()=>refreshMessages()
+      ()=>{
+        refreshMessages();
+      }
     )
-    .subscribe();
+
+    .subscribe(status=>{
+      realtimeStatus=status;
+      console.log("BRIDGE CHAT Realtime:",status);
+
+      if(status==="SUBSCRIBED"){
+        refreshMessages();
+      }
+    });
+
+  // Respaldo automático cada cuatro segundos.
+  refreshTimer=setInterval(()=>{
+    if(
+      activeChat &&
+      activeChat.id===chatId &&
+      document.visibilityState==="visible"
+    ){
+      refreshMessages();
+    }
+  },4000);
 }
+
+/* ===== FECHA Y HORA ===== */
 
 function formatTime(value){
   return new Date(value).toLocaleString("es-ES",{
@@ -1058,10 +1403,20 @@ function escapeHTML(value){
   })[char]);
 }
 
+/* ===== CERRAR SESIÓN ===== */
+
 async function logout(){
   if(!confirm("¿Quieres cerrar esta sesión? Al volver entrar se creará una identidad nueva y anónima.")) return;
 
-  if(messageChannel) await db.removeChannel(messageChannel);
+  if(messageChannel){
+    await db.removeChannel(messageChannel);
+    messageChannel=null;
+  }
+
+  if(refreshTimer){
+    clearInterval(refreshTimer);
+    refreshTimer=null;
+  }
 
   const {error}=await db.auth.signOut();
 
@@ -1072,6 +1427,55 @@ async function logout(){
 
   location.reload();
 }
+
+/* ===== AJUSTE DEL TECLADO ANDROID ===== */
+
+function adjustAndroidViewport(){
+  const viewport=window.visualViewport;
+
+  if(!viewport) return;
+
+  function update(){
+    if(window.innerWidth<=700){
+      document.documentElement.style.setProperty(
+        "--vv-height",
+        viewport.height+"px"
+      );
+
+      document.documentElement.style.setProperty(
+        "--vv-top",
+        viewport.offsetTop+"px"
+      );
+    }
+  }
+
+  viewport.addEventListener("resize",update);
+  viewport.addEventListener("scroll",update);
+  window.addEventListener("resize",update);
+
+  update();
+}
+
+adjustAndroidViewport();
+
+/* ===== CAMBIO DE CONEXIÓN ===== */
+
+document.addEventListener("visibilitychange",()=>{
+  if(document.visibilityState==="visible" && activeChat){
+    refreshMessages();
+  }
+});
+
+window.addEventListener("online",()=>{
+  notify("Conexión recuperada.");
+  if(activeChat) refreshMessages();
+});
+
+window.addEventListener("offline",()=>{
+  notify("Sin conexión a Internet.");
+});
+
+/* ===== INICIAR ===== */
 
 startApp();
 </script>
