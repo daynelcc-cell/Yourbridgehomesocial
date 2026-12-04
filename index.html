@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#101820">
 <title>BRIDGE CHAT</title>
+<meta name="bridge-chat-build" content="2026-12-04-notice-body-fix-2">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -323,7 +324,9 @@ async function blockUser(p){if(!isAdmin)return;const reason=prompt("Motivo del b
 async function unblockUser(p){if(!isAdmin||!confirm("¿Desbloquear a "+p.display_name+"?"))return;const {error}=await db.from("bridge2_admin_blocks").delete().eq("user_id",p.id);if(error){notify(error.message);return}await logAdminAction("usuario_desbloqueado",p.id);notify("Usuario desbloqueado.");loadAdminUsers()}
 async function sendGlobalNotice(){
  if(!isAdmin)return;const title=$("noticeTitle").value.trim(),message=$("noticeMessage").value.trim(),url=validUrl($("noticeUrl").value.trim());if(!title||!message){notify("Completa el título y el mensaje.");return}
- const {error}=await db.from("bridge_ads_notifications").insert({title,message,body:message,target_url:url||"",is_active:true,created_by:currentUser.id});if(error){notify("No se pudo enviar: "+error.message);return}
+ const noticePayload={title:title,message:message,body:String(message),target_url:url||"",is_active:true,created_by:currentUser.id};
+ const {error}=await db.from("bridge_ads_notifications").insert(noticePayload);
+ if(error){console.error("BRIDGE aviso payload:",noticePayload,error);notify("No se pudo enviar: "+error.message);return}
  $("noticeTitle").value="";$("noticeMessage").value="";$("noticeUrl").value="";notify("Aviso publicado para todos.");await loadAdminNotices()
 }
 async function loadAdminNotices(){
