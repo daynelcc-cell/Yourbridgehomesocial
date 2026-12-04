@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#101820">
 <title>BRIDGE CHAT</title>
-<meta name="bridge-chat-build" content="2026-12-04-notice-body-fix-2">
+<meta name="bridge-chat-build" content="2026-12-04-bell-admin-lock-fix-3">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -61,7 +61,7 @@ html,body{width:100%;height:100%;min-height:0;overflow:hidden;overscroll-behavio
  <div class="search-area"><input class="search-box" id="userSearch" placeholder="Buscar personas..." oninput="searchUsers(this.value)"></div>
  <div id="searchResults"></div><div class="section-title">CONVERSACIONES</div>
  <div class="chat-list" id="chatList"><div class="empty-list">Cargando conversaciones...</div></div>
- <div class="sidebar-footer"><button class="secondary-btn" onclick="openNotifications()">🔔 Avisos <span id="sideUnread"></span></button><button class="secondary-btn" onclick="openProfile()">Mi perfil</button><button class="secondary-btn" id="adminOpenBtn" style="display:none" onclick="openAdmin()">Administración</button><button class="secondary-btn" onclick="logout()">Salir</button></div>
+ <div class="sidebar-footer"><button class="secondary-btn" onclick="openNotifications()">🔔 Avisos <span id="sideUnread"></span></button><button class="secondary-btn" onclick="openProfile()">Mi perfil</button><button class="secondary-btn" onclick="logout()">Salir</button></div>
 </aside>
 <main class="main">
  <header class="topbar"><button class="icon-btn mobile-back" onclick="backToList()">‹</button><div class="avatar" id="chatAvatar">B</div><div class="chat-heading"><strong id="chatTitle">BRIDGE CHAT</strong><small id="chatSubtitle">Tu puente para comunicarte</small></div><button class="icon-btn" onclick="openNotifications()" title="Notificaciones">🔔<span class="badge-count" id="bellCount">0</span></button><button class="icon-btn" onclick="refreshMessages()" title="Actualizar">↻</button></header>
@@ -145,7 +145,6 @@ async function saveProfile(){
 async function checkAdmin(){
  isAdmin=false;
  const allowedIdentity=!!currentUser&&String(currentUser.id).toLowerCase()===ADMIN_ID.toLowerCase();
- $("adminOpenBtn").style.display=allowedIdentity?"block":"none";
  $("adminFab").style.display=allowedIdentity?"grid":"none";
  if(!allowedIdentity){console.warn("BRIDGE CHAT: sesión distinta de la identidad administradora",currentUser?.id);return}
  const {data,error}=await db.rpc("bridge2_is_admin");
@@ -246,18 +245,37 @@ function subscribeToMessages(){
 
 /* NOTIFICACIONES: los avisos de mensaje los genera el trigger SQL */
 async function loadNotifications(){
- if(!currentUser)return;try{
-  const {data:personal,error}=await db.from("bridge_chat_notifications").select("*").eq("user_id",currentUser.id).order("created_at",{ascending:false}).limit(60);if(error)throw error;
-  const {data:reads,error:re}=await db.from("bridge_ads_notification_reads").select("notification_id").eq("user_id",currentUser.id);if(re)throw re;
-  const readSet=new Set((reads||[]).map(x=>x.notification_id));
-  const {data:official,error:oe}=await db.from("bridge_ads_notifications").select("*").eq("is_active",true).order("created_at",{ascending:false}).limit(40);if(oe)throw oe;
-  const items=[...(personal||[]).map(x=>({...x,kind:"personal",read:!!x.is_read})),...(official||[]).map(x=>({...x,kind:"official",read:readSet.has(x.id)}))].sort((a,b)=>new Date(b.created_at)-new Date(a.created_at));
-  window.notificationItems=items;const count=items.filter(x=>!x.read).length;$("bellCount").textContent=count>99?"99+":count;$("bellCount").style.display=count?"block":"none";$("sideUnread").textContent=count?"("+count+")":"";
- }catch(e){console.warn("Notificaciones:",e.message)}
+ if(!currentUser)return;
+ const items=[];
+ // Cada fuente se consulta por separado: un error en avisos personales o lecturas
+ // no debe impedir que aparezcan los comunicados oficiales.
+ try{
+  const {data,error}=await db.from("bridge_chat_notifications").select("*").eq("user_id",currentUser.id).order("created_at",{ascending:false}).limit(60);
+  if(error)console.warn("Avisos personales:",error.message);
+  else (data||[]).forEach(x=>items.push({...x,kind:"personal",read:!!x.is_read}));
+ }catch(e){console.warn("Avisos personales:",e.message)}
+ let readSet=new Set();
+ try{
+  const {data,error}=await db.from("bridge_ads_notification_reads").select("notification_id").eq("user_id",currentUser.id);
+  if(error)console.warn("Estado de lectura de avisos:",error.message);
+  else readSet=new Set((data||[]).map(x=>x.notification_id));
+ }catch(e){console.warn("Estado de lectura de avisos:",e.message)}
+ try{
+  const {data,error}=await db.from("bridge_ads_notifications").select("*").eq("is_active",true).order("created_at",{ascending:false}).limit(40);
+  if(error){console.warn("Avisos oficiales:",error.message);window.noticeLoadError=error.message}
+  else{window.noticeLoadError="";(data||[]).forEach(x=>items.push({...x,kind:"official",read:readSet.has(x.id)}))}
+ }catch(e){console.warn("Avisos oficiales:",e.message);window.noticeLoadError=e.message}
+ items.sort((a,b)=>new Date(b.created_at||0)-new Date(a.created_at||0));
+ window.notificationItems=items;
+ const count=items.filter(x=>!x.read).length;
+ $("bellCount").textContent=count>99?"99+":count;
+ $("bellCount").style.display=count?"block":"none";
+ $("sideUnread").textContent=count?"("+count+")":"";
+ if($("notificationsModal").classList.contains("open"))renderNotifications();
 }
 async function openNotifications(){openModal("notificationsModal");await loadNotifications();renderNotifications()}
 function renderNotifications(){
- const box=$("notificationsList"),items=window.notificationItems||[];box.innerHTML="";if(!items.length){box.innerHTML='<div class="empty-list">No tienes notificaciones todavía.</div>';return}
+ const box=$("notificationsList"),items=window.notificationItems||[];box.innerHTML="";if(!items.length){box.innerHTML=window.noticeLoadError?'<div class="empty-list">No se pudieron cargar los avisos: '+escapeHTML(window.noticeLoadError)+'</div>':'<div class="empty-list">No tienes notificaciones todavía.</div>';return}
  items.forEach(n=>{const row=document.createElement("div");row.className="notice-item"+(!n.read?" unread":"");const t=document.createElement("strong");t.textContent=(n.kind==="official"?"📢 ":"💬 ")+(n.title||"Notificación");const p=document.createElement("p");p.textContent=n.message||n.body||"";const sm=document.createElement("small");sm.textContent=formatTime(n.created_at)+(n.read?" · Leída":" · Nueva");row.append(t,p,sm);row.onclick=()=>openNotification(n);box.append(row)})
 }
 async function openNotification(n){
