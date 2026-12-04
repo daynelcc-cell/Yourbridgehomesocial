@@ -26,8 +26,6 @@ button,input,textarea,select{font:inherit}
 button{cursor:pointer;border:none;background:none;color:inherit}
 button:disabled{opacity:.5;cursor:not-allowed}
 .material-symbols-rounded{font-variation-settings:'FILL' 1,'wght' 400,'GRAD' 0,'opsz' 24;font-size:20px;vertical-align:middle;line-height:1}
-
-/* AUTH SCREEN */
 .auth-screen{position:fixed;inset:0;background:radial-gradient(ellipse at 50% 30%,#1a2a40 0%,var(--bg) 70%);z-index:1000;display:flex;align-items:center;justify-content:center;padding:20px;overflow-y:auto}
 .auth-card{max-width:420px;width:100%;text-align:center;animation:fadeUp .6s ease-out}
 @keyframes fadeUp{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}
@@ -65,7 +63,9 @@ button:disabled{opacity:.5;cursor:not-allowed}
 .auth-feature small{font-size:9px;color:var(--muted);display:block}
 .auth-hint{font-size:10px;color:var(--muted);margin-top:14px;line-height:1.6}
 .auth-hint strong{color:var(--accent)}
-
+.admin-badge-login{display:none;margin-top:10px;padding:8px 12px;background:linear-gradient(135deg,var(--accent2),var(--accent));color:#111820;border-radius:10px;font-size:10px;font-weight:800;text-align:center;letter-spacing:1px;align-items:center;justify-content:center;gap:6px}
+.admin-badge-login.show{display:inline-flex}
+.admin-badge-login .material-symbols-rounded{font-size:14px}
 .app{height:100dvh;max-width:1600px;margin:auto;display:grid;grid-template-columns:310px 1fr;background:var(--bg);overflow:hidden}
 .sidebar{display:flex;flex-direction:column;min-width:0;min-height:0;background:var(--surface);border-right:1px solid var(--line)}
 .brand{padding:16px 18px;display:flex;align-items:center;gap:12px;border-bottom:1px solid var(--line)}
@@ -357,39 +357,36 @@ button:disabled{opacity:.5;cursor:not-allowed}
 </head>
 <body>
 
-<!-- PANTALLA LOGIN/REGISTRO -->
 <div class="auth-screen" id="authScreen">
  <div class="auth-card">
   <div class="auth-logo">B</div>
   <h1>BRIDGE CHAT</h1>
   <div class="subtitle">YOUR BRIDGE HOME</div>
   <p class="tagline" id="authTagline">Inicia sesión o crea tu cuenta para comenzar</p>
-  
   <div class="auth-tabs">
    <div class="auth-tab active" id="tabLogin" onclick="switchAuthMode('login')"><span class="material-symbols-rounded">login</span>Iniciar sesión</div>
    <div class="auth-tab" id="tabRegister" onclick="switchAuthMode('register')"><span class="material-symbols-rounded">person_add</span>Registrarse</div>
   </div>
-  
-  <!-- FORMULARIO LOGIN -->
   <div class="auth-form" id="formLogin">
    <label>Usuario <span class="req">*</span></label>
    <div class="auth-input-wrap">
-    <input id="loginUsername" maxlength="30" placeholder="tu_usuario" autocomplete="username">
+    <input id="loginUsername" maxlength="30" placeholder="tu_usuario" autocomplete="username" oninput="checkAdminLogin(this.value)">
     <span class="material-symbols-rounded auth-input-icon">person</span>
    </div>
-   <label>Contraseña <span class="req">*</span></label>
-   <div class="auth-input-wrap">
-    <input id="loginPassword" type="password" maxlength="60" placeholder="••••••••" autocomplete="current-password">
-    <span class="material-symbols-rounded auth-input-icon">lock</span>
-    <button type="button" class="auth-toggle-pass" onclick="togglePass('loginPassword',this)"><span class="material-symbols-rounded">visibility</span></button>
+   <div id="loginPassWrap">
+    <label>Contraseña <span class="req">*</span></label>
+    <div class="auth-input-wrap">
+     <input id="loginPassword" type="password" maxlength="60" placeholder="••••••••" autocomplete="current-password">
+     <span class="material-symbols-rounded auth-input-icon">lock</span>
+     <button type="button" class="auth-toggle-pass" onclick="togglePass('loginPassword',this)"><span class="material-symbols-rounded">visibility</span></button>
+    </div>
    </div>
+   <div class="admin-badge-login" id="adminBadge"><span class="material-symbols-rounded">shield</span>Acceso Administrador</div>
    <button class="auth-submit" id="loginSubmit" onclick="loginProfile()">
     <span class="material-symbols-rounded">login</span>Entrar
    </button>
    <div class="auth-error" id="loginError"></div>
   </div>
-  
-  <!-- FORMULARIO REGISTRO -->
   <div class="auth-form" id="formRegister" style="display:none">
    <label>Usuario <span class="req">*</span></label>
    <div class="auth-input-wrap">
@@ -423,9 +420,7 @@ button:disabled{opacity:.5;cursor:not-allowed}
    <div class="auth-error" id="regError"></div>
    <div class="auth-success" id="regSuccess"></div>
   </div>
-  
   <p class="auth-hint">🔒 Tu contraseña está <strong>cifrada</strong> y protegida.<br>No usamos correo ni teléfono.</p>
-  
   <div class="auth-features">
    <div class="auth-feature"><span class="material-symbols-rounded">chat</span><small>Chats privados</small></div>
    <div class="auth-feature"><span class="material-symbols-rounded">groups</span><small>Grupos</small></div>
@@ -434,7 +429,6 @@ button:disabled{opacity:.5;cursor:not-allowed}
  </div>
 </div>
 
-<!-- APP PRINCIPAL -->
 <div class="app" id="app" style="display:none">
 <aside class="sidebar">
  <div class="brand"><div class="logo">B</div><div><h1>BRIDGE CHAT</h1><small>YOUR BRIDGE HOME</small></div></div>
@@ -627,6 +621,7 @@ button:disabled{opacity:.5;cursor:not-allowed}
 const SUPABASE_URL="https://oxaooxzenhxxgvzlbrmu.supabase.co";
 const SUPABASE_KEY="sb_publishable_5fwg1jT8zC8FRWNhMb3OLg_MBzYocj0";
 const ADMIN_USERNAME="admin";
+const ADMIN_PASSWORD="MI_CLAVE_SECRETA";
 const AUTH_EMAIL_DOMAIN="@bridge.chat";
 const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 
@@ -651,7 +646,19 @@ const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&
 const initials=n=>(String(n||"B").trim()[0]||"B").toUpperCase();
 const icon=n=>'<span class="material-symbols-rounded">'+n+'</span>';
 
-// ============ AUTENTICACIÓN ============
+function checkAdminLogin(value){
+ const isAdminUser = value.trim().toLowerCase() === ADMIN_USERNAME.toLowerCase();
+ const passWrap = $("loginPassWrap");
+ const badge = $("adminBadge");
+ if(isAdminUser){
+  passWrap.style.display="none";
+  badge.classList.add("show");
+ }else{
+  passWrap.style.display="block";
+  badge.classList.remove("show");
+ }
+}
+
 function switchAuthMode(mode){
  if(mode==='login'){
   $("tabLogin").classList.add("active");
@@ -692,17 +699,21 @@ function validatePassword(p){
  return null;
 }
 
-// LOGIN
 async function loginProfile(){
  const username=$("loginUsername").value.trim().toLowerCase();
- const password=$("loginPassword").value;
  const errBox=$("loginError");
  errBox.classList.remove("show");
  
  const uErr=validateUsername(username);
  if(uErr){errBox.textContent=uErr;errBox.classList.add("show");return;}
- const pErr=validatePassword(password);
- if(pErr){errBox.textContent=pErr;errBox.classList.add("show");return;}
+ 
+ const isAdminLogin = username === ADMIN_USERNAME.toLowerCase();
+ const password = isAdminLogin ? ADMIN_PASSWORD : $("loginPassword").value;
+ 
+ if(!isAdminLogin){
+  const pErr=validatePassword(password);
+  if(pErr){errBox.textContent=pErr;errBox.classList.add("show");return;}
+ }
  
  $("loginSubmit").disabled=true;
  $("loginSubmit").innerHTML='<span class="material-symbols-rounded">hourglass_empty</span>Entrando...';
@@ -731,7 +742,6 @@ async function loginProfile(){
  }
 }
 
-// REGISTRO - CON VALIDACIÓN DE DUPLICADOS
 async function registerProfile(){
  const username=$("regUsername").value.trim().toLowerCase();
  const displayName=$("regDisplayName").value.trim();
@@ -742,6 +752,12 @@ async function registerProfile(){
  const successBox=$("regSuccess");
  errBox.classList.remove("show");
  successBox.classList.remove("show");
+ 
+ if(username === ADMIN_USERNAME.toLowerCase()){
+  errBox.textContent="⚠️ Este nombre de usuario está reservado.";
+  errBox.classList.add("show");
+  return;
+ }
  
  const uErr=validateUsername(username);
  if(uErr){errBox.textContent=uErr;errBox.classList.add("show");return;}
@@ -754,7 +770,6 @@ async function registerProfile(){
  $("regSubmit").innerHTML='<span class="material-symbols-rounded">hourglass_empty</span>Verificando...';
  
  try{
-  // PASO 1: Verificar si el username ya existe en bridge2_profiles
   const {data:existingProfile,error:checkError}=await db.from("bridge2_profiles").select("id,username").eq("username",username).maybeSingle();
   
   if(checkError){
@@ -766,7 +781,6 @@ async function registerProfile(){
   }
   
   if(existingProfile){
-   // El username ya está registrado
    errBox.textContent="⚠️ El usuario '"+username+"' ya está registrado. Elige otro o inicia sesión.";
    errBox.classList.add("show");
    $("regSubmit").disabled=false;
@@ -774,7 +788,6 @@ async function registerProfile(){
    return;
   }
   
-  // PASO 2: Crear la cuenta en Supabase Auth
   $("regSubmit").innerHTML='<span class="material-symbols-rounded">hourglass_empty</span>Creando...';
   const email=username+AUTH_EMAIL_DOMAIN;
   const {data,error}=await db.auth.signUp({
@@ -798,7 +811,6 @@ async function registerProfile(){
    return;
   }
   
-  // PASO 3: Iniciar sesión automáticamente
   if(data.session){
    currentUser=data.user;
   }else{
@@ -813,7 +825,6 @@ async function registerProfile(){
    currentUser=signInData.user;
   }
   
-  // PASO 4: Verificar una vez más antes de insertar el perfil (evita duplicados por race condition)
   const {data:recheckProfile}=await db.from("bridge2_profiles").select("id").eq("username",username).maybeSingle();
   if(recheckProfile){
    errBox.textContent="⚠️ El usuario '"+username+"' ya fue registrado mientras creabas tu cuenta.";
@@ -823,7 +834,6 @@ async function registerProfile(){
    return;
   }
   
-  // PASO 5: Crear el perfil
   const {error:profileError}=await db.from("bridge2_profiles").insert({
    id:currentUser.id,
    display_name:displayName,
@@ -833,7 +843,6 @@ async function registerProfile(){
   
   if(profileError){
    if(profileError.code==="23505"){
-    // Ya existe el perfil (por id), actualizar
     await db.from("bridge2_profiles").update({display_name:displayName,username:username,bio:bio||"",updated_at:new Date().toISOString()}).eq("id",currentUser.id);
    }else{
     throw profileError;
@@ -854,7 +863,6 @@ async function registerProfile(){
  }
 }
 
-// Cerrar sesión
 async function safeExit(){
  if(!confirm("¿Cerrar sesión?")) return;
  try{await db.auth.signOut();}catch(e){}
@@ -862,7 +870,6 @@ async function safeExit(){
  location.reload();
 }
 
-// Inicializar app después de auth
 async function initAppAfterAuth(){
  if(!currentUser){
   const {data:{session}}=await db.auth.getSession();
@@ -870,19 +877,16 @@ async function initAppAfterAuth(){
   currentUser=session.user;
  }
  
- // Cargar perfil - si no existe, crear uno básico
  let {data:profile}=await db.from("bridge2_profiles").select("*").eq("id",currentUser.id).maybeSingle();
  if(!profile){
   const meta=currentUser.user_metadata||{};
   const username=meta.username||(currentUser.email||"").replace(AUTH_EMAIL_DOMAIN,"");
   
-  // Verificar que el username no esté tomado por otro usuario
   if(username){
    const {data:existingByUsername}=await db.from("bridge2_profiles").select("id").eq("username",username).neq("id",currentUser.id).maybeSingle();
    if(existingByUsername){
-    // Username ya existe, usar uno alternativo
     const altUsername=username+"_"+currentUser.id.substring(0,4);
-    const {data:newProfile,error}=await db.from("bridge2_profiles").insert({
+    const {data:newProfile}=await db.from("bridge2_profiles").insert({
      id:currentUser.id,
      display_name:meta.display_name||altUsername,
      username:altUsername,
@@ -890,7 +894,7 @@ async function initAppAfterAuth(){
     }).select().single();
     myProfile=newProfile;
    }else{
-    const {data:newProfile,error}=await db.from("bridge2_profiles").insert({
+    const {data:newProfile}=await db.from("bridge2_profiles").insert({
      id:currentUser.id,
      display_name:meta.display_name||username,
      username:username,
@@ -958,7 +962,6 @@ function showAuthScreen(){
  if(lastUser) $("loginUsername").value=lastUser;
 }
 
-// ============ INICIO ============
 async function startApp(){
  if(appStarted) return;
  try{
@@ -996,7 +999,6 @@ async function checkAdmin(){
  $("adminFab").style.display = isAdmin ? "flex" : "none";
 }
 
-// ============ AUDIO Y NOTIFICACIONES ============
 function initAudio(){if(!audioCtx){try{audioCtx=new(window.AudioContext||window.webkitAudioContext)();}catch(e){}}if(audioCtx&&audioCtx.state==='suspended')audioCtx.resume();}
 document.addEventListener("click",initAudio,{once:true});
 document.addEventListener("touchstart",initAudio,{once:true});
@@ -1042,7 +1044,6 @@ function handleToastClick(){
  if(item) openChat(item.chat,item.person);
 }
 
-// ============ BÚSQUEDA ============
 async function handleGlobalSearch(value){
  const term=value.trim();const clearBtn=$("searchClear"),dropdown=$("searchDropdown");
  if(term.length>0) clearBtn.classList.add("show");else clearBtn.classList.remove("show");
@@ -1114,7 +1115,6 @@ async function openChatFromSearch(chatId,messageId){
 
 function clearGlobalSearch(){$("globalSearch").value="";$("searchClear").classList.remove("show");$("searchDropdown").classList.remove("show");}
 
-// ============ NAVEGACIÓN ============
 function navTo(page,event){
  if(event) event.preventDefault();
  if(currentPage===page && !activeChat && !activeSpace) return;
@@ -1151,7 +1151,6 @@ function refreshCurrent(){
  }catch(e){notify("Error");}
 }
 
-// ============ CONVERSACIONES ============
 async function createPrivateChat(person){
  if(busy) return;busy=true;
  try{
