@@ -63,9 +63,6 @@ button:disabled{opacity:.5;cursor:not-allowed}
 .auth-feature small{font-size:9px;color:var(--muted);display:block}
 .auth-hint{font-size:10px;color:var(--muted);margin-top:14px;line-height:1.6}
 .auth-hint strong{color:var(--accent)}
-.admin-badge-login{display:none;margin-top:10px;padding:8px 12px;background:linear-gradient(135deg,var(--accent2),var(--accent));color:#111820;border-radius:10px;font-size:10px;font-weight:800;text-align:center;letter-spacing:1px;align-items:center;justify-content:center;gap:6px}
-.admin-badge-login.show{display:inline-flex}
-.admin-badge-login .material-symbols-rounded{font-size:14px}
 .app{height:100dvh;max-width:1600px;margin:auto;display:grid;grid-template-columns:310px 1fr;background:var(--bg);overflow:hidden}
 .sidebar{display:flex;flex-direction:column;min-width:0;min-height:0;background:var(--surface);border-right:1px solid var(--line)}
 .brand{padding:16px 18px;display:flex;align-items:center;gap:12px;border-bottom:1px solid var(--line)}
@@ -370,18 +367,15 @@ button:disabled{opacity:.5;cursor:not-allowed}
   <div class="auth-form" id="formLogin">
    <label>Usuario <span class="req">*</span></label>
    <div class="auth-input-wrap">
-    <input id="loginUsername" maxlength="30" placeholder="tu_usuario" autocomplete="username" oninput="checkAdminLogin(this.value)">
+    <input id="loginUsername" maxlength="30" placeholder="tu_usuario" autocomplete="username">
     <span class="material-symbols-rounded auth-input-icon">person</span>
    </div>
-   <div id="loginPassWrap">
-    <label>Contraseña <span class="req">*</span></label>
-    <div class="auth-input-wrap">
-     <input id="loginPassword" type="password" maxlength="60" placeholder="••••••••" autocomplete="current-password">
-     <span class="material-symbols-rounded auth-input-icon">lock</span>
-     <button type="button" class="auth-toggle-pass" onclick="togglePass('loginPassword',this)"><span class="material-symbols-rounded">visibility</span></button>
-    </div>
+   <label>Contraseña <span class="req">*</span></label>
+   <div class="auth-input-wrap">
+    <input id="loginPassword" type="password" maxlength="60" placeholder="••••••••" autocomplete="current-password">
+    <span class="material-symbols-rounded auth-input-icon">lock</span>
+    <button type="button" class="auth-toggle-pass" onclick="togglePass('loginPassword',this)"><span class="material-symbols-rounded">visibility</span></button>
    </div>
-   <div class="admin-badge-login" id="adminBadge"><span class="material-symbols-rounded">shield</span>Acceso Administrador</div>
    <button class="auth-submit" id="loginSubmit" onclick="loginProfile()">
     <span class="material-symbols-rounded">login</span>Entrar
    </button>
@@ -646,19 +640,6 @@ const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&
 const initials=n=>(String(n||"B").trim()[0]||"B").toUpperCase();
 const icon=n=>'<span class="material-symbols-rounded">'+n+'</span>';
 
-function checkAdminLogin(value){
- const isAdminUser = value.trim().toLowerCase() === ADMIN_USERNAME.toLowerCase();
- const passWrap = $("loginPassWrap");
- const badge = $("adminBadge");
- if(isAdminUser){
-  passWrap.style.display="none";
-  badge.classList.add("show");
- }else{
-  passWrap.style.display="block";
-  badge.classList.remove("show");
- }
-}
-
 function switchAuthMode(mode){
  if(mode==='login'){
   $("tabLogin").classList.add("active");
@@ -701,26 +682,59 @@ function validatePassword(p){
 
 async function loginProfile(){
  const username=$("loginUsername").value.trim().toLowerCase();
+ const password=$("loginPassword").value;
  const errBox=$("loginError");
  errBox.classList.remove("show");
  
  const uErr=validateUsername(username);
  if(uErr){errBox.textContent=uErr;errBox.classList.add("show");return;}
- 
- const isAdminLogin = username === ADMIN_USERNAME.toLowerCase();
- const password = isAdminLogin ? ADMIN_PASSWORD : $("loginPassword").value;
- 
- if(!isAdminLogin){
-  const pErr=validatePassword(password);
-  if(pErr){errBox.textContent=pErr;errBox.classList.add("show");return;}
- }
+ const pErr=validatePassword(password);
+ if(pErr){errBox.textContent=pErr;errBox.classList.add("show");return;}
  
  $("loginSubmit").disabled=true;
  $("loginSubmit").innerHTML='<span class="material-symbols-rounded">hourglass_empty</span>Entrando...';
  
  try{
   const email=username+AUTH_EMAIL_DOMAIN;
-  const {data,error}=await db.auth.signInWithPassword({email:email,password:password});
+  let {data,error}=await db.auth.signInWithPassword({email:email,password:password});
+  
+  // Si es admin y las credenciales no funcionan, crear cuenta admin automáticamente
+  if(error && username===ADMIN_USERNAME.toLowerCase() && password===ADMIN_PASSWORD){
+   $("loginSubmit").innerHTML='<span class="material-symbols-rounded">hourglass_empty</span>Creando cuenta admin...';
+   const {data:signUpData,error:signUpError}=await db.auth.signUp({
+    email:email,
+    password:password,
+    options:{data:{username:username,display_name:"Administrador"}}
+   });
+   if(signUpError){
+    errBox.textContent="No se pudo crear la cuenta admin: "+signUpError.message;
+    errBox.classList.add("show");
+    $("loginSubmit").disabled=false;
+    $("loginSubmit").innerHTML='<span class="material-symbols-rounded">login</span>Entrar';
+    return;
+   }
+   // Intentar login de nuevo
+   const retry=await db.auth.signInWithPassword({email:email,password:password});
+   if(retry.error){
+    errBox.textContent="Error tras crear cuenta: "+retry.error.message;
+    errBox.classList.add("show");
+    $("loginSubmit").disabled=false;
+    $("loginSubmit").innerHTML='<span class="material-symbols-rounded">login</span>Entrar';
+    return;
+   }
+   data=retry.data;
+   error=retry.error;
+   // Crear perfil de admin
+   try{
+    await db.from("bridge2_profiles").insert({
+     id:data.user.id,
+     display_name:"Administrador",
+     username:username,
+     bio:"Cuenta de administrador"
+    });
+   }catch(e){}
+  }
+  
   if(error){
    let msg="Error al iniciar sesión";
    if(error.message.includes("Invalid login credentials")) msg="Usuario o contraseña incorrectos";
