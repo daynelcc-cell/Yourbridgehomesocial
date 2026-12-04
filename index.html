@@ -486,7 +486,6 @@ const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&
 const initials=n=>(String(n||"B").trim()[0]||"B").toUpperCase();
 const icon=n=>`<span class="material-symbols-rounded">${n}</span>`;
 
-// AUDIO
 function initAudio(){if(!audioCtx){try{audioCtx=new(window.AudioContext||window.webkitAudioContext)();}catch(e){}}if(audioCtx&&audioCtx.state==='suspended')audioCtx.resume();}
 document.addEventListener("click",initAudio,{once:true});
 document.addEventListener("touchstart",initAudio,{once:true});
@@ -523,7 +522,6 @@ function showSystemNotification(title,body){
  try{const n=new Notification(title,{body,tag:'bridge'});setTimeout(()=>n.close(),6000);n.onclick=()=>{window.focus();n.close();};}catch(e){}
 }
 
-// INICIO (idempotente)
 async function startApp(){
  if(appStarted) return;
  try{
@@ -578,6 +576,7 @@ async function startApp(){
   
   updateDndUI();
   appStarted=true;
+  console.log("BRIDGE CHAT iniciado correctamente");
  }catch(e){
   console.error("Start error:",e);
   notify("Error: "+e.message);
@@ -622,7 +621,6 @@ async function checkAdmin(){
  $("adminFab").style.display=isAdmin?"flex":"none";
 }
 
-// BÚSQUEDA
 async function handleGlobalSearch(value){
  const term=value.trim();
  const clearBtn=$("searchClear"),dropdown=$("searchDropdown");
@@ -672,7 +670,7 @@ function renderSearchDropdown(term,people,messages){
 
 function highlightMatch(text,term){
  if(!term) return text;
- try{const regex=new RegExp(`(${term.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')})`,'gi');return text.replace(regex,'<mark>$1</mark>`);}catch(e){return text;}
+ try{const regex=new RegExp(`(${term.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')})`,'gi');return text.replace(regex,'<mark>$1</mark>');}catch(e){return text;}
 }
 
 async function selectSearchPerson(personId){
@@ -700,7 +698,6 @@ async function openChatFromSearch(chatId,messageId){
 
 function clearGlobalSearch(){$("globalSearch").value="";$("searchClear").classList.remove("show");$("searchDropdown").classList.remove("show");}
 
-// NAVEGACIÓN
 function navTo(page,event){
  if(event) event.preventDefault();
  if(currentPage===page && !activeChat && !activeSpace) return;
@@ -764,7 +761,6 @@ function refreshCurrent(){
  }catch(e){notify("Error");}
 }
 
-// CONVERSACIONES
 async function createPrivateChat(person){
  if(busy) return;busy=true;
  try{
@@ -828,7 +824,6 @@ async function openChat(chat,person){
  subscribeToMessages();
 }
 
-// PINNED
 async function loadPinnedMessage(chatId){
  try{
   const {data}=await db.from("bridge2_messages").select("*").eq("chat_id",chatId).eq("pinned",true).order("created_at",{ascending:false}).limit(1);
@@ -845,7 +840,6 @@ function scrollToPinned(){
  if(el) el.scrollIntoView({behavior:"smooth",block:"center"});
 }
 
-// MENSAJES
 function renderMarkdown(text){
  let t=esc(text||"");
  t=t.replace(/```([\s\S]*?)```/g,'<pre><code>$1</code></pre>');
@@ -921,7 +915,6 @@ function createMessageElement(m,names,reactions,receipts){
   else tx.innerHTML=renderMarkdown(m.content||"");
   item.append(au,tx);
   
-  // Link preview
   if(m.message_type==="text"){
    const urls=extractUrls(m.content);
    if(urls.length>0){
@@ -936,7 +929,6 @@ function createMessageElement(m,names,reactions,receipts){
    }
   }
   
-  // Poll
   if(m.message_type==="poll" && m.poll_data){
    try{
     const poll=typeof m.poll_data==="string"?JSON.parse(m.poll_data):m.poll_data;
@@ -1070,7 +1062,7 @@ async function sendMessage(e){
    try{
     await db.from("bridge2_scheduled_messages").insert({chat_id:activeChat.id,sender_id:currentUser.id,content:plain,message_type:"text",scheduled_at:scheduleDraft,status:"pending"});
     notify("Programado: "+new Date(scheduleDraft).toLocaleString("es-ES"));
-   }catch(e){notify("Programación no disponible (tabla no existe)");}
+   }catch(e){notify("Programación no disponible");}
    cancelSchedule();
   }else{
    const insertData={chat_id:activeChat.id,sender_id:currentUser.id,content:plain,message_type:"text"};
@@ -1084,7 +1076,6 @@ async function sendMessage(e){
  finally{input.disabled=false;$("sendButton").disabled=false;input.focus();}
 }
 
-// PROGRAMADOS
 async function processScheduledMessages(){
  try{
   const now=new Date().toISOString();
@@ -1095,7 +1086,7 @@ async function processScheduledMessages(){
    await db.from("bridge2_scheduled_messages").update({status:"sent"}).eq("id",msg.id);
   }
   if(activeChat) refreshMessages();
- }catch(e){/* Tabla no existe */}
+ }catch(e){}
 }
 
 function openScheduleModal(){
@@ -1115,7 +1106,6 @@ function confirmSchedule(){
 }
 function cancelSchedule(){scheduleDraft=null;$("schedulePreview").classList.remove("show");}
 
-// AUTODESTRUCCIÓN
 function openExpiryModal(){
  if(!activeChat){notify("Abre un chat");return;}
  const opts=$("expiryOptions");opts.innerHTML="";
@@ -1144,7 +1134,6 @@ async function checkExpiringMessages(){
  }catch(e){}
 }
 
-// ENCUESTAS
 function openPollModal(){
  if(!activeChat&&!activeSpace){notify("Abre un chat");return;}
  $("pollQuestion").value="";$("pollOptions").value="";openModal("pollModal");
@@ -1178,7 +1167,6 @@ async function votePoll(messageId,optionIndex){
  }catch(e){notify("Error al votar");}
 }
 
-// MULTIMEDIA
 function handleImageUpload(input){
  const file=input.files[0];if(!file||!activeChat) return;
  if(file.size>3*1024*1024) return notify("Máximo 3MB");
@@ -1220,7 +1208,6 @@ async function startRecording(){
 }
 function stopRecording(){if(mediaRecorder&&mediaRecorder.state!=="inactive") mediaRecorder.stop();}
 
-// ACCIONES
 async function editMessage(m){
  if(!m) return;
  const next=prompt("Editar:",m.content||"");if(next===null||!next.trim()) return;
@@ -1289,7 +1276,6 @@ async function saveMessage(messageId){
  }catch(e){notify("Error");}
 }
 
-// MEDIA PANEL
 function toggleMediaPanel(kind){
  const panel=$("mediaPanel");
  if(panel.classList.contains("show") && currentMediaPanel===kind){panel.classList.remove("show");currentMediaPanel=null;return;}
@@ -1326,7 +1312,6 @@ function toggleMediaPanel(kind){
  panel.append(content);panel.classList.add("show");
 }
 
-// STORIES
 async function loadStories(){
  try{
   const now=new Date();now.setHours(now.getHours()-24);
@@ -1399,7 +1384,6 @@ function nextStory(){if(!currentStoryUser) return;if(currentStoryIndex<currentSt
 function prevStory(){if(!currentStoryUser) return;if(currentStoryIndex>0){currentStoryIndex--;showCurrentStory();}else closeStoriesViewer();}
 function closeStoriesViewer(){if(storyTimer) clearInterval(storyTimer);$("storiesViewer").classList.remove("show");currentStoryUser=null;}
 
-// NOTIFICACIONES
 async function loadNotifications(){
  if(!currentUser) return;
  try{
@@ -1453,7 +1437,6 @@ async function markAllRead(){
  }catch(e){notify("Error");}
 }
 
-// CONTACTOS
 async function loadContacts(){
  const box=$("contactsList");if(!box) return;
  try{
@@ -1470,7 +1453,6 @@ async function loadContacts(){
  }catch(e){box.innerHTML='<div class="empty-list">Error</div>';}
 }
 
-// ESPACIOS
 async function loadSpaces(){
  if(!currentUser) return;
  try{
@@ -1549,7 +1531,6 @@ async function sendSpaceMessage(){
  input.value="";await loadSpaceMessages(true);
 }
 
-// GUARDADOS
 async function loadSavedMessages(){
  const box=$("savedList");if(!box||!currentUser) return;
  try{
@@ -1569,7 +1550,6 @@ async function loadSavedMessages(){
  }catch(e){box.innerHTML='<div class="empty-list">Error</div>';}
 }
 
-// AJUSTES
 function renderSettings(){
  const box=$("settingsList");if(!box) return;
  box.innerHTML=`
@@ -1602,7 +1582,6 @@ function setAccent(name){document.documentElement.setAttribute("data-accent",nam
 function toggleDnd(){dndMode=!dndMode;localStorage.setItem("bridge_dnd",dndMode);updateDndUI();renderSettings();notify(dndMode?"DND activado":"Notificaciones activadas");}
 function updateDndUI(){$("dndIndicator").classList.toggle("show",dndMode);}
 
-// ADMIN
 function openAdmin(){if(!isAdmin) return notify("Acceso reservado");openModal("adminModal");showAdminTab("users");}
 function showAdminTab(tab){
  ["users","notices"].forEach(k=>{
@@ -1664,7 +1643,6 @@ function openChatOptions(){
  if(confirm("¿Configurar autodestrucción?")) openExpiryModal();
 }
 
-// THEME
 function setTheme(t){
  document.documentElement.setAttribute("data-theme",t);
  $("themeColorMeta").content=t==="dark"?"#090e17":"#f0f2f5";
@@ -1674,7 +1652,6 @@ function setTheme(t){
 function toggleTheme(){const c=document.documentElement.getAttribute("data-theme");setTheme(c==="dark"?"light":"dark");}
 (function(){setTheme(localStorage.getItem("bridge_theme")||"dark");setAccent(localStorage.getItem("bridge_accent")||"gold");})();
 
-// UTILS
 function notify(m){const e=$("status"),t=$("statusText");if(!e||!t)return;t.textContent=m;e.classList.add("show");clearTimeout(e._timer);e._timer=setTimeout(()=>e.classList.remove("show"),3000);}
 function formatTime(v){return v?new Date(v).toLocaleString("es-ES",{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"}):"";}
 function openModal(id){$(id)?.classList.add("show")}
@@ -1685,7 +1662,6 @@ function stopRealtime(){
 }
 function safeExit(){notify("Cierre desactivado");}
 
-// Error handler global
 window.onerror=function(msg,url,line,col,err){console.error("Global error:",msg,err);return false;};
 window.addEventListener("unhandledrejection",e=>{console.warn("Promise rejected:",e.reason);});
 
