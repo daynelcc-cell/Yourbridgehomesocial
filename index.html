@@ -4,29 +4,20 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#090e17" id="themeColorMeta">
-<meta name="description" content="BRIDGE CHAT - Mensajería completa">
 <title>BRIDGE CHAT — Your Bridge Home</title>
-<meta name="bridge-chat-build" content="2026-12-04-ultimate-single-file">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400,1,0" rel="stylesheet">
 <style>
-:root{
- --bg:#080d15;--surface:#101a28;--surface2:#162437;--surface3:#1d3045;
- --gold:#d8b45a;--gold2:#f5dfa0;--text:#f4f5f8;--muted:#91a1b5;
- --line:rgba(255,255,255,.085);--green:#42c99b;--red:#e46e78;
- --shadow:0 18px 55px #0008;
-}
-[data-theme="light"]{
- --bg:#f0f2f5;--surface:#ffffff;--surface2:#e4e6eb;--surface3:#d8dadf;
- --gold:#b8860b;--gold2:#8b6508;--text:#050505;--muted:#65676b;
- --line:rgba(0,0,0,.085);--shadow:0 18px 55px #0002;
-}
-*{box-sizing:border-box}
-html,body{margin:0;width:100%;height:100%;overflow:hidden;background:var(--bg);color:var(--text);font-family:Montserrat,Arial,sans-serif;transition:background .3s,color .3s}
+:root{--bg:#080d15;--surface:#101a28;--surface2:#162437;--surface3:#1d3045;--gold:#d8b45a;--gold2:#f5dfa0;--text:#f4f5f8;--muted:#91a1b5;--line:rgba(255,255,255,.085);--green:#42c99b;--red:#e46e78;--blue:#5b9bd5;--shadow:0 18px 55px #0008}
+[data-theme="light"]{--bg:#f0f2f5;--surface:#ffffff;--surface2:#e4e6eb;--surface3:#d8dadf;--gold:#b8860b;--gold2:#8b6508;--text:#050505;--muted:#65676b;--line:rgba(0,0,0,.085);--shadow:0 18px 55px #0002}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:100%;height:100%;overflow:hidden;background:var(--bg);color:var(--text);font-family:Montserrat,Arial,sans-serif;transition:background .3s,color .3s}
 button,input,textarea,select{font:inherit}
-button{cursor:pointer}
+button{cursor:pointer;border:none;background:none;color:inherit}
 button:disabled{opacity:.5;cursor:not-allowed}
+.material-symbols-rounded{font-variation-settings:'FILL' 1,'wght' 400,'GRAD' 0,'opsz' 24;font-size:20px;vertical-align:middle;line-height:1}
 .app{height:100dvh;max-width:1600px;margin:auto;display:grid;grid-template-columns:310px 1fr;background:var(--bg);overflow:hidden}
 .sidebar{display:flex;flex-direction:column;min-width:0;min-height:0;background:var(--surface);border-right:1px solid var(--line)}
 .brand{padding:19px 18px;display:flex;align-items:center;gap:12px;border-bottom:1px solid var(--line)}
@@ -34,22 +25,28 @@ button:disabled{opacity:.5;cursor:not-allowed}
 .brand h1{font-size:15px;letter-spacing:1.6px;margin:0}
 .brand small{display:block;color:var(--gold);font-size:9px;letter-spacing:2px;margin-top:5px}
 .profile{padding:14px 16px;display:flex;align-items:center;gap:10px;border-bottom:1px solid var(--line)}
-.avatar{width:43px;height:43px;border-radius:50%;display:grid;place-items:center;flex-shrink:0;background:linear-gradient(135deg,#f5dfa0,#80632b);color:#111820;font-weight:900;overflow:hidden;font-size:18px}
-.avatar img{width:100%;height:100%;object-fit:cover}
+.avatar{width:43px;height:43px;border-radius:50%;display:grid;place-items:center;flex-shrink:0;background:linear-gradient(135deg,#f5dfa0,#80632b);color:#111820;font-weight:900;overflow:hidden;font-size:18px;position:relative}
 .profile-info,.chat-info,.user-details{min-width:0;flex:1}
 .profile-info strong{display:block;font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .profile-info small{display:block;color:var(--green);font-size:9px;margin-top:4px}
-.icon-btn{position:relative;border:1px solid var(--line);background:var(--surface2);color:var(--text);border-radius:11px;padding:9px 11px;min-height:38px;transition:all .2s}
+.icon-btn{position:relative;display:inline-flex;align-items:center;justify-content:center;border:1px solid var(--line);background:var(--surface2);color:var(--text);border-radius:11px;padding:9px 11px;min-height:38px;min-width:38px;transition:all .2s}
 .icon-btn:hover,.secondary-btn:hover{border-color:var(--gold);background:var(--surface3)}
+.icon-btn:active{transform:scale(.95)}
 .search-area{padding:12px}
-.search-box,.field{width:100%;background:var(--surface2);color:var(--text);border:1px solid var(--line);border-radius:12px;padding:12px;outline:none}
+.search-box,.field{width:100%;background:var(--surface2);color:var(--text);border:1px solid var(--line);border-radius:12px;padding:12px 12px 12px 40px;outline:none}
 .search-box:focus,.field:focus{border-color:var(--gold)}
-.section-title{padding:10px 16px;color:var(--muted);font-size:9px;font-weight:800;letter-spacing:1.8px}
-.side-nav{display:flex;gap:6px;padding:0 10px 10px;flex-wrap:wrap}
-.nav-btn{flex:1;min-width:75px;border:1px solid transparent;background:transparent;color:var(--muted);border-radius:10px;padding:9px 5px;font-size:10px}
+.search-wrap{position:relative}
+.search-wrap .material-symbols-rounded{position:absolute;left:12px;top:50%;transform:translateY(-50%);color:var(--muted);font-size:18px}
+.section-title{padding:10px 16px;color:var(--muted);font-size:9px;font-weight:800;letter-spacing:1.8px;text-transform:uppercase}
+.side-nav{display:flex;gap:6px;padding:8px 10px;flex-wrap:wrap;border-bottom:1px solid var(--line)}
+.nav-btn{flex:1;min-width:70px;display:flex;flex-direction:column;align-items:center;gap:3px;border:1px solid transparent;background:transparent;color:var(--muted);border-radius:10px;padding:10px 5px;font-size:9px;transition:all .2s;user-select:none;-webkit-tap-highlight-color:transparent}
+.nav-btn:hover{background:var(--surface2);color:var(--text)}
+.nav-btn:active{transform:scale(.95);background:var(--surface3)}
+.nav-btn .material-symbols-rounded{font-size:22px;transition:color .2s}
 .nav-btn.active{background:var(--surface3);color:var(--gold2);border-color:var(--gold)}
+.nav-btn.active .material-symbols-rounded{color:var(--gold)}
 .chat-list{overflow-y:auto;flex:1;min-height:0;overscroll-behavior:contain}
-.chat-item{padding:12px 14px;display:flex;align-items:center;gap:10px;border-bottom:1px solid var(--line);cursor:pointer;transition:background .2s}
+.chat-item{padding:12px 14px;display:flex;align-items:center;gap:10px;border-bottom:1px solid var(--line);cursor:pointer;transition:background .2s;position:relative}
 .chat-item:hover,.chat-item.active{background:var(--surface3)}
 .chat-item.active{border-left:3px solid var(--gold)}
 .chat-info strong{display:block;font-size:11px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -69,27 +66,41 @@ button:disabled{opacity:.5;cursor:not-allowed}
 .welcome-logo{width:76px;height:76px;margin:0 auto 20px;border-radius:25px;display:grid;place-items:center;background:linear-gradient(135deg,#f5dfa0,#bd9137);color:#111820;font-size:34px;font-weight:900;box-shadow:0 10px 40px #d8b45a25}
 .welcome h2{font-size:21px;margin:0 0 10px}
 .welcome p{font-size:11px;line-height:1.9;color:var(--muted)}
-.message{max-width:min(78%,570px);align-self:flex-start;background:var(--surface2);border:1px solid var(--line);border-radius:16px 16px 16px 5px;padding:11px 13px;overflow-wrap:anywhere;transition:background .2s}
+.message{max-width:min(78%,570px);align-self:flex-start;background:var(--surface2);border:1px solid var(--line);border-radius:16px 16px 16px 5px;padding:11px 13px;overflow-wrap:anywhere;position:relative}
 .message.mine{align-self:flex-end;background:linear-gradient(135deg,#263d43,#20343b);border-color:var(--gold);border-radius:16px 16px 5px 16px}
 [data-theme="light"] .message.mine{background:linear-gradient(135deg,#d8b45a,#f5dfa0);color:#111820}
 .message-author{font-size:9px;color:var(--gold2);font-weight:800;margin-bottom:6px}
 .message-text{font-size:12px;line-height:1.7;white-space:pre-wrap;word-break:break-word}
 .message-text img{max-width:100%;border-radius:8px;margin-top:5px;cursor:pointer}
 .message-text audio{width:100%;margin-top:5px;height:36px}
+.message-text .spoiler{background:var(--muted);color:transparent;border-radius:3px;padding:0 3px;cursor:pointer}
+.message-text .spoiler.revealed{background:transparent;color:inherit}
+.message-text .mention{color:var(--gold);font-weight:700}
+.message-text .hashtag{color:var(--blue);cursor:pointer}
+.message-text code{background:var(--bg);padding:2px 5px;border-radius:4px;font-family:monospace;font-size:11px}
+.message-text pre{background:var(--bg);padding:8px;border-radius:6px;overflow-x:auto;margin:5px 0}
+.message-reply-quote{background:var(--bg);border-left:3px solid var(--gold);padding:5px 8px;border-radius:4px;margin-bottom:6px;font-size:10px}
+.message-reply-quote strong{color:var(--gold2);font-size:9px;display:block}
+.message-reply-quote span{color:var(--muted);display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:300px}
 .message-meta{font-size:8px;color:var(--muted);text-align:right;margin-top:7px;display:flex;align-items:center;justify-content:flex-end;gap:4px}
+.message-meta .edited{font-style:italic;opacity:.7}
 .message-actions{display:flex;gap:5px;flex-wrap:wrap;margin-top:8px}
-.message-actions button{background:var(--surface);color:var(--text);border:1px solid var(--line);border-radius:8px;font-size:9px;padding:5px 7px}
-.reaction-line{font-size:11px;color:var(--gold2);margin-top:5px}
+.message-actions button{background:var(--surface);color:var(--text);border:1px solid var(--line);border-radius:8px;font-size:9px;padding:5px 7px;display:inline-flex;align-items:center;gap:3px}
+.message-actions button .material-symbols-rounded{font-size:12px}
+.reaction-line{font-size:11px;color:var(--gold2);margin-top:5px;display:flex;gap:4px;flex-wrap:wrap}
+.reaction-chip{background:var(--surface3);padding:2px 6px;border-radius:10px;font-size:10px;cursor:pointer;border:1px solid var(--line)}
+.reaction-chip.mine{border-color:var(--gold);background:rgba(216,180,90,0.2)}
 .composer{position:relative;display:flex;align-items:flex-end;gap:8px;padding:11px 14px max(11px,env(safe-area-inset-bottom));background:var(--surface);border-top:1px solid var(--line);flex-shrink:0;z-index:5}
 .composer textarea{flex:1;min-width:0;min-height:44px;max-height:120px;resize:none;background:var(--surface2);color:var(--text);border:1px solid var(--line);border-radius:14px;padding:13px;font-size:16px;outline:none}
 .composer textarea:focus{border-color:var(--gold)}
-.send-btn,.gold-btn{border:0;border-radius:12px;background:linear-gradient(135deg,#f5dfa0,#c89d42);color:#101820;font-weight:900;padding:12px 17px;transition:transform .1s}
+.send-btn,.gold-btn{border:0;border-radius:12px;background:linear-gradient(135deg,#f5dfa0,#c89d42);color:#101820;font-weight:900;padding:12px 17px;transition:transform .1s;display:inline-flex;align-items:center;justify-content:center;gap:5px}
 .send-btn:active,.gold-btn:active{transform:scale(.95)}
 .send-btn{height:44px;min-width:46px}
-.secondary-btn{background:var(--surface2);color:var(--text);border:1px solid var(--line);border-radius:11px;padding:10px 13px}
+.secondary-btn{background:var(--surface2);color:var(--text);border:1px solid var(--line);border-radius:11px;padding:10px 13px;display:inline-flex;align-items:center;gap:5px;justify-content:center}
+.secondary-btn .material-symbols-rounded{font-size:16px}
 .danger-btn{background:#48282e!important;color:#ffd9df!important;border-color:#82434d!important}
 .composer-tools{display:flex;gap:5px}
-.composer-tools .icon-btn{height:44px;min-width:40px;padding:7px;font-size:17px}
+.composer-tools .icon-btn{height:44px;min-width:40px;padding:7px}
 .emoji-panel{position:absolute;left:10px;bottom:calc(100% + 7px);display:none;grid-template-columns:repeat(7,1fr);gap:5px;padding:10px;background:var(--surface);border:1px solid var(--gold);border-radius:15px;box-shadow:var(--shadow);z-index:15;max-width:95vw}
 .emoji-panel.show{display:grid}
 .emoji-panel button{background:var(--surface2);border:1px solid var(--line);border-radius:8px;min-height:37px;font-size:20px}
@@ -98,14 +109,12 @@ button:disabled{opacity:.5;cursor:not-allowed}
 .reply-preview strong{font-size:9px;color:var(--gold2);display:block}
 .reply-preview span{font-size:9px;color:var(--muted)}
 .reply-preview button{float:right;background:none;border:0;color:var(--text);font-size:18px}
-.chat-search{display:none;padding:8px 12px;background:var(--surface);border-bottom:1px solid var(--line)}
-.chat-search.show{display:block}
-.chat-search input{width:100%;padding:10px;border-radius:10px;background:var(--surface2);border:1px solid var(--line);color:var(--text)}
 .overlay{position:fixed;inset:0;background:#000b;display:none;align-items:center;justify-content:center;z-index:40;padding:13px;backdrop-filter:blur(8px)}
 .overlay.show{display:flex}
 .modal{width:100%;max-width:520px;max-height:94dvh;overflow:auto;background:var(--surface);border:1px solid var(--gold);border-radius:20px;padding:20px;box-shadow:var(--shadow)}
-.modal h2{font-size:16px;margin:0 0 15px}
-.modal label{display:block;color:var(--muted);font-size:9px;margin:12px 0 6px}
+.modal h2{font-size:16px;margin:0 0 15px;display:flex;align-items:center;gap:8px}
+.modal h2 .material-symbols-rounded{color:var(--gold)}
+.modal label{display:block;color:var(--muted);font-size:9px;margin:12px 0 6px;text-transform:uppercase;letter-spacing:1px}
 .modal input,.modal textarea,.modal select{width:100%;padding:12px;border-radius:10px;background:var(--surface2);border:1px solid var(--line);color:var(--text);outline:none}
 .modal textarea{min-height:75px;resize:vertical}
 .modal-actions{display:flex;gap:8px;margin-top:16px}
@@ -114,41 +123,43 @@ button:disabled{opacity:.5;cursor:not-allowed}
 .modal-head h2{margin:0}
 .admin-modal{max-width:850px}
 .admin-tabs{display:flex;gap:7px;flex-wrap:wrap;margin:15px 0}
-.admin-tabs button{flex:1;min-width:90px;font-size:10px}
+.admin-tabs button{flex:1;min-width:90px;font-size:10px;display:flex;align-items:center;justify-content:center;gap:5px}
 .admin-tabs button.selected{border-color:var(--gold);color:var(--gold2)}
 .admin-list{max-height:62dvh;overflow:auto}
 .admin-card{padding:13px;margin:9px 0;background:var(--surface2);border:1px solid var(--line);border-radius:12px}
-.admin-card strong{font-size:11px}
-.admin-card p{font-size:10px;color:var(--text);line-height:1.7;white-space:pre-wrap;overflow-wrap:anywhere}
+.admin-card strong{font-size:11px;display:flex;align-items:center;gap:6px}
+.admin-card p{font-size:10px;color:var(--text);line-height:1.7;white-space:pre-wrap;overflow-wrap:anywhere;margin-top:6px}
 .admin-card small{font-size:9px;color:var(--muted)}
 .admin-card-actions{display:flex;gap:7px;flex-wrap:wrap;margin-top:10px}
-.admin-card-actions button{font-size:9px}
 .admin-user-row{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}
 .admin-user-row small{display:block;font-size:8px;color:var(--muted);margin-top:4px;overflow-wrap:anywhere}
 .notice-item{padding:12px;border-bottom:1px solid var(--line);cursor:pointer}
-.notice-item.unread{background:var(--gold);background:rgba(216,180,90,0.08);border-left:3px solid var(--gold)}
+.notice-item.unread{background:rgba(216,180,90,0.08);border-left:3px solid var(--gold)}
 .notice-item strong{font-size:11px}
-.notice-item p{font-size:10px;color:var(--text);line-height:1.6}
+.notice-item p{font-size:10px;color:var(--text);line-height:1.6;margin-top:4px}
 .notice-item small{font-size:8px;color:var(--muted)}
-.badge-count{position:absolute;right:-5px;top:-5px;background:#d85e5e;color:white;border-radius:20px;padding:2px 5px;font-size:8px;display:none}
-.status{position:fixed;left:50%;bottom:85px;transform:translateX(-50%);background:var(--surface3);color:var(--text);padding:11px 15px;border-radius:11px;font-size:10px;z-index:100;display:none;max-width:92%;text-align:center;box-shadow:var(--shadow)}
-.status.show{display:block}
+.badge-count{position:absolute;right:-5px;top:-5px;background:#d85e5e;color:white;border-radius:20px;padding:2px 5px;font-size:8px;display:none;font-weight:700}
+.status{position:fixed;left:50%;bottom:85px;transform:translateX(-50%);background:var(--surface3);color:var(--text);padding:11px 15px;border-radius:11px;font-size:10px;z-index:100;display:none;max-width:92%;text-align:center;box-shadow:var(--shadow);border:1px solid var(--gold);align-items:center;gap:6px}
+.status.show{display:inline-flex}
 .panel-page{display:none;flex:1;min-height:0;overflow:auto;padding:20px}
-.panel-page.active{display:block}
+.panel-page.active{display:block;animation:fadeIn .2s}
+@keyframes fadeIn{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
 .panel-page#pageChats.active{display:flex;flex-direction:column;overflow:hidden;min-height:0;padding:0}
 .panel-page#pageChats .messages{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
 .panel-hero{padding:20px;border:1px solid var(--gold);border-radius:18px;background:var(--surface2);margin-bottom:15px}
-.panel-hero h2{font-size:19px;margin:0 0 8px}
+.panel-hero h2{font-size:19px;margin:0 0 8px;display:flex;align-items:center;gap:8px}
+.panel-hero h2 .material-symbols-rounded{color:var(--gold)}
 .panel-hero p{font-size:10px;color:var(--muted);line-height:1.7}
 .space-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px}
 .space-card{padding:15px;border-radius:15px;border:1px solid var(--line);background:var(--surface2);cursor:pointer;transition:transform .2s}
 .space-card:hover{border-color:var(--gold);transform:translateY(-1px)}
-.space-card strong{font-size:12px;display:block;margin-bottom:6px}
-.space-card small{font-size:9px;color:var(--muted)}
-.space-card p{font-size:10px;color:var(--text);line-height:1.6}
+.space-card strong{font-size:12px;display:block;margin-bottom:6px;display:flex;align-items:center;gap:5px}
+.space-card strong .material-symbols-rounded{font-size:16px;color:var(--gold)}
+.space-card small{font-size:9px;color:var(--muted);display:flex;align-items:center;gap:4px}
+.space-card p{font-size:10px;color:var(--text);line-height:1.6;margin-top:6px}
 .space-toolbar{display:flex;gap:7px;flex-wrap:wrap;margin:12px 0}
-.space-toolbar button{font-size:10px}
-.recording-indicator{color:var(--red);font-size:10px;font-weight:bold;animation:pulse 1s infinite;display:none}
+.recording-indicator{color:var(--red);font-size:10px;font-weight:bold;animation:pulse 1s infinite;display:none;align-items:center;gap:5px}
+.recording-indicator.show{display:inline-flex}
 @keyframes pulse{0%{opacity:1}50%{opacity:.5}100%{opacity:1}}
 @media(max-width:700px){
  html,body{height:100%;overflow:hidden;overscroll-behavior:none}
@@ -170,6 +181,8 @@ button:disabled{opacity:.5;cursor:not-allowed}
  .panel-page#pageChats.active{padding:0}
  .modal{padding:16px}
  .admin-modal{max-height:95dvh}
+ .nav-btn{min-width:60px;font-size:8px;padding:8px 3px}
+ .nav-btn .material-symbols-rounded{font-size:20px}
 }
 </style>
 </head>
@@ -178,112 +191,141 @@ button:disabled{opacity:.5;cursor:not-allowed}
 <aside class="sidebar">
  <div class="brand"><div class="logo">B</div><div><h1>BRIDGE CHAT</h1><small>YOUR BRIDGE HOME</small></div></div>
  <div class="profile">
-  <div class="avatar" id="myAvatar">B</div>
+  <div class="avatar" id="myAvatar"><span>B</span></div>
   <div class="profile-info"><strong id="myName">Conectando...</strong><small>● En línea</small></div>
-  <button class="icon-btn" onclick="toggleTheme()" title="Cambiar tema">◐</button>
-  <button class="icon-btn" onclick="openProfile()">⚙</button>
+  <button class="icon-btn" onclick="toggleTheme()" title="Tema"><span class="material-symbols-rounded" id="themeIcon">dark_mode</span></button>
+  <button class="icon-btn" onclick="openProfile()" title="Perfil"><span class="material-symbols-rounded">settings</span></button>
  </div>
- <div class="search-area"><input class="search-box" id="userSearch" placeholder="Buscar personas..." oninput="searchUsers(this.value)"></div>
+ <div class="search-area">
+  <div class="search-wrap">
+   <span class="material-symbols-rounded">search</span>
+   <input class="search-box" id="userSearch" placeholder="Buscar personas..." oninput="searchUsers(this.value)">
+  </div>
+ </div>
  <div id="searchResults"></div>
- <div class="side-nav">
-  <button class="nav-btn active" id="navChats" onclick="showPage('chats')">◉ Chats</button>
-  <button class="nav-btn" id="navGroups" onclick="showPage('groups')">▣ Grupos</button>
-  <button class="nav-btn" id="navChannels" onclick="showPage('channels')">◈ Canales</button>
-  <button class="nav-btn" id="navSaved" onclick="showPage('saved')">☆ Guardados</button>
- </div>
+ <nav class="side-nav" id="sideNav">
+  <button class="nav-btn active" data-page="chats" onclick="navTo('chats',event)"><span class="material-symbols-rounded">chat</span>Chats</button>
+  <button class="nav-btn" data-page="contacts" onclick="navTo('contacts',event)"><span class="material-symbols-rounded">contacts</span>Contactos</button>
+  <button class="nav-btn" data-page="groups" onclick="navTo('groups',event)"><span class="material-symbols-rounded">groups</span>Grupos</button>
+  <button class="nav-btn" data-page="channels" onclick="navTo('channels',event)"><span class="material-symbols-rounded">campaign</span>Canales</button>
+  <button class="nav-btn" data-page="stories" onclick="navTo('stories',event)"><span class="material-symbols-rounded">auto_awesome</span>Estados</button>
+  <button class="nav-btn" data-page="saved" onclick="navTo('saved',event)"><span class="material-symbols-rounded">bookmark</span>Guardados</button>
+  <button class="nav-btn" data-page="calls" onclick="navTo('calls',event)"><span class="material-symbols-rounded">call</span>Llamadas</button>
+  <button class="nav-btn" data-page="settings" onclick="navTo('settings',event)"><span class="material-symbols-rounded">tune</span>Ajustes</button>
+ </nav>
  <div class="section-title" id="listHeading">CONVERSACIONES</div>
  <div class="chat-list" id="chatList"><div class="empty-list">Cargando...</div></div>
  <div class="sidebar-footer">
-  <button class="secondary-btn" onclick="openNotifications()">🔔 Avisos <span id="sideUnread"></span></button>
-  <button class="secondary-btn" onclick="openProfile()">Perfil</button>
-  <button class="secondary-btn" onclick="safeExit()">Salir</button>
+  <button class="secondary-btn" onclick="openNotifications()"><span class="material-symbols-rounded" style="font-size:14px">notifications</span>Avisos <span id="sideUnread"></span></button>
+  <button class="secondary-btn" onclick="safeExit()"><span class="material-symbols-rounded" style="font-size:14px">logout</span>Salir</button>
  </div>
 </aside>
 <main class="main">
  <header class="topbar">
-  <button class="icon-btn" id="backBtn" style="display:none" onclick="backToList()">‹</button>
-  <div class="avatar" id="chatAvatar">B</div>
+  <button class="icon-btn" id="backBtn" style="display:none" onclick="backToList()"><span class="material-symbols-rounded">arrow_back</span></button>
+  <div class="avatar" id="chatAvatar"><span>B</span></div>
   <div class="chat-heading"><strong id="chatTitle">BRIDGE CHAT</strong><small id="chatSubtitle">Tu puente para comunicarte</small></div>
   <div class="top-actions">
-   <button class="icon-btn" onclick="openNotifications()" title="Avisos">♧<span class="badge-count" id="bellCount">0</span></button>
-   <button class="icon-btn" onclick="toggleChatSearch()" title="Buscar">⌕</button>
-   <button class="icon-btn" onclick="refreshCurrent()" title="Actualizar">↻</button>
-   <button class="icon-btn" id="spaceMenuBtn" style="display:none" onclick="spaceMenu()">⋮</button>
+   <button class="icon-btn" onclick="toggleChatSearch()" title="Buscar"><span class="material-symbols-rounded">search</span></button>
+   <button class="icon-btn" onclick="refreshCurrent()" title="Actualizar"><span class="material-symbols-rounded">refresh</span></button>
   </div>
  </header>
- <div class="chat-search" id="chatSearch"><input id="messageSearchInput" placeholder="Buscar mensajes..." oninput="filterChatMessages(this.value)"></div>
+ <div class="chat-search" id="chatSearch"><input id="messageSearchInput" placeholder="Buscar en conversación..." oninput="filterChatMessages(this.value)"></div>
  <section class="panel-page active" id="pageChats">
   <div class="messages" id="messages">
-   <div class="welcome"><div class="welcome-logo">B</div><h2>Bienvenido a BRIDGE CHAT</h2><p>Tu espacio para comunicarte. Soporta texto, imágenes, notas de voz y formato **negrita** o *cursiva*.</p></div>
+   <div class="welcome"><div class="welcome-logo">B</div><h2>Bienvenido a BRIDGE CHAT</h2><p>Mensajería completa. Usa **negrita**, *cursiva*, ||spoiler||, @mención, #hashtag.</p></div>
   </div>
   <form class="composer" id="messageForm">
-   <div class="reply-preview" id="replyPreview"><button type="button" onclick="cancelReply()">×</button><strong id="replyName">Respondiendo</strong><span id="replyText"></span></div>
+   <div class="reply-preview" id="replyPreview"><button type="button" onclick="cancelReply()"><span class="material-symbols-rounded">close</span></button><strong id="replyName">Respondiendo</strong><span id="replyText"></span></div>
    <div class="emoji-panel" id="emojiPanel"></div>
    <div class="composer-tools">
-    <button class="icon-btn" type="button" onclick="toggleEmojiPanel('emoji')" title="Emojis">😊</button>
-    <button class="icon-btn" type="button" onclick="document.getElementById('imageInput').click()" title="Enviar imagen">🖼️</button>
-    <button class="icon-btn" type="button" id="recordBtn" onmousedown="startRecording()" onmouseup="stopRecording()" ontouchstart="startRecording()" ontouchend="stopRecording()" title="Mantén para grabar voz">🎤</button>
+    <button class="icon-btn" type="button" onclick="toggleEmojiPanel()" title="Emojis"><span class="material-symbols-rounded">sentiment_satisfied</span></button>
+    <button class="icon-btn" type="button" onclick="document.getElementById('imageInput').click()" title="Imagen"><span class="material-symbols-rounded">image</span></button>
+    <button class="icon-btn" type="button" onclick="document.getElementById('fileInput').click()" title="Archivo"><span class="material-symbols-rounded">attach_file</span></button>
+    <button class="icon-btn" type="button" id="recordBtn" onmousedown="startRecording()" onmouseup="stopRecording()" ontouchstart="startRecording()" ontouchend="stopRecording()" title="Grabar"><span class="material-symbols-rounded">mic</span></button>
     <input type="file" id="imageInput" accept="image/*" style="display:none" onchange="handleImageUpload(this)">
+    <input type="file" id="fileInput" style="display:none" onchange="handleFileUpload(this)">
    </div>
    <textarea id="messageInput" rows="1" placeholder="Escribe un mensaje..."></textarea>
-   <button class="send-btn" id="sendButton" type="submit">➤</button>
-   <span class="recording-indicator" id="recordingIndicator">● Grabando...</span>
+   <button class="send-btn" id="sendButton" type="submit"><span class="material-symbols-rounded">send</span></button>
+   <span class="recording-indicator" id="recordingIndicator"><span class="material-symbols-rounded" style="color:var(--red)">fiber_manual_record</span>Grabando...</span>
   </form>
  </section>
+ <section class="panel-page" id="pageContacts">
+  <div class="panel-hero"><h2><span class="material-symbols-rounded">contacts</span>Contactos</h2><p>Todas las personas registradas.</p></div>
+  <div id="contactsList"><div class="empty-list">Cargando contactos...</div></div>
+ </section>
  <section class="panel-page" id="pageGroups">
-  <div class="panel-hero"><h2>Grupos BRIDGE</h2><p>Crea comunidades, reúne personas y conversa en un espacio compartido.</p><div class="space-toolbar"><button class="gold-btn" onclick="createSpace('group')">＋ Crear grupo</button><button class="secondary-btn" onclick="joinSpacePrompt()">Unirme con invitación</button></div></div>
+  <div class="panel-hero"><h2><span class="material-symbols-rounded">groups</span>Grupos BRIDGE</h2><p>Crea comunidades y conversa.</p><div class="space-toolbar"><button class="gold-btn" onclick="createSpace('group')"><span class="material-symbols-rounded" style="font-size:14px">add</span>Crear grupo</button><button class="secondary-btn" onclick="joinSpacePrompt()"><span class="material-symbols-rounded" style="font-size:14px">login</span>Unirme</button></div></div>
   <div class="space-grid" id="groupsGrid"><div class="empty-list">Cargando grupos...</div></div>
  </section>
  <section class="panel-page" id="pageChannels">
-  <div class="panel-hero"><h2>Canales BRIDGE</h2><p>Publica novedades y crea espacios de difusión para tus comunidades.</p><div class="space-toolbar"><button class="gold-btn" onclick="createSpace('channel')">＋ Crear canal</button><button class="secondary-btn" onclick="joinSpacePrompt()">Usar invitación</button></div></div>
+  <div class="panel-hero"><h2><span class="material-symbols-rounded">campaign</span>Canales BRIDGE</h2><p>Publica novedades y difunde.</p><div class="space-toolbar"><button class="gold-btn" onclick="createSpace('channel')"><span class="material-symbols-rounded" style="font-size:14px">add</span>Crear canal</button><button class="secondary-btn" onclick="joinSpacePrompt()"><span class="material-symbols-rounded" style="font-size:14px">login</span>Unirme</button></div></div>
   <div class="space-grid" id="channelsGrid"><div class="empty-list">Cargando canales...</div></div>
  </section>
+ <section class="panel-page" id="pageStories">
+  <div class="panel-hero"><h2><span class="material-symbols-rounded">auto_awesome</span>Estados</h2><p>Comparte momentos que desaparecen en 24h.</p><div class="space-toolbar"><button class="gold-btn" onclick="notify('Función de estados próximamente')"><span class="material-symbols-rounded" style="font-size:14px">add_photo_alternate</span>Publicar estado</button></div></div>
+  <div id="storiesList"><div class="empty-list">Sin estados activos.</div></div>
+ </section>
  <section class="panel-page" id="pageSaved">
-  <div class="panel-hero"><h2>Mensajes guardados</h2><p>Un espacio personal para conservar mensajes importantes.</p></div>
-  <div id="savedList"></div>
+  <div class="panel-hero"><h2><span class="material-symbols-rounded">bookmark</span>Mensajes guardados</h2><p>Conserva mensajes importantes.</p></div>
+  <div id="savedList"><div class="empty-list">Cargando...</div></div>
+ </section>
+ <section class="panel-page" id="pageCalls">
+  <div class="panel-hero"><h2><span class="material-symbols-rounded">call</span>Historial de llamadas</h2><p>Llamadas de voz y vídeo recientes.</p></div>
+  <div id="callsList"><div class="empty-list">Sin llamadas recientes.</div></div>
+ </section>
+ <section class="panel-page" id="pageSettings">
+  <div class="panel-hero"><h2><span class="material-symbols-rounded">tune</span>Ajustes</h2><p>Personaliza tu experiencia.</p></div>
+  <div id="settingsList"></div>
  </section>
 </main>
 </div>
-<button class="icon-btn" id="adminFab" onclick="openAdmin()" title="Administración" style="display:none;position:fixed;right:13px;top:13px;z-index:35;width:45px;height:45px;background:linear-gradient(135deg,#f5dfa0,#c89d42);color:#111820;font-size:20px">🔒</button>
-<div class="status" id="status"></div>
+<button class="icon-btn" id="adminFab" onclick="openAdmin()" title="Administración" style="display:none;position:fixed;right:13px;top:13px;z-index:35;width:45px;height:45px;background:linear-gradient(135deg,#f5dfa0,#c89d42);color:#111820"><span class="material-symbols-rounded">admin_panel_settings</span></button>
+<div class="status" id="status"><span class="material-symbols-rounded" style="font-size:16px">info</span><span id="statusText"></span></div>
 
-<!-- MODALES (Perfil, Espacios, Admin, etc. se mantienen igual que antes por brevedad, pero fully functional) -->
+<!-- MODALES -->
 <div class="overlay" id="profileModal"><div class="modal">
- <div class="modal-head"><h2>Mi perfil</h2><button class="icon-btn" onclick="closeModal('profileModal')">✕</button></div>
+ <div class="modal-head"><h2><span class="material-symbols-rounded">person</span>Mi perfil</h2><button class="icon-btn" onclick="closeModal('profileModal')"><span class="material-symbols-rounded">close</span></button></div>
  <label>Nombre visible</label><input id="profileName" maxlength="40">
- <label>Descripción</label><textarea id="profileBio" maxlength="180"></textarea>
- <div class="modal-actions"><button class="secondary-btn" onclick="closeModal('profileModal')">Cancelar</button><button class="gold-btn" onclick="saveProfile()">Guardar</button></div>
+ <label>Username</label><input id="profileUsername" maxlength="30" placeholder="@tu_usuario">
+ <label>Bio</label><textarea id="profileBio" maxlength="180"></textarea>
+ <div class="modal-actions"><button class="secondary-btn" onclick="closeModal('profileModal')">Cancelar</button><button class="gold-btn" onclick="saveProfile()"><span class="material-symbols-rounded" style="font-size:14px">save</span>Guardar</button></div>
 </div></div>
+
 <div class="overlay" id="spaceModal"><div class="modal">
- <div class="modal-head"><h2 id="spaceModalTitle">Crear espacio</h2><button class="icon-btn" onclick="closeModal('spaceModal')">✕</button></div>
- <label>Nombre</label><input id="spaceName" maxlength="70" placeholder="Nombre del grupo o canal">
- <label>Descripción</label><textarea id="spaceDescription" maxlength="300" placeholder="Describe tu comunidad..."></textarea>
- <label>Privacidad</label><select id="spaceVisibility"><option value="public">Público</option><option value="private">Privado con invitación</option></select>
- <div class="modal-actions"><button class="secondary-btn" onclick="closeModal('spaceModal')">Cancelar</button><button class="gold-btn" onclick="submitCreateSpace()">Crear</button></div>
+ <div class="modal-head"><h2><span class="material-symbols-rounded">add_circle</span><span id="spaceModalTitle">Crear espacio</span></h2><button class="icon-btn" onclick="closeModal('spaceModal')"><span class="material-symbols-rounded">close</span></button></div>
+ <label>Nombre</label><input id="spaceName" maxlength="70">
+ <label>Descripción</label><textarea id="spaceDescription" maxlength="300"></textarea>
+ <label>Privacidad</label><select id="spaceVisibility"><option value="public">Público</option><option value="private">Privado</option></select>
+ <div class="modal-actions"><button class="secondary-btn" onclick="closeModal('spaceModal')">Cancelar</button><button class="gold-btn" onclick="submitCreateSpace()"><span class="material-symbols-rounded" style="font-size:14px">check</span>Crear</button></div>
 </div></div>
+
 <div class="overlay" id="joinModal"><div class="modal">
- <div class="modal-head"><h2>Unirme a un espacio</h2><button class="icon-btn" onclick="closeModal('joinModal')">✕</button></div>
- <label>ID del espacio</label><input id="joinSpaceId" placeholder="Pega el ID del grupo o canal">
- <label>Código de invitación</label><input id="joinInviteCode" placeholder="Código de invitación">
- <div class="modal-actions"><button class="secondary-btn" onclick="closeModal('joinModal')">Cancelar</button><button class="gold-btn" onclick="submitJoinSpace()">Unirme</button></div>
+ <div class="modal-head"><h2><span class="material-symbols-rounded">login</span>Unirme</h2><button class="icon-btn" onclick="closeModal('joinModal')"><span class="material-symbols-rounded">close</span></button></div>
+ <label>ID del espacio</label><input id="joinSpaceId" placeholder="ID del grupo/canal">
+ <label>Código de invitación</label><input id="joinInviteCode" placeholder="Código">
+ <div class="modal-actions"><button class="secondary-btn" onclick="closeModal('joinModal')">Cancelar</button><button class="gold-btn" onclick="submitJoinSpace()"><span class="material-symbols-rounded" style="font-size:14px">check</span>Unirme</button></div>
 </div></div>
+
 <div class="overlay" id="notificationsModal"><div class="modal">
- <div class="modal-head"><h2>Notificaciones</h2><button class="icon-btn" onclick="closeModal('notificationsModal')">✕</button></div>
+ <div class="modal-head"><h2><span class="material-symbols-rounded">notifications</span>Notificaciones</h2><button class="icon-btn" onclick="closeModal('notificationsModal')"><span class="material-symbols-rounded">close</span></button></div>
  <div id="notificationsList" class="admin-list"></div>
- <div class="modal-actions"><button class="secondary-btn" onclick="markAllRead()">Marcar leídas</button><button class="gold-btn" onclick="loadNotifications()">Actualizar</button></div>
+ <div class="modal-actions"><button class="secondary-btn" onclick="markAllRead()"><span class="material-symbols-rounded" style="font-size:14px">done_all</span>Marcar leídas</button><button class="gold-btn" onclick="loadNotifications()"><span class="material-symbols-rounded" style="font-size:14px">refresh</span>Actualizar</button></div>
 </div></div>
+
 <div class="overlay" id="adminModal"><div class="modal admin-modal">
- <div class="modal-head"><h2>🔒 Administración</h2><button class="icon-btn" onclick="closeModal('adminModal')">✕</button></div>
+ <div class="modal-head"><h2><span class="material-symbols-rounded">admin_panel_settings</span>Administración</h2><button class="icon-btn" onclick="closeModal('adminModal')"><span class="material-symbols-rounded">close</span></button></div>
  <div class="admin-tabs">
-  <button class="secondary-btn selected" id="tabUsers" onclick="showAdminTab('users')">Usuarios</button>
-  <button class="secondary-btn" id="tabNotices" onclick="showAdminTab('notices')">Avisos</button>
+  <button class="secondary-btn selected" id="tabUsers" onclick="showAdminTab('users')"><span class="material-symbols-rounded">people</span>Usuarios</button>
+  <button class="secondary-btn" id="tabNotices" onclick="showAdminTab('notices')"><span class="material-symbols-rounded">campaign</span>Avisos</button>
  </div>
- <div id="adminUsers" class="admin-list"><input class="field" id="adminUserSearch" placeholder="Buscar usuario..." oninput="filterAdminUsers(this.value)"><div id="adminUsersList"></div></div>
+ <div id="adminUsers" class="admin-list"><input class="field" id="adminUserSearch" placeholder="Buscar..." oninput="filterAdminUsers(this.value)" style="padding-left:12px"><div id="adminUsersList"></div></div>
  <div id="adminNotices" class="admin-list" style="display:none">
   <div class="admin-card"><strong>Enviar comunicado</strong>
    <label>Título</label><input class="field" id="noticeTitle" maxlength="90">
    <label>Mensaje</label><textarea class="field" id="noticeMessage" maxlength="1000"></textarea>
-   <div class="admin-card-actions"><button class="gold-btn" onclick="sendGlobalNotice()">Publicar</button></div>
+   <div class="admin-card-actions"><button class="gold-btn" onclick="sendGlobalNotice()"><span class="material-symbols-rounded" style="font-size:14px">send</span>Publicar</button></div>
   </div><div id="noticeAdminList"></div>
  </div>
 </div></div>
@@ -297,102 +339,199 @@ const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 
 let currentUser=null,myProfile=null,isAdmin=false;
 let activeChat=null,activePerson=null,messageChannel=null,refreshTimer=null;
-let activeSpace=null,activeSpaceType=null,spaceChannel=null;
-let currentPage="chats",replyDraft=null,reportingMessage=null;
-let searchTimer=null,notificationTimer=null,adminUsersCache=[],currentAdminTab="users",busy=false;
+let activeSpace=null,spaceChannel=null;
+let currentPage="chats",replyDraft=null;
+let searchTimer=null,notificationTimer=null,adminUsersCache=[],busy=false;
 let audioCtx=null,mediaRecorder=null,audioChunks=[];
-let notificationPermissionRequested=false;
 
 const $=id=>document.getElementById(id);
 const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const initials=n=>(String(n||"B").trim()[0]||"B").toUpperCase();
+const icon=n=>`<span class="material-symbols-rounded">${n}</span>`;
 
-// --- PWA SERVICE WORKER (INLINE) ---
+// PWA
 if('serviceWorker' in navigator){
- const swCode=`
-  self.addEventListener('install',e=>self.skipWaiting());
-  self.addEventListener('activate',e=>e.waitUntil(clients.claim()));
-  self.addEventListener('fetch',e=>e.respondWith(fetch(e.request).catch(()=>caches.match(e.request))));
- `;
- const blob=new Blob([swCode],{type:'application/javascript'});
- navigator.serviceWorker.register(URL.createObjectURL(blob)).catch(()=>{});
+ const sw=`self.addEventListener('install',e=>self.skipWaiting());self.addEventListener('activate',e=>e.waitUntil(clients.claim()));self.addEventListener('fetch',e=>e.respondWith(fetch(e.request).catch(()=>caches.match(e.request))));`;
+ navigator.serviceWorker.register(URL.createObjectURL(new Blob([sw],{type:'application/javascript'}))).catch(()=>{});
 }
 
-// --- AUDIO & NOTIFICATIONS ---
-function initAudio(){
- if(!audioCtx) audioCtx=new (window.AudioContext||window.webkitAudioContext)();
- if(audioCtx.state==='suspended') audioCtx.resume();
-}
+// Audio
+function initAudio(){if(!audioCtx)audioCtx=new(window.AudioContext||window.webkitAudioContext)();if(audioCtx.state==='suspended')audioCtx.resume();}
 document.addEventListener("click",initAudio,{once:true});
-document.addEventListener("keydown",initAudio,{once:true});
 
-function playNotificationSound(){
- if(!audioCtx) initAudio();
- if(!audioCtx) return;
+function playSound(){
+ if(!audioCtx)return;
  try{
-  const osc=audioCtx.createOscillator();
-  const gain=audioCtx.createGain();
-  osc.connect(gain);gain.connect(audioCtx.destination);
-  osc.type='sine';
-  osc.frequency.setValueAtTime(880,audioCtx.currentTime);
-  osc.frequency.exponentialRampToValueAtTime(440,audioCtx.currentTime+0.15);
-  gain.gain.setValueAtTime(0.1,audioCtx.currentTime);
-  gain.gain.exponentialRampToValueAtTime(0.01,audioCtx.currentTime+0.15);
-  osc.start();osc.stop(audioCtx.currentTime+0.15);
+  const o=audioCtx.createOscillator(),g=audioCtx.createGain();
+  o.connect(g);g.connect(audioCtx.destination);
+  o.frequency.setValueAtTime(880,audioCtx.currentTime);
+  o.frequency.exponentialRampToValueAtTime(440,audioCtx.currentTime+0.15);
+  g.gain.setValueAtTime(0.1,audioCtx.currentTime);
+  g.gain.exponentialRampToValueAtTime(0.01,audioCtx.currentTime+0.15);
+  o.start();o.stop(audioCtx.currentTime+0.15);
  }catch(e){}
 }
 
-async function requestNotificationPermission(){
- if(notificationPermissionRequested) return;
- notificationPermissionRequested=true;
- if("Notification" in window && Notification.permission==="default"){
-  await Notification.requestPermission();
- }
-}
-
 function notify(m){
- const e=$("status");e.textContent=m;e.classList.add("show");
- clearTimeout(e._timer);e._timer=setTimeout(()=>e.classList.remove("show"),3600);
+ const e=$("status"),t=$("statusText");
+ if(!e||!t)return;
+ t.textContent=m;
+ e.classList.add("show");
+ clearTimeout(e._timer);
+ e._timer=setTimeout(()=>e.classList.remove("show"),3000);
 }
 function formatTime(v){return v?new Date(v).toLocaleString("es-ES",{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"}):"";}
-function avatar(el,name){if(el)el.textContent=initials(name)}
 function openModal(id){$(id)?.classList.add("show")}
 function closeModal(id){$(id)?.classList.remove("show")}
 function stopRealtime(){
- if(messageChannel){db.removeChannel(messageChannel);messageChannel=null}
- if(spaceChannel){db.removeChannel(spaceChannel);spaceChannel=null}
- if(refreshTimer){clearInterval(refreshTimer);refreshTimer=null}
+ if(messageChannel){try{db.removeChannel(messageChannel);}catch(e){}messageChannel=null;}
+ if(spaceChannel){try{db.removeChannel(spaceChannel);}catch(e){}spaceChannel=null;}
+ if(refreshTimer){clearInterval(refreshTimer);refreshTimer=null;}
 }
 
-// --- THEME ---
+// THEME
+function setTheme(t){
+ document.documentElement.setAttribute("data-theme",t);
+ $("themeColorMeta").content=t==="dark"?"#090e17":"#f0f2f5";
+ localStorage.setItem("bridge_theme",t);
+ const ic=$("themeIcon");
+ if(ic) ic.textContent=t==="dark"?"dark_mode":"light_mode";
+}
 function toggleTheme(){
- const html=document.documentElement;
- const current=html.getAttribute("data-theme");
- const next=current==="dark"?"light":"dark";
- html.setAttribute("data-theme",next);
- $("themeColorMeta").content=next==="dark"?"#090e17":"#f0f2f5";
- localStorage.setItem("bridge_theme",next);
+ const c=document.documentElement.getAttribute("data-theme");
+ setTheme(c==="dark"?"light":"dark");
 }
-(function initTheme(){
- const saved=localStorage.getItem("bridge_theme")||"dark";
- document.documentElement.setAttribute("data-theme",saved);
- $("themeColorMeta").content=saved==="dark"?"#090e17":"#f0f2f5";
-})();
+(function(){setTheme(localStorage.getItem("bridge_theme")||"dark");})();
 
-// --- INICIO ---
+// ============ NAVEGACIÓN CORREGIDA ============
+function navTo(page,event){
+ if(event) event.preventDefault();
+ 
+ // Si es la misma página, no hacer nada
+ if(currentPage===page && !activeChat && !activeSpace) return;
+ 
+ // Cerrar chat/espacio si estamos cambiando de sección
+ if(activeChat || activeSpace){
+  stopRealtime();
+  activeChat=null;
+  activePerson=null;
+  activeSpace=null;
+  replyDraft=null;
+  cancelReply();
+  $("app").classList.remove("chat-open");
+  $("backBtn").style.display="none";
+ }
+ 
+ currentPage=page;
+ 
+ // Actualizar pestañas activas
+ document.querySelectorAll(".nav-btn").forEach(btn=>{
+  btn.classList.toggle("active",btn.dataset.page===page);
+ });
+ 
+ // Actualizar paneles
+ const pages=["chats","contacts","groups","channels","stories","saved","calls","settings"];
+ pages.forEach(p=>{
+  const panel=$("page"+p.charAt(0).toUpperCase()+p.slice(1));
+  if(panel) panel.classList.toggle("active",p===page);
+ });
+ 
+ // Actualizar título
+ const titles={chats:"CONVERSACIONES",contacts:"CONTACTOS",groups:"GRUPOS",channels:"CANALES",stories:"ESTADOS",saved:"GUARDADOS",calls:"LLAMADAS",settings:"AJUSTES"};
+ $("listHeading").textContent=titles[page]||"";
+ 
+ // Cargar datos según página
+ try{
+  if(page==="chats") loadConversations();
+  else if(page==="contacts") loadContacts();
+  else if(page==="groups"||page==="channels") loadSpaces();
+  else if(page==="saved") loadSavedMessages();
+  else if(page==="settings") renderSettings();
+ }catch(e){console.warn("Error cargando página:",e);}
+ 
+ // En móvil: si la página NO es chats, mostrar el panel principal
+ if(window.innerWidth<=700){
+  if(page!=="chats"){
+   $("app").classList.add("chat-open");
+   $("backBtn").style.display="flex";
+   $("chatTitle").textContent={chats:"BRIDGE CHAT",contacts:"Contactos",groups:"Grupos",channels:"Canales",stories:"Estados",saved:"Guardados",calls:"Llamadas",settings:"Ajustes"}[page];
+   $("chatSubtitle").textContent="";
+  }else{
+   $("app").classList.remove("chat-open");
+   $("backBtn").style.display="none";
+   $("chatTitle").textContent="BRIDGE CHAT";
+   $("chatSubtitle").textContent="Tu puente para comunicarte";
+  }
+ }
+}
+
+function backToList(){
+ if(activeChat || activeSpace){
+  stopRealtime();
+  activeChat=null;
+  activePerson=null;
+  activeSpace=null;
+  cancelReply();
+  $("app").classList.remove("chat-open");
+  $("backBtn").style.display="none";
+  $("chatTitle").textContent="BRIDGE CHAT";
+  $("chatSubtitle").textContent="Tu puente para comunicarte";
+  $("messages").innerHTML='<div class="welcome"><div class="welcome-logo">B</div><h2>Bienvenido</h2><p>Selecciona una conversación.</p></div>';
+  loadConversations();
+  return;
+ }
+ // Volver al sidebar en móvil
+ $("app").classList.remove("chat-open");
+ $("backBtn").style.display="none";
+ navTo("chats");
+}
+
+function refreshCurrent(){
+ try{
+  if(activeChat) refreshMessages();
+  else if(activeSpace) loadSpaceMessages();
+  else if(currentPage==="chats") loadConversations();
+  else if(currentPage==="contacts") loadContacts();
+  else if(currentPage==="groups"||currentPage==="channels") loadSpaces();
+  else if(currentPage==="saved") loadSavedMessages();
+  notify("Actualizado");
+ }catch(e){notify("Error al actualizar");}
+}
+
+// ============ INICIO ============
 async function startApp(){
  try{
   let {data:{session},error}=await db.auth.getSession();
   if(error) throw error;
-  if(!session){const r=await db.auth.signInAnonymously();if(r.error) throw r.error;session=r.data.session;}
+  if(!session){
+   const r=await db.auth.signInAnonymously();
+   if(r.error) throw r.error;
+   session=r.data.session;
+  }
   currentUser=session.user;
-  await ensureProfile();await checkAdmin();await loadConversations();
+  await ensureProfile();
+  await checkAdmin();
+  
   $("messageForm").addEventListener("submit",sendMessage);
-  $("messageInput").addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();$("messageForm").requestSubmit();}});
-  $("messageInput").addEventListener("input",function(){this.style.height="44px";this.style.height=Math.min(this.scrollHeight,110)+"px";});
-  await loadNotifications();await loadSpaces();await loadSavedMessages();
-  notificationTimer=setInterval(()=>{if(document.visibilityState==="visible"){loadNotifications();}},20000);
- }catch(e){console.error(e);notify("No se pudo iniciar: "+e.message);}
+  $("messageInput").addEventListener("keydown",e=>{
+   if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();$("messageForm").requestSubmit();}
+  });
+  $("messageInput").addEventListener("input",function(){
+   this.style.height="44px";
+   this.style.height=Math.min(this.scrollHeight,110)+"px";
+  });
+  
+  await loadConversations();
+  await loadNotifications();
+  
+  notificationTimer=setInterval(()=>{
+   if(document.visibilityState==="visible") loadNotifications();
+  },20000);
+  
+ }catch(e){
+  console.error(e);
+  notify("Error: "+e.message);
+ }
 }
 
 async function ensureProfile(){
@@ -402,246 +541,352 @@ async function ensureProfile(){
  else{
   const p={id:currentUser.id,display_name:"Usuario "+currentUser.id.slice(0,5),username:"user_"+currentUser.id.slice(0,12),bio:""};
   const r=await db.from("bridge2_profiles").insert(p).select().single();
-  if(r.error) throw r.error;myProfile=r.data;
+  if(r.error) throw r.error;
+  myProfile=r.data;
  }
  $("myName").textContent=myProfile.display_name||"Usuario";
- avatar($("myAvatar"),myProfile.display_name);
+ $("myAvatar").querySelector('span').textContent=initials(myProfile.display_name);
  $("profileName").value=myProfile.display_name||"";
+ $("profileUsername").value=myProfile.username||"";
  $("profileBio").value=myProfile.bio||"";
 }
 
-function openProfile(){updateMyProfileUI();openModal("profileModal");}
-function updateMyProfileUI(){$("profileName").value=myProfile.display_name||"";$("profileBio").value=myProfile.bio||"";}
+function openProfile(){openModal("profileModal");}
 async function saveProfile(){
- const name=$("profileName").value.trim(),bio=$("profileBio").value.trim();
- if(!name) return notify("Escribe tu nombre.");
- const {data,error}=await db.from("bridge2_profiles").update({display_name:name,bio,updated_at:new Date().toISOString()}).eq("id",currentUser.id).select().single();
- if(error) return notify("No se pudo guardar: "+error.message);
- myProfile=data;$("myName").textContent=name;avatar($("myAvatar"),name);closeModal("profileModal");notify("Perfil actualizado.");
+ const name=$("profileName").value.trim();
+ if(!name) return notify("Escribe tu nombre");
+ const {data,error}=await db.from("bridge2_profiles").update({
+  display_name:name,
+  username:$("profileUsername").value.trim().replace(/^@/,""),
+  bio:$("profileBio").value.trim(),
+  updated_at:new Date().toISOString()
+ }).eq("id",currentUser.id).select().single();
+ if(error) return notify("Error: "+error.message);
+ myProfile=data;
+ $("myName").textContent=name;
+ $("myAvatar").querySelector('span').textContent=initials(name);
+ closeModal("profileModal");
+ notify("Perfil actualizado");
 }
 
 async function checkAdmin(){
  isAdmin=!!currentUser&&String(currentUser.id).toLowerCase()===ADMIN_ID.toLowerCase();
- $("adminFab").style.display=isAdmin?"block":"none";
+ $("adminFab").style.display=isAdmin?"flex":"none";
 }
 
-// --- NAVEGACIÓN ---
-function showPage(page){
- currentPage=page;
- if(page!=="chats"){stopRealtime();activeChat=null;activePerson=null;activeSpace=null;activeSpaceType=null;cancelReply();}
- ["chats","groups","channels","saved"].forEach(p=>{
-  $("page"+p[0].toUpperCase()+p.slice(1)).classList.toggle("active",p===page);
-  $("nav"+p[0].toUpperCase()+p.slice(1)).classList.toggle("active",p===page);
- });
- $("listHeading").textContent={chats:"CONVERSACIONES",groups:"GRUPOS",channels:"CANALES",saved:"GUARDADOS"}[page];
- if(window.innerWidth<=700&&page!=="chats"){$("app").classList.add("chat-open");$("backBtn").style.display="block";}
- else{$("app").classList.remove("chat-open");$("backBtn").style.display="none";}
- if(page==="groups"||page==="channels") loadSpaces();
- if(page==="saved") loadSavedMessages();
- if(page==="chats") loadConversations();
-}
-
-function backToList(){
- if(activeSpace){showPage(activeSpace.space_type==="group"?"groups":"channels");stopRealtime();activeSpace=null;activeChat=null;return;}
- if(currentPage!=="chats"){$("app").classList.remove("chat-open");$("backBtn").style.display="none";return;}
- stopRealtime();activeChat=null;activePerson=null;$("app").classList.remove("chat-open");$("backBtn").style.display="none";
- $("chatTitle").textContent="BRIDGE CHAT";$("chatSubtitle").textContent="Tu puente para comunicarte";
- $("messages").innerHTML='<div class="welcome"><div class="welcome-logo">B</div><h2>Bienvenido</h2><p>Busca una persona y comienza.</p></div>';
- cancelReply();loadConversations();
-}
-
-function refreshCurrent(){if(activeSpace)loadSpaceMessages();else if(activeChat)refreshMessages();else if(currentPage==="saved")loadSavedMessages();else loadConversations();}
-
-// --- BÚSQUEDA Y CHATS ---
+// ============ BÚSQUEDA ============
 async function searchUsers(value){
- clearTimeout(searchTimer);const term=value.trim(),box=$("searchResults");
+ clearTimeout(searchTimer);
+ const term=value.trim(),box=$("searchResults");
  if(term.length<2){box.innerHTML="";return;}
  searchTimer=setTimeout(async()=>{
   box.innerHTML='<div class="empty-list">Buscando...</div>';
-  const {data,error}=await db.from("bridge2_profiles").select("id,display_name,username").ilike("display_name","%"+term+"%").neq("id",currentUser.id).limit(15);
-  if(error||!data?.length){box.innerHTML='<div class="empty-list">No se encontraron personas.</div>';return;}
-  box.innerHTML='<div class="section-title">PERSONAS</div>';
-  data.forEach(p=>{
-   const row=document.createElement("div");row.className="chat-item";
-   const av=document.createElement("div");av.className="avatar";avatar(av,p.display_name);
-   const info=document.createElement("div");info.className="chat-info";
-   info.innerHTML=`<strong>${esc(p.display_name)}</strong><small>@${esc(p.username||"usuario")}</small>`;
-   const b=document.createElement("button");b.className="icon-btn";b.textContent="＋";b.onclick=()=>createPrivateChat(p);
-   row.append(av,info,b);box.append(row);
-  });
+  try{
+   const {data,error}=await db.from("bridge2_profiles").select("id,display_name,username").ilike("display_name","%"+term+"%").neq("id",currentUser.id).limit(15);
+   if(error||!data?.length){box.innerHTML='<div class="empty-list">Sin resultados</div>';return;}
+   box.innerHTML='<div class="section-title">PERSONAS</div>';
+   data.forEach(p=>{
+    const row=document.createElement("div");
+    row.className="chat-item";
+    row.innerHTML=`<div class="avatar"><span>${initials(p.display_name)}</span></div><div class="chat-info"><strong>${esc(p.display_name)}</strong><small>@${esc(p.username||"usuario")}</small></div>`;
+    row.onclick=()=>{$("userSearch").value="";box.innerHTML="";createPrivateChat(p);};
+    box.append(row);
+   });
+  }catch(e){box.innerHTML='<div class="empty-list">Error</div>';}
  },350);
 }
 
 async function createPrivateChat(person){
- if(busy) return;busy=true;
+ if(busy) return;
+ busy=true;
  try{
   const {data:chat,error}=await db.from("bridge2_chats").insert({owner_id:currentUser.id,chat_type:"private"}).select().single();
   if(error) throw error;
-  await db.from("bridge2_chat_members").insert([{chat_id:chat.id,user_id:currentUser.id,role:"owner"},{chat_id:chat.id,user_id:person.id,role:"member"}]);
-  $("userSearch").value="";$("searchResults").innerHTML="";
-  await loadConversations();await openChat(chat,person);notify("Conversación creada.");
- }catch(e){notify("Error: "+e.message);}finally{busy=false;}
+  await db.from("bridge2_chat_members").insert([
+   {chat_id:chat.id,user_id:currentUser.id,role:"owner"},
+   {chat_id:chat.id,user_id:person.id,role:"member"}
+  ]);
+  $("userSearch").value="";
+  $("searchResults").innerHTML="";
+  await loadConversations();
+  await openChat(chat,person);
+  notify("Conversación creada");
+ }catch(e){notify("Error: "+e.message);}
+ finally{busy=false;}
 }
 
 async function loadConversations(){
  if(!currentUser) return;
- const {data:members}=await db.from("bridge2_chat_members").select("chat_id").eq("user_id",currentUser.id);
- const ids=[...new Set((members||[]).map(x=>x.chat_id))];
- if(!ids.length){$("chatList").innerHTML='<div class="empty-list">Sin conversaciones. Busca a alguien.</div>';window.chatCache=[];return;}
- const {data:chats}=await db.from("bridge2_chats").select("*").in("id",ids).order("created_at",{ascending:false});
- const list=[];
- for(const chat of chats||[]){
-  const {data:people}=await db.from("bridge2_chat_members").select("user_id").eq("chat_id",chat.id);
-  const other=(people||[]).find(x=>x.user_id!==currentUser.id);
-  let person=null;
-  if(other){const {data}=await db.from("bridge2_profiles").select("id,display_name,username").eq("id",other.user_id).maybeSingle();person=data;}
-  list.push({chat,person});
- }
- window.chatCache=list;renderConversations();
+ try{
+  const {data:members}=await db.from("bridge2_chat_members").select("chat_id").eq("user_id",currentUser.id);
+  const ids=[...new Set((members||[]).map(x=>x.chat_id))];
+  if(!ids.length){
+   $("chatList").innerHTML='<div class="empty-list">Sin conversaciones. Busca a alguien.</div>';
+   window.chatCache=[];
+   return;
+  }
+  const {data:chats}=await db.from("bridge2_chats").select("*").in("id",ids).order("created_at",{ascending:false});
+  const list=[];
+  for(const chat of chats||[]){
+   const {data:people}=await db.from("bridge2_chat_members").select("user_id").eq("chat_id",chat.id);
+   const other=(people||[]).find(x=>x.user_id!==currentUser.id);
+   let person=null;
+   if(other){
+    const {data}=await db.from("bridge2_profiles").select("id,display_name,username").eq("id",other.user_id).maybeSingle();
+    person=data;
+   }
+   list.push({chat,person});
+  }
+  window.chatCache=list;
+  renderConversations();
+ }catch(e){console.warn(e);}
 }
 
 function renderConversations(){
- const box=$("chatList");box.innerHTML="";
- (window.chatCache||[]).forEach(x=>{
-  const p=x.person,c=x.chat,n=p?.display_name||c.title||"Conversación";
-  const row=document.createElement("div");row.className="chat-item"+(activeChat?.id===c.id?" active":"");
-  const av=document.createElement("div");av.className="avatar";avatar(av,n);
-  const info=document.createElement("div");info.className="chat-info";
-  info.innerHTML=`<strong>${esc(n)}</strong><small>${p?.username?"@"+esc(p.username):"Privado"}</small>`;
-  row.append(av,info);row.onclick=()=>openChat(c,p);box.append(row);
+ const box=$("chatList");
+ box.innerHTML="";
+ const list=window.chatCache||[];
+ if(!list.length){
+  box.innerHTML='<div class="empty-list">Sin conversaciones.</div>';
+  return;
+ }
+ list.forEach(x=>{
+  const p=x.person,c=x.chat,n=p?.display_name||"Conversación";
+  const row=document.createElement("div");
+  row.className="chat-item"+(activeChat?.id===c.id?" active":"");
+  row.innerHTML=`<div class="avatar"><span>${initials(n)}</span></div><div class="chat-info"><strong>${esc(n)}</strong><small>${p?.username?"@"+esc(p.username):"Privado"}</small></div>`;
+  row.onclick=()=>openChat(c,p);
+  box.append(row);
  });
 }
 
 async function openChat(chat,person){
- stopRealtime();requestNotificationPermission();
- activeSpace=null;activeSpaceType=null;activeChat=chat;activePerson=person;
- showPage("chats");
- const n=person?.display_name||chat.title||"Conversación";
- $("chatTitle").textContent=n;$("chatSubtitle").textContent=person?.username?"@"+person.username:"Privado";
- avatar($("chatAvatar"),n);
- $("app").classList.add("chat-open");$("backBtn").style.display="block";$("spaceMenuBtn").style.display="none";
- $("messageInput").placeholder="Escribe un mensaje...";$("messageInput").disabled=false;
- renderConversations();await markChatAsRead(chat.id);await refreshMessages(true);subscribeToMessages();
+ stopRealtime();
+ activeSpace=null;
+ activeChat=chat;
+ activePerson=person;
+ 
+ const n=person?.display_name||"Conversación";
+ $("chatTitle").textContent=n;
+ $("chatSubtitle").textContent=person?.username?"@"+person.username:"Privado";
+ $("chatAvatar").querySelector('span').textContent=initials(n);
+ 
+ $("app").classList.add("chat-open");
+ $("backBtn").style.display="flex";
+ $("messageInput").placeholder="Escribe un mensaje...";
+ $("messageInput").disabled=false;
+ 
+ // Asegurar que estamos en la página de chats
+ currentPage="chats";
+ document.querySelectorAll(".nav-btn").forEach(btn=>{
+  btn.classList.toggle("active",btn.dataset.page==="chats");
+ });
+ const pages=["chats","contacts","groups","channels","stories","saved","calls","settings"];
+ pages.forEach(p=>{
+  const panel=$("page"+p.charAt(0).toUpperCase()+p.slice(1));
+  if(panel) panel.classList.toggle("active",p==="chats");
+ });
+ 
+ renderConversations();
+ await refreshMessages(true);
+ subscribeToMessages();
 }
 
-// --- INDICADORES DE LECTURA ---
-async function markChatAsRead(chatId){
- if(!currentUser||!chatId) return;
- try{
-  const {data:msgs}=await db.from("bridge2_messages").select("id").eq("chat_id",chatId).neq("sender_id",currentUser.id);
-  if(msgs&&msgs.length>0){
-   const receipts=msgs.map(m=>({message_id:m.id,user_id:currentUser.id,status:'read',updated_at:new Date().toISOString()}));
-   await db.from("bridge2_message_receipts").upsert(receipts,{onConflict:'message_id,user_id'});
-  }
- }catch(e){/* Tabla no existe aún, se ignora */}
+// ============ MENSAJES ============
+function renderMarkdown(text){
+ let t=esc(text||"");
+ t=t.replace(/```([\s\S]*?)```/g,'<pre><code>$1</code></pre>');
+ t=t.replace(/`([^`]+)`/g,'<code>$1</code>');
+ t=t.replace(/\*\*(.+?)\*\*/g,'<b>$1</b>');
+ t=t.replace(/(?<!\*)\*(?!\*)(.+?)(?<!\*)\*(?!\*)/g,'<i>$1</i>');
+ t=t.replace(/\|\|(.+?)\|\|/g,'<span class="spoiler" onclick="this.classList.toggle(\'revealed\')">$1</span>');
+ t=t.replace(/@(\w+)/g,'<span class="mention">@$1</span>');
+ t=t.replace(/#(\w+)/g,'<span class="hashtag">#$1</span>');
+ t=t.replace(/(https?:\/\/[^\s<]+)/g,'<a href="$1" target="_blank" rel="noopener" style="color:var(--blue)">$1</a>');
+ return t;
 }
 
-// --- MENSAJES Y MULTIMEDIA ---
 async function refreshMessages(forceBottom=false){
  if(!activeChat||!currentUser) return;
- const chatId=activeChat.id,box=$("messages"),old=box.scrollTop,near=box.scrollHeight-box.scrollTop-box.clientHeight<140;
+ const chatId=activeChat.id,box=$("messages"),old=box.scrollTop;
+ const near=box.scrollHeight-box.scrollTop-box.clientHeight<140;
  try{
   const {data:messages}=await db.from("bridge2_messages").select("*").eq("chat_id",chatId).order("created_at",{ascending:true}).limit(300);
   if(!activeChat||activeChat.id!==chatId) return;
   const {data:deletions}=await db.from("bridge2_message_deletions").select("message_id").eq("user_id",currentUser.id);
   const hidden=new Set((deletions||[]).map(x=>x.message_id));
   const visible=(messages||[]).filter(m=>!hidden.has(m.id));
-  if(!visible.length){box.innerHTML='<div class="welcome"><div class="welcome-logo">B</div><h2>Conversación privada</h2><p>Envía el primer mensaje.</p></div>';return;}
-  
+  if(!visible.length){
+   box.innerHTML='<div class="welcome"><div class="welcome-logo">B</div><h2>Conversación privada</h2><p>Envía el primer mensaje.</p></div>';
+   return;
+  }
   const senderIds=[...new Set(visible.map(m=>m.sender_id))];
   const {data:profiles}=await db.from("bridge2_profiles").select("id,display_name").in("id",senderIds);
   const names={};(profiles||[]).forEach(p=>names[p.id]=p.display_name);
   const mids=visible.map(m=>m.id);
   const {data:reactions}=await db.from("bridge2_message_reactions").select("message_id,user_id,reaction").in("message_id",mids);
-  
   let receipts=[];
-  try{const res=await db.from("bridge2_message_receipts").select("message_id,status").in("message_id",mids);if(!res.error) receipts=res.data||[];}catch(e){}
-
+  try{
+   const res=await db.from("bridge2_message_receipts").select("message_id,status").in("message_id",mids);
+   if(!res.error) receipts=res.data||[];
+  }catch(e){}
+  
   box.innerHTML="";
   visible.forEach(m=>{
    const mine=m.sender_id===currentUser.id;
-   const item=document.createElement("div");item.className="message"+(mine?" mine":"");
-   const au=document.createElement("div");au.className="message-author";au.textContent=mine?"Tú":(names[m.sender_id]||"Usuario");
-   const tx=document.createElement("div");tx.className="message-text";
+   const item=document.createElement("div");
+   item.className="message"+(mine?" mine":"");
+   item.dataset.msgId=m.id;
    
-   // Renderizado multimedia y markdown
-   if(m.deleted_for_everyone) tx.textContent="Este mensaje fue eliminado.";
-   else if(m.message_type==="image") tx.innerHTML=`<img src="${m.content}" alt="Imagen" onclick="window.open(this.src)">`;
-   else if(m.message_type==="voice") tx.innerHTML=`<audio controls src="${m.content}"></audio>`;
-   else {
-    let text=esc(m.content||"");
-    text=text.replace(/\*\*(.*?)\*\*/g,'<b>$1</b>').replace(/\*(.*?)\*/g,'<i>$1</i>');
-    tx.innerHTML=text;
+   let content='';
+   if(m.reply_to_content){
+    content+=`<div class="message-reply-quote"><strong>${esc(m.reply_to_sender||"")}</strong><span>${esc(m.reply_to_content)}</span></div>`;
    }
    
-   const mt=document.createElement("div");mt.className="message-meta";mt.textContent=formatTime(m.created_at);
+   const au=document.createElement("div");
+   au.className="message-author";
+   au.textContent=mine?"Tú":(names[m.sender_id]||"Usuario");
+   
+   const tx=document.createElement("div");
+   tx.className="message-text";
+   if(m.deleted_for_everyone) tx.innerHTML=`<i>${icon('delete')}Mensaje eliminado</i>`;
+   else if(m.message_type==="image") tx.innerHTML=`<img src="${m.content}" onclick="window.open(this.src)">`;
+   else if(m.message_type==="voice") tx.innerHTML=`<audio controls src="${m.content}"></audio>`;
+   else tx.innerHTML=renderMarkdown(m.content||"");
+   
+   const mt=document.createElement("div");
+   mt.className="message-meta";
+   let timeHtml=formatTime(m.created_at);
+   if(m.edited) timeHtml+=` <span class="edited">editado</span>`;
    if(mine){
     const msgReceipts=receipts.filter(r=>r.message_id===m.id);
     const isRead=msgReceipts.some(r=>r.status==='read');
     const isDelivered=msgReceipts.some(r=>r.status==='delivered')||isRead;
-    const checkIcon=isRead?"✓✓":(isDelivered?"✓✓":"✓");
+    const checkIcon=isRead?"done_all":(isDelivered?"done_all":"done");
     const checkColor=isRead?"var(--gold)":"var(--muted)";
-    mt.innerHTML+=` <span style="color:${checkColor};font-size:11px;font-weight:bold;">${checkIcon}</span>`;
+    timeHtml+=` <span class="material-symbols-rounded" style="color:${checkColor};font-size:14px">${checkIcon}</span>`;
    }
+   mt.innerHTML=timeHtml;
+   
    item.append(au,tx,mt);
    
-   if(!m.deleted_for_everyone && m.message_type!=="voice"){
-    const actions=document.createElement("div");actions.className="message-actions";
-    const reply=document.createElement("button");reply.textContent="Responder";reply.onclick=()=>startReply(m,names[m.sender_id]||"Usuario");actions.append(reply);
-    if(mine){const edit=document.createElement("button");edit.textContent="Editar";edit.onclick=()=>editMessage(m);actions.append(edit);}
-    ["❤️","👍","😂"].forEach(e=>{const b=document.createElement("button");b.textContent=e;b.onclick=()=>toggleReaction(m.id,e);actions.append(b);});
-    const del=document.createElement("button");del.textContent=mine?"Eliminar":"Borrar para mí";del.onclick=()=>askDelete(m,mine);actions.append(del);
+   if(!m.deleted_for_everyone){
+    const actions=document.createElement("div");
+    actions.className="message-actions";
+    actions.innerHTML=`
+     <button onclick="startReply(window.msgById['${m.id}'],'${esc(names[m.sender_id]||"")}')">${icon('reply')}Responder</button>
+     <button onclick="copyMessage('${m.id}')">${icon('content_copy')}Copiar</button>
+     ${mine?`<button onclick="editMessage(window.msgById['${m.id}'])">${icon('edit')}Editar</button>`:''}
+     <button onclick="saveMessage('${m.id}')">${icon('bookmark')}Guardar</button>
+     <button onclick="askDelete(window.msgById['${m.id}'],${mine})">${icon('delete')}${mine?'Eliminar':'Borrar'}</button>
+    `;
     item.append(actions);
+    
     const rs=(reactions||[]).filter(r=>r.message_id===m.id);
-    if(rs.length){const line=document.createElement("div");line.className="reaction-line";line.textContent=rs.map(r=>r.reaction).join(" ");item.append(line);}
+    const grouped={};
+    rs.forEach(r=>{grouped[r.reaction]=grouped[r.reaction]||[];grouped[r.reaction].push(r.user_id);});
+    if(Object.keys(grouped).length){
+     const line=document.createElement("div");
+     line.className="reaction-line";
+     Object.entries(grouped).forEach(([emoji,users])=>{
+      const chip=document.createElement("span");
+      chip.className="reaction-chip"+(users.includes(currentUser.id)?" mine":"");
+      chip.textContent=`${emoji} ${users.length}`;
+      chip.onclick=()=>toggleReaction(m.id,emoji);
+      line.append(chip);
+     });
+     item.append(line);
+    }
    }
+   
+   item.ondblclick=()=>{if(!mine) toggleReaction(m.id,"❤️");};
    box.append(item);
   });
-  requestAnimationFrame(()=>{if(forceBottom||near) box.scrollTop=box.scrollHeight;else box.scrollTop=old;});
+  
+  window.msgById={};
+  visible.forEach(m=>window.msgById[m.id]=m);
+  
+  requestAnimationFrame(()=>{
+   if(forceBottom||near) box.scrollTop=box.scrollHeight;
+   else box.scrollTop=old;
+  });
  }catch(e){console.error(e);}
 }
 
 function subscribeToMessages(){
- if(messageChannel) db.removeChannel(messageChannel);
+ if(messageChannel){try{db.removeChannel(messageChannel);}catch(e){}messageChannel=null;}
  if(!activeChat) return;
  const id=activeChat.id;
  messageChannel=db.channel("private-chat-"+id)
   .on("postgres_changes",{event:"*",schema:"public",table:"bridge2_messages",filter:"chat_id=eq."+id},async(payload)=>{
    if(payload.eventType==="INSERT"&&payload.new.sender_id!==currentUser.id){
-    playNotificationSound();
-    if(document.hidden&&Notification.permission==="granted") new Notification("Nuevo mensaje",{body:payload.new.content?payload.new.content.substring(0,100):"Multimedia"});
+    playSound();
+    if(document.hidden&&Notification.permission==="granted"){
+     try{
+      const {data}=await db.from("bridge2_profiles").select("display_name").eq("id",payload.new.sender_id).maybeSingle();
+      new Notification(data?.display_name||"Nuevo mensaje",{body:(payload.new.content||"").substring(0,100)});
+     }catch(e){}
+    }
    }
    refreshMessages();
   }).subscribe();
 }
 
 async function sendMessage(e){
- e.preventDefault();requestNotificationPermission();
+ e.preventDefault();
  if(activeSpace) return sendSpaceMessage();
- if(!activeChat){notify("Abre una conversación primero.");return;}
+ if(!activeChat){notify("Abre una conversación");return;}
  const input=$("messageInput"),plain=input.value.trim();
  if(!plain) return;
- const content=replyDraft?"↪ "+replyDraft.sender+": "+replyDraft.content.slice(0,140)+"\n"+plain:plain;
- input.disabled=true;$("sendButton").disabled=true;
+ input.disabled=true;
+ $("sendButton").disabled=true;
  try{
-  await db.from("bridge2_messages").insert({chat_id:activeChat.id,sender_id:currentUser.id,content,message_type:"text"});
-  input.value="";input.style.height="44px";cancelReply();await refreshMessages(true);
- }catch(e){notify("Error: "+e.message);}finally{input.disabled=false;$("sendButton").disabled=false;input.focus();}
+  const insertData={chat_id:activeChat.id,sender_id:currentUser.id,content:plain,message_type:"text"};
+  if(replyDraft){
+   insertData.reply_to_id=replyDraft.id;
+   insertData.reply_to_content=(replyDraft.content||"").slice(0,100);
+   insertData.reply_to_sender=replyDraft.sender;
+  }
+  await db.from("bridge2_messages").insert(insertData);
+  input.value="";
+  input.style.height="44px";
+  cancelReply();
+  await refreshMessages(true);
+ }catch(e){notify("Error: "+e.message);}
+ finally{
+  input.disabled=false;
+  $("sendButton").disabled=false;
+  input.focus();
+ }
 }
 
-// --- MULTIMEDIA: IMÁGENES Y VOZ ---
+// Multimedia
 function handleImageUpload(input){
- const file=input.files[0];if(!file||!activeChat) return;
- if(file.size>2*1024*1024) return notify("La imagen debe pesar menos de 2MB");
+ const file=input.files[0];
+ if(!file||!activeChat) return;
+ if(file.size>3*1024*1024) return notify("Máximo 3MB");
  const reader=new FileReader();
  reader.onload=async(e)=>{
-  const base64=e.target.result;
-  $("messageInput").disabled=true;
   try{
-   await db.from("bridge2_messages").insert({chat_id:activeChat.id,sender_id:currentUser.id,content:base64,message_type:"image"});
+   await db.from("bridge2_messages").insert({chat_id:activeChat.id,sender_id:currentUser.id,content:e.target.result,message_type:"image"});
    await refreshMessages(true);
   }catch(e){notify("Error al enviar imagen");}
-  finally{$("messageInput").disabled=false;input.value="";}
+  finally{input.value="";}
+ };
+ reader.readAsDataURL(file);
+}
+
+function handleFileUpload(input){
+ const file=input.files[0];
+ if(!file||!activeChat) return;
+ if(file.size>5*1024*1024) return notify("Máximo 5MB");
+ const reader=new FileReader();
+ reader.onload=async(e)=>{
+  try{
+   await db.from("bridge2_messages").insert({chat_id:activeChat.id,sender_id:currentUser.id,content:e.target.result,message_type:"file",file_name:file.name});
+   await refreshMessages(true);
+  }catch(e){notify("Error al enviar archivo");}
+  finally{input.value="";}
  };
  reader.readAsDataURL(file);
 }
@@ -657,26 +902,27 @@ async function startRecording(){
    const blob=new Blob(audioChunks,{type:'audio/webm'});
    const reader=new FileReader();
    reader.onloadend=async()=>{
-    const base64=reader.result;
     try{
-     await db.from("bridge2_messages").insert({chat_id:activeChat.id,sender_id:currentUser.id,content:base64,message_type:"voice"});
+     await db.from("bridge2_messages").insert({chat_id:activeChat.id,sender_id:currentUser.id,content:reader.result,message_type:"voice"});
      await refreshMessages(true);
     }catch(e){notify("Error al enviar voz");}
    };
    reader.readAsDataURL(blob);
    stream.getTracks().forEach(t=>t.stop());
-   $("recordingIndicator").style.display="none";
+   $("recordingIndicator").classList.remove("show");
   };
   mediaRecorder.start();
-  $("recordingIndicator").style.display="inline";
+  $("recordingIndicator").classList.add("show");
  }catch(e){notify("Permiso de micrófono denegado");}
 }
-
 function stopRecording(){if(mediaRecorder&&mediaRecorder.state!=="inactive") mediaRecorder.stop();}
 
+// Acciones
 async function editMessage(m){
- const next=prompt("Editar:",m.content||"");if(next===null||!next.trim()) return;
- await db.from("bridge2_messages").update({content:next.trim()}).eq("id",m.id).eq("sender_id",currentUser.id);
+ if(!m) return;
+ const next=prompt("Editar:",m.content||"");
+ if(next===null||!next.trim()) return;
+ await db.from("bridge2_messages").update({content:next.trim(),edited:true,edited_at:new Date().toISOString()}).eq("id",m.id).eq("sender_id",currentUser.id);
  refreshMessages();
 }
 
@@ -688,206 +934,394 @@ async function toggleReaction(messageId,emoji){
 }
 
 function askDelete(m,mine){
+ if(!m) return;
  if(!confirm(mine?"¿Eliminar para todos?":"¿Borrar para ti?")) return;
  if(mine) db.from("bridge2_messages").update({deleted_for_everyone:true,content:""}).eq("id",m.id);
  else db.from("bridge2_message_deletions").upsert({message_id:m.id,user_id:currentUser.id},{onConflict:"message_id,user_id"});
  refreshMessages();
 }
 
+function copyMessage(id){
+ const m=window.msgById?.[id];
+ if(!m) return;
+ navigator.clipboard.writeText(m.content||"").then(()=>notify("Copiado")).catch(()=>notify("No se pudo copiar"));
+}
+
 function startReply(m,sender){
+ if(!m) return;
  replyDraft={id:m.id,sender,content:m.content||""};
  $("replyName").textContent="Respondiendo a "+sender;
- $("replyText").textContent=replyDraft.content.slice(0,150);
- $("replyPreview").classList.add("show");$("messageInput").focus();
+ $("replyText").textContent=(m.content||"").slice(0,150);
+ $("replyPreview").classList.add("show");
+ $("messageInput").focus();
 }
 function cancelReply(){replyDraft=null;$("replyPreview").classList.remove("show");}
 
-function toggleEmojiPanel(kind){
- const panel=$("emojiPanel");
- if(panel.classList.contains("show")){panel.classList.remove("show");return;}
- panel.innerHTML="";
- ["😀","😂","😍","👍","🔥","❤️","🎉","👏"].forEach(sym=>{
-  const b=document.createElement("button");b.textContent=sym;
-  b.onclick=()=>{$("messageInput").value+=sym;panel.classList.remove("show");};
-  panel.append(b);
- });
- panel.classList.add("show");
+async function saveMessage(messageId){
+ const {error}=await db.from("bridge2_saved_messages").upsert({user_id:currentUser.id,message_id:messageId},{onConflict:"user_id,message_id"});
+ if(error) return notify("Error: "+error.message);
+ notify("Guardado");
 }
 
-function toggleChatSearch(){$("chatSearch").classList.toggle("show");if($("chatSearch").classList.contains("show"))$("messageSearchInput").focus();else filterChatMessages("");}
-function filterChatMessages(v){const term=(v||"").toLowerCase();document.querySelectorAll("#messages .message").forEach(el=>{el.style.display=!term||(el.textContent||"").toLowerCase().includes(term)?"":"none";});}
+function toggleChatSearch(){
+ $("chatSearch").classList.toggle("show");
+ if($("chatSearch").classList.contains("show")) $("messageSearchInput").focus();
+ else filterChatMessages("");
+}
+function filterChatMessages(v){
+ const term=(v||"").toLowerCase();
+ document.querySelectorAll("#messages .message").forEach(el=>{
+  el.style.display=!term||(el.textContent||"").toLowerCase().includes(term)?"":"none";
+ });
+}
 
-// --- GRUPOS/CANALES (Simplificado para espacio) ---
+// ============ CONTACTOS ============
+async function loadContacts(){
+ const box=$("contactsList");
+ if(!box) return;
+ try{
+  const {data,error}=await db.from("bridge2_profiles").select("id,display_name,username,bio").neq("id",currentUser.id).order("display_name").limit(100);
+  if(error){box.innerHTML='<div class="empty-list">Error</div>';return;}
+  if(!data?.length){box.innerHTML='<div class="empty-list">Sin contactos aún.</div>';return;}
+  box.innerHTML="";
+  data.forEach(p=>{
+   const row=document.createElement("div");
+   row.className="admin-user-row";
+   row.innerHTML=`<div class="avatar"><span>${initials(p.display_name)}</span></div><div class="user-details"><strong>${esc(p.display_name)}</strong><small>@${esc(p.username||"")} · ${esc((p.bio||"Sin bio").slice(0,50))}</small></div>`;
+   const b=document.createElement("button");
+   b.className="icon-btn";
+   b.innerHTML=icon('chat');
+   b.onclick=()=>{navTo('chats');createPrivateChat(p);};
+   row.append(b);
+   box.append(row);
+  });
+ }catch(e){box.innerHTML='<div class="empty-list">Error cargando contactos</div>';}
+}
+
+// ============ ESPACIOS ============
 async function loadSpaces(){
  if(!currentUser) return;
- const {data:members}=await db.from("bridge2_space_members").select("space_id").eq("user_id",currentUser.id);
- const ids=[...new Set((members||[]).map(x=>x.space_id))];
- if(!ids.length){$("groupsGrid").innerHTML='<div class="empty-list">Sin grupos</div>';$("channelsGrid").innerHTML='<div class="empty-list">Sin canales</div>';return;}
- const {data:spaces}=await db.from("bridge2_spaces").select("*").in("id",ids);
- renderSpaces((spaces||[]).filter(x=>x.space_type==="group"),$("groupsGrid"));
- renderSpaces((spaces||[]).filter(x=>x.space_type==="channel"),$("channelsGrid"));
+ try{
+  const {data:members}=await db.from("bridge2_space_members").select("space_id").eq("user_id",currentUser.id);
+  const ids=[...new Set((members||[]).map(x=>x.space_id))];
+  if(!ids.length){
+   $("groupsGrid").innerHTML='<div class="empty-list">Sin grupos</div>';
+   $("channelsGrid").innerHTML='<div class="empty-list">Sin canales</div>';
+   return;
+  }
+  const {data:spaces}=await db.from("bridge2_spaces").select("*").in("id",ids);
+  renderSpaces((spaces||[]).filter(x=>x.space_type==="group"),$("groupsGrid"));
+  renderSpaces((spaces||[]).filter(x=>x.space_type==="channel"),$("channelsGrid"));
+ }catch(e){console.warn(e);}
 }
 function renderSpaces(list,box){
  box.innerHTML="";
+ if(!list.length){box.innerHTML='<div class="empty-list">Sin espacios</div>';return;}
  list.forEach(s=>{
-  const c=document.createElement("div");c.className="space-card";c.onclick=()=>openSpace(s);
-  c.innerHTML=`<strong>${esc(s.title)}</strong><small>${s.space_type==="channel"?"Canal":"Grupo"}</small><p>${esc(s.description||"")}</p>`;
+  const c=document.createElement("div");
+  c.className="space-card";
+  c.onclick=()=>openSpace(s);
+  c.innerHTML=`<strong>${icon(s.space_type==="channel"?"campaign":"groups")}${esc(s.title)}</strong><small>${icon(s.visibility==="public"?"public":"lock")} ${s.visibility==="public"?"Público":"Privado"}</small><p>${esc(s.description||"")}</p>`;
   box.append(c);
  });
 }
-function createSpace(type){$("spaceModalTitle").textContent=type==="group"?"Crear grupo":"Crear canal";$("spaceModal").dataset.type=type;openModal("spaceModal");}
-async function submitCreateSpace(){
- const title=$("spaceName").value.trim(),desc=$("spaceDescription").value.trim(),type=$("spaceModal").dataset.type;
- if(!title) return notify("Nombre requerido");
- const {data,error}=await db.rpc("bridge2_create_space",{p_title:title,p_type:type,p_visibility:"public",p_description:desc});
- if(error) return notify("Error: "+error.message);
- closeModal("spaceModal");notify("Creado");loadSpaces();
+function createSpace(type){
+ $("spaceModalTitle").textContent=type==="group"?"Crear grupo":"Crear canal";
+ $("spaceModal").dataset.type=type;
+ $("spaceName").value="";
+ $("spaceDescription").value="";
+ openModal("spaceModal");
 }
-function joinSpacePrompt(){openModal("joinModal");}
-async function submitJoinSpace(){
- const id=$("joinSpaceId").value.trim(),code=$("joinInviteCode").value.trim();
- if(!id) return notify("ID requerido");
- const {error}=await db.rpc("bridge2_join_space",{p_space_id:id,p_invite_code:code||null});
+async function submitCreateSpace(){
+ const title=$("spaceName").value.trim();
+ if(!title) return notify("Nombre requerido");
+ const {error}=await db.rpc("bridge2_create_space",{
+  p_title:title,
+  p_type:$("spaceModal").dataset.type,
+  p_visibility:$("spaceVisibility").value,
+  p_description:$("spaceDescription").value.trim()
+ });
  if(error) return notify("Error: "+error.message);
- closeModal("joinModal");notify("Unido");loadSpaces();
+ closeModal("spaceModal");
+ notify("Creado");
+ loadSpaces();
+}
+function joinSpacePrompt(){
+ $("joinSpaceId").value="";
+ $("joinInviteCode").value="";
+ openModal("joinModal");
+}
+async function submitJoinSpace(){
+ const id=$("joinSpaceId").value.trim();
+ if(!id) return notify("ID requerido");
+ const {error}=await db.rpc("bridge2_join_space",{p_space_id:id,p_invite_code:$("joinInviteCode").value.trim()||null});
+ if(error) return notify("Error: "+error.message);
+ closeModal("joinModal");
+ notify("Unido");
+ loadSpaces();
 }
 async function openSpace(space){
- stopRealtime();requestNotificationPermission();
- activeChat=null;activePerson=null;activeSpace=space;activeSpaceType=space.space_type;
- showPage("chats");$("app").classList.add("chat-open");$("backBtn").style.display="block";
- $("chatTitle").textContent=space.title;$("chatSubtitle").textContent=space.space_type==="channel"?"Canal":"Grupo";
- avatar($("chatAvatar"),space.title);$("spaceMenuBtn").style.display="block";
+ stopRealtime();
+ activeChat=null;
+ activePerson=null;
+ activeSpace=space;
+ 
+ $("chatTitle").textContent=space.title;
+ $("chatSubtitle").textContent=space.space_type==="channel"?"Canal":"Grupo";
+ $("chatAvatar").querySelector('span').textContent=initials(space.title);
+ $("app").classList.add("chat-open");
+ $("backBtn").style.display="flex";
  $("messageInput").placeholder=space.space_type==="channel"?"Publicar...":"Escribe al grupo...";
+ 
+ currentPage="chats";
+ document.querySelectorAll(".nav-btn").forEach(btn=>btn.classList.toggle("active",btn.dataset.page==="chats"));
+ const pages=["chats","contacts","groups","channels","stories","saved","calls","settings"];
+ pages.forEach(p=>{
+  const panel=$("page"+p.charAt(0).toUpperCase()+p.slice(1));
+  if(panel) panel.classList.toggle("active",p==="chats");
+ });
+ 
  await loadSpaceMessages(true);
  spaceChannel=db.channel("space-"+space.id).on("postgres_changes",{event:"*",schema:"public",table:"bridge2_space_messages",filter:"space_id=eq."+space.id},()=>{if(activeSpace?.id===space.id)loadSpaceMessages();}).subscribe();
 }
 async function loadSpaceMessages(forceBottom=true){
  if(!activeSpace) return;
  const box=$("messages"),spaceId=activeSpace.id;
- const {data:messages}=await db.from("bridge2_space_messages").select("*").eq("space_id",spaceId).order("created_at",{ascending:true}).limit(300);
- if(!messages?.length){box.innerHTML='<div class="welcome"><h2>'+esc(activeSpace.title)+'</h2><p>Sin mensajes aún.</p></div>';return;}
- const ids=[...new Set(messages.map(m=>m.sender_id))];
- const {data:profiles}=await db.from("bridge2_profiles").select("id,display_name").in("id",ids);
- const names={};(profiles||[]).forEach(p=>names[p.id]=p.display_name);
- box.innerHTML="";
- messages.forEach(m=>{
-  const mine=m.sender_id===currentUser.id;
-  const item=document.createElement("div");item.className="message"+(mine?" mine":"");
-  item.innerHTML=`<div class="message-author">${mine?"Tú":(names[m.sender_id]||"Usuario")}</div><div class="message-text">${esc(m.content||"")}</div><div class="message-meta">${formatTime(m.created_at)}</div>`;
-  box.append(item);
- });
- if(forceBottom) box.scrollTop=box.scrollHeight;
+ try{
+  const {data:messages}=await db.from("bridge2_space_messages").select("*").eq("space_id",spaceId).order("created_at",{ascending:true}).limit(300);
+  if(!messages?.length){
+   box.innerHTML='<div class="welcome"><h2>'+esc(activeSpace.title)+'</h2><p>Sin mensajes aún.</p></div>';
+   return;
+  }
+  const ids=[...new Set(messages.map(m=>m.sender_id))];
+  const {data:profiles}=await db.from("bridge2_profiles").select("id,display_name").in("id",ids);
+  const names={};(profiles||[]).forEach(p=>names[p.id]=p.display_name);
+  box.innerHTML="";
+  messages.forEach(m=>{
+   const mine=m.sender_id===currentUser.id;
+   const item=document.createElement("div");
+   item.className="message"+(mine?" mine":"");
+   item.innerHTML=`<div class="message-author">${mine?"Tú":(names[m.sender_id]||"Usuario")}</div><div class="message-text">${renderMarkdown(m.content||"")}</div><div class="message-meta">${formatTime(m.created_at)}</div>`;
+   box.append(item);
+  });
+  if(forceBottom) box.scrollTop=box.scrollHeight;
+ }catch(e){console.warn(e);}
 }
 async function sendSpaceMessage(){
- const input=$("messageInput"),content=input.value.trim();if(!content||!activeSpace) return;
+ const input=$("messageInput"),content=input.value.trim();
+ if(!content||!activeSpace) return;
  await db.from("bridge2_space_messages").insert({space_id:activeSpace.id,sender_id:currentUser.id,content,message_type:"text"});
- input.value="";await loadSpaceMessages(true);
+ input.value="";
+ await loadSpaceMessages(true);
 }
-function spaceMenu(){if(!activeSpace) return;if(confirm("¿Salir del espacio?")){db.from("bridge2_space_members").delete().eq("space_id",activeSpace.id).eq("user_id",currentUser.id);stopRealtime();activeSpace=null;showPage("groups");loadSpaces();}}
 
-// --- GUARDADOS Y NOTIFICACIONES ---
+// ============ GUARDADOS ============
 async function loadSavedMessages(){
- const box=$("savedList");if(!box||!currentUser) return;
- const {data}=await db.from("bridge2_saved_messages").select("message_id").eq("user_id",currentUser.id).order("created_at",{ascending:false});
- if(!data?.length){box.innerHTML='<div class="empty-list">Sin guardados</div>';return;}
- const ids=data.map(x=>x.message_id);
- const {data:msgs}=await db.from("bridge2_messages").select("id,content,created_at").in("id",ids);
- box.innerHTML="";
- (data||[]).forEach(s=>{
-  const m=(msgs||[]).find(x=>x.id===s.message_id);if(!m) return;
-  const c=document.createElement("div");c.className="admin-card";
-  c.innerHTML=`<p>${esc(m.content||"")}</p><small>${formatTime(m.created_at)}</small>`;
-  const b=document.createElement("button");b.className="secondary-btn";b.textContent="Quitar";
-  b.onclick=async()=>{await db.from("bridge2_saved_messages").delete().eq("message_id",m.id);loadSavedMessages();};
-  c.append(b);box.append(c);
- });
+ const box=$("savedList");
+ if(!box||!currentUser) return;
+ try{
+  const {data}=await db.from("bridge2_saved_messages").select("message_id").eq("user_id",currentUser.id).order("created_at",{ascending:false});
+  if(!data?.length){box.innerHTML='<div class="empty-list">Sin guardados</div>';return;}
+  const ids=data.map(x=>x.message_id);
+  const {data:msgs}=await db.from("bridge2_messages").select("id,content,created_at").in("id",ids);
+  box.innerHTML="";
+  (data||[]).forEach(s=>{
+   const m=(msgs||[]).find(x=>x.id===s.message_id);
+   if(!m) return;
+   const c=document.createElement("div");
+   c.className="admin-card";
+   c.innerHTML=`<p>${renderMarkdown(m.content||"")}</p><small>${formatTime(m.created_at)}</small>`;
+   const b=document.createElement("button");
+   b.className="secondary-btn";
+   b.innerHTML=icon('delete')+'Quitar';
+   b.onclick=async()=>{await db.from("bridge2_saved_messages").delete().eq("message_id",m.id);loadSavedMessages();};
+   c.append(b);
+   box.append(c);
+  });
+ }catch(e){box.innerHTML='<div class="empty-list">Error</div>';}
 }
 
+// ============ NOTIFICACIONES ============
 async function loadNotifications(){
  if(!currentUser) return;
- const {data}=await db.from("bridge_chat_notifications").select("*").eq("user_id",currentUser.id).order("created_at",{ascending:false}).limit(40);
- const items=data||[];
- const count=items.filter(x=>!x.is_read).length;
- $("bellCount").textContent=count>99?"99+":count;$("bellCount").style.display=count?"block":"none";
- $("sideUnread").textContent=count?"("+count+")":"";
- if($("notificationsModal").classList.contains("show")){
-  const box=$("notificationsList");box.innerHTML="";
-  if(!items.length) box.innerHTML='<div class="empty-list">Sin notificaciones</div>';
-  items.forEach(n=>{
-   const row=document.createElement("div");row.className="notice-item"+(!n.is_read?" unread":"");
-   row.innerHTML=`<strong>${esc(n.title||"Aviso")}</strong><p>${esc(n.message||"")}</p><small>${formatTime(n.created_at)}</small>`;
-   row.onclick=async()=>{await db.from("bridge_chat_notifications").update({is_read:true}).eq("id",n.id);loadNotifications();};
-   box.append(row);
-  });
- }
+ try{
+  const {data}=await db.from("bridge_chat_notifications").select("*").eq("user_id",currentUser.id).order("created_at",{ascending:false}).limit(40);
+  const items=data||[];
+  const count=items.filter(x=>!x.is_read).length;
+  const bc=$("bellCount");
+  if(bc){bc.textContent=count>99?"99+":count;bc.style.display=count?"block":"none";}
+  $("sideUnread").textContent=count?"("+count+")":"";
+  if($("notificationsModal").classList.contains("show")){
+   const box=$("notificationsList");
+   box.innerHTML="";
+   if(!items.length){box.innerHTML='<div class="empty-list">Sin notificaciones</div>';return;}
+   items.forEach(n=>{
+    const row=document.createElement("div");
+    row.className="notice-item"+(!n.is_read?" unread":"");
+    row.innerHTML=`<strong>${icon('notifications')}${esc(n.title||"Aviso")}</strong><p>${esc(n.message||"")}</p><small>${formatTime(n.created_at)}</small>`;
+    row.onclick=async()=>{await db.from("bridge_chat_notifications").update({is_read:true}).eq("id",n.id);loadNotifications();};
+    box.append(row);
+   });
+  }
+ }catch(e){console.warn(e);}
 }
 async function openNotifications(){openModal("notificationsModal");await loadNotifications();}
 async function markAllRead(){
- const {data}=await db.from("bridge_chat_notifications").select("id").eq("user_id",currentUser.id).eq("is_read",false);
- if(data?.length){await db.from("bridge_chat_notifications").update({is_read:true}).in("id",data.map(x=>x.id));}
- loadNotifications();notify("Marcadas como leídas");
+ try{
+  const {data}=await db.from("bridge_chat_notifications").select("id").eq("user_id",currentUser.id).eq("is_read",false);
+  if(data?.length) await db.from("bridge_chat_notifications").update({is_read:true}).in("id",data.map(x=>x.id));
+  loadNotifications();
+  notify("Marcadas como leídas");
+ }catch(e){notify("Error");}
 }
 
-// --- ADMIN ---
-function openAdmin(){if(!isAdmin) return notify("Acceso reservado");openModal("adminModal");showAdminTab("users");}
+// ============ AJUSTES ============
+function renderSettings(){
+ const box=$("settingsList");
+ if(!box) return;
+ box.innerHTML=`
+  <div class="admin-card">
+   <strong>${icon('person')} Mi cuenta</strong>
+   <p>${esc(myProfile?.display_name||"")} · @${esc(myProfile?.username||"")}</p>
+   <div class="admin-card-actions"><button class="secondary-btn" onclick="openProfile()">${icon('edit')}Editar perfil</button></div>
+  </div>
+  <div class="admin-card">
+   <strong>${icon('palette')} Apariencia</strong>
+   <div class="admin-card-actions">
+    <button class="secondary-btn" onclick="setTheme('dark')">${icon('dark_mode')}Oscuro</button>
+    <button class="secondary-btn" onclick="setTheme('light')">${icon('light_mode')}Claro</button>
+   </div>
+  </div>
+  <div class="admin-card">
+   <strong>${icon('info')} Acerca de</strong>
+   <p>BRIDGE CHAT · Build 2026-12-04</p>
+  </div>
+ `;
+}
+
+// ============ ADMIN ============
+function openAdmin(){
+ if(!isAdmin) return notify("Acceso reservado");
+ openModal("adminModal");
+ showAdminTab("users");
+}
 function showAdminTab(tab){
- currentAdminTab=tab;
- $("adminUsers").style.display=tab==="users"?"block":"none";
- $("adminNotices").style.display=tab==="notices"?"block":"none";
- $("tabUsers").classList.toggle("selected",tab==="users");
- $("tabNotices").classList.toggle("selected",tab==="notices");
+ ["users","notices"].forEach(k=>{
+  const el=$("admin"+k.charAt(0).toUpperCase()+k.slice(1));
+  if(el) el.style.display=k===tab?"block":"none";
+  const t=$("tab"+k.charAt(0).toUpperCase()+k.slice(1));
+  if(t) t.classList.toggle("selected",k===tab);
+ });
  if(tab==="users") loadAdminUsers();
  if(tab==="notices") loadAdminNotices();
 }
 async function loadAdminUsers(){
- const box=$("adminUsersList");box.innerHTML="Cargando...";
- const {data}=await db.from("bridge2_profiles").select("id,display_name,username").order("display_name").limit(500);
- adminUsersCache=data||[];renderAdminUsers(adminUsersCache);
+ const box=$("adminUsersList");
+ box.innerHTML="Cargando...";
+ try{
+  const {data}=await db.from("bridge2_profiles").select("id,display_name,username").order("display_name").limit(500);
+  adminUsersCache=data||[];
+  renderAdminUsers(adminUsersCache);
+ }catch(e){box.innerHTML="Error";}
 }
 function renderAdminUsers(users){
- const box=$("adminUsersList");box.innerHTML="";
+ const box=$("adminUsersList");
+ box.innerHTML="";
  users.forEach(p=>{
-  const row=document.createElement("div");row.className="admin-user-row";
-  row.innerHTML=`<div class="avatar">${initials(p.display_name)}</div><div class="user-details"><strong>${esc(p.display_name)}</strong><small>@${esc(p.username||"")} · ${p.id}</small></div>`;
+  const row=document.createElement("div");
+  row.className="admin-user-row";
+  row.innerHTML=`<div class="avatar"><span>${initials(p.display_name)}</span></div><div class="user-details"><strong>${esc(p.display_name)}</strong><small>@${esc(p.username||"")} · ${p.id}</small></div>`;
   if(p.id!==ADMIN_ID&&p.id!==currentUser.id){
-   const b=document.createElement("button");b.className="secondary-btn danger-btn";b.textContent="Bloquear";
+   const b=document.createElement("button");
+   b.className="secondary-btn danger-btn";
+   b.innerHTML=icon('block')+'Bloquear';
    b.onclick=async()=>{await db.from("bridge2_admin_blocks").insert({user_id:p.id,blocked_by:currentUser.id,reason:"Admin"});notify("Bloqueado");loadAdminUsers();};
    row.append(b);
   }
   box.append(row);
  });
 }
-function filterAdminUsers(v){const t=v.trim().toLowerCase();renderAdminUsers(adminUsersCache.filter(p=>(p.display_name||"").toLowerCase().includes(t)||(p.username||"").toLowerCase().includes(t)));}
+function filterAdminUsers(v){
+ const t=v.trim().toLowerCase();
+ renderAdminUsers(adminUsersCache.filter(p=>(p.display_name||"").toLowerCase().includes(t)||(p.username||"").toLowerCase().includes(t)));
+}
 async function sendGlobalNotice(){
  const title=$("noticeTitle").value.trim(),message=$("noticeMessage").value.trim();
  if(!title||!message) return notify("Completa los campos");
  await db.from("bridge_ads_notifications").insert({title,message,body:message,is_active:true,created_by:currentUser.id});
- $("noticeTitle").value="";$("noticeMessage").value="";notify("Aviso publicado");loadAdminNotices();
+ $("noticeTitle").value="";
+ $("noticeMessage").value="";
+ notify("Aviso publicado");
+ loadAdminNotices();
 }
 async function loadAdminNotices(){
- const box=$("noticeAdminList");box.innerHTML="Cargando...";
- const {data}=await db.from("bridge_ads_notifications").select("*").order("created_at",{ascending:false}).limit(50);
- box.innerHTML="";
- (data||[]).forEach(n=>{
-  const c=document.createElement("div");c.className="admin-card";
-  c.innerHTML=`<strong>${esc(n.title)}</strong><p>${esc(n.message||"")}</p><small>${formatTime(n.created_at)}</small>`;
-  const b=document.createElement("button");b.className="secondary-btn danger-btn";b.textContent="Eliminar";
-  b.onclick=async()=>{await db.from("bridge_ads_notifications").delete().eq("id",n.id);loadAdminNotices();};
-  c.append(b);box.append(c);
- });
+ const box=$("noticeAdminList");
+ box.innerHTML="Cargando...";
+ try{
+  const {data}=await db.from("bridge_ads_notifications").select("*").order("created_at",{ascending:false}).limit(50);
+  box.innerHTML="";
+  (data||[]).forEach(n=>{
+   const c=document.createElement("div");
+   c.className="admin-card";
+   c.innerHTML=`<strong>${esc(n.title)}</strong><p>${esc(n.message||"")}</p><small>${formatTime(n.created_at)}</small>`;
+   const b=document.createElement("button");
+   b.className="secondary-btn danger-btn";
+   b.innerHTML=icon('delete')+'Eliminar';
+   b.onclick=async()=>{await db.from("bridge_ads_notifications").delete().eq("id",n.id);loadAdminNotices();};
+   c.append(b);
+   box.append(c);
+  });
+ }catch(e){box.innerHTML="Error";}
 }
 
-// --- UTILIDADES ---
-function safeExit(){notify("Cierre de sesión desactivado en esta versión.");}
+// ============ EMOJIS ============
+function toggleEmojiPanel(){
+ const panel=$("emojiPanel");
+ if(panel.classList.contains("show")){panel.classList.remove("show");return;}
+ panel.innerHTML="";
+ ["😀","😂","😍","👍","🔥","❤️","🎉","👏","😎","🥳","😭","🤔","🙏","💯","✨","🚀","🌹","⭐","🎁","💎"].forEach(sym=>{
+  const b=document.createElement("button");
+  b.textContent=sym;
+  b.onclick=()=>{$("messageInput").value+=sym;panel.classList.remove("show");$("messageInput").focus();};
+  panel.append(b);
+ });
+ panel.classList.add("show");
+}
+
+// ============ UTILS ============
+function safeExit(){notify("Cierre desactivado en esta versión");}
+
 function adjustAndroidViewport(){
- const v=window.visualViewport;if(!v) return;
- function update(){if(innerWidth<=700){document.documentElement.style.setProperty("--vv-height",v.height+"px");document.documentElement.style.setProperty("--vv-top",v.offsetTop+"px");}}
- v.addEventListener("resize",update);v.addEventListener("scroll",update);window.addEventListener("resize",update);update();
+ const v=window.visualViewport;
+ if(!v) return;
+ function update(){
+  if(innerWidth<=700){
+   document.documentElement.style.setProperty("--vv-height",v.height+"px");
+   document.documentElement.style.setProperty("--vv-top",v.offsetTop+"px");
+  }
+ }
+ v.addEventListener("resize",update);
+ v.addEventListener("scroll",update);
+ window.addEventListener("resize",update);
+ update();
 }
 adjustAndroidViewport();
-document.addEventListener("click",e=>{if(!e.target.closest(".composer-tools")&&!e.target.closest("#emojiPanel")) $("emojiPanel")?.classList.remove("show");});
-document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"){if(activeChat) refreshMessages();if(activeSpace) loadSpaceMessages();loadNotifications();}});
-window.addEventListener("online",()=>{notify("Conexión recuperada");refreshCurrent();});
+
+document.addEventListener("click",e=>{
+ if(!e.target.closest(".composer-tools")&&!e.target.closest("#emojiPanel")){
+  $("emojiPanel")?.classList.remove("show");
+ }
+});
+
+document.addEventListener("visibilitychange",()=>{
+ if(document.visibilityState==="visible"){
+  if(activeChat) refreshMessages();
+  if(activeSpace) loadSpaceMessages();
+  loadNotifications();
+ }
+});
+
+window.addEventListener("online",()=>notify("Conexión recuperada"));
 window.addEventListener("offline",()=>notify("Sin conexión"));
 
 startApp();
