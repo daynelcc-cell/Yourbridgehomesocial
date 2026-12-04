@@ -19,7 +19,7 @@ button,input,textarea,select{font:inherit}button{cursor:pointer}
 .logo{width:43px;height:43px;border-radius:14px;font-size:20px}.brand h1{font-size:16px;margin:0;letter-spacing:1px}.brand small{display:block;color:var(--muted);font-size:9px;margin-top:4px;letter-spacing:2px}
 .profile{padding:14px 18px;display:flex;align-items:center;gap:11px;border-bottom:1px solid var(--line);flex-shrink:0}
 .avatar{width:43px;height:43px;border-radius:50%;display:grid;place-items:center;flex-shrink:0;background:linear-gradient(135deg,#d9bd73,#80652d);color:#151a20;font-weight:800;overflow:hidden}.avatar img{width:100%;height:100%;object-fit:cover}
-.profile-info,.chat-info,.user-details{min-width:0;flex:1}.profile-info strong{display:block;font-size:12px;overflow:hidden;text-overflow:ellipsis}.profile-info small{color:var(--green);font-size:10px}.admin-lock-btn{width:42px;height:42px;min-width:42px;padding:0;display:grid;place-items:center;font-size:19px;color:var(--gold2);border-color:rgba(216,180,90,.55);box-shadow:0 0 12px rgba(216,180,90,.12)}
+.profile-info,.chat-info,.user-details{min-width:0;flex:1}.profile-info strong{display:block;font-size:12px;overflow:hidden;text-overflow:ellipsis}.profile-info small{color:var(--green);font-size:10px}
 .icon-btn{border:1px solid var(--line);background:var(--panel2);color:var(--gold2);border-radius:10px;padding:9px 11px;position:relative}
 .search-area{padding:14px;flex-shrink:0}.search-box{width:100%;border:1px solid var(--line);background:#0b1420;color:white;border-radius:12px;padding:13px;outline:none}.search-box:focus,.field:focus{border-color:var(--gold)}
 .section-title{padding:8px 17px 10px;color:var(--muted);font-size:10px;font-weight:700;letter-spacing:1.5px;flex-shrink:0}
@@ -33,10 +33,12 @@ button,input,textarea,select{font:inherit}button{cursor:pointer}
 .message{max-width:min(76%,550px);align-self:flex-start;background:#19293a;border:1px solid rgba(255,255,255,.045);border-radius:15px 15px 15px 4px;padding:11px 13px;position:relative;overflow-wrap:anywhere}.message.mine{align-self:flex-end;background:#263b42;border-color:rgba(216,180,90,.13);border-radius:15px 15px 4px 15px}
 .message-author{font-size:10px;color:var(--gold2);font-weight:700;margin-bottom:6px}.message-text{font-size:12px;line-height:1.65;white-space:pre-wrap}.message-meta{font-size:9px;color:#a6b4bd;text-align:right;margin-top:7px}.message-actions{display:flex;gap:5px;flex-wrap:wrap;margin-top:8px}.message-actions button{border:1px solid var(--line);background:rgba(0,0,0,.15);color:#e7d49e;border-radius:8px;font-size:10px;padding:5px 7px}.reaction-line{font-size:11px;color:var(--gold2);margin-top:5px}
 .composer{padding:14px 18px;border-top:1px solid var(--line);background:#101a26;display:flex;gap:10px;align-items:flex-end;flex-shrink:0;position:relative;z-index:5}.composer textarea{flex:1;min-width:0;resize:none;max-height:120px;min-height:44px;background:#0b1420;border:1px solid var(--line);color:white;border-radius:13px;padding:13px;outline:none;font-size:16px}
+.emoji-panel{position:absolute;left:12px;bottom:calc(100% + 8px);display:none;grid-template-columns:repeat(7,minmax(36px,1fr));gap:5px;padding:10px;background:#142334;border:1px solid rgba(216,180,90,.3);border-radius:14px;box-shadow:0 12px 35px #0009;max-width:min(360px,94vw);z-index:15}.emoji-panel.show{display:grid}.emoji-panel button{background:#0b1420;border:1px solid var(--line);border-radius:9px;min-height:39px;font-size:21px}.emoji-panel button:hover{border-color:var(--gold)}.composer-tools{display:flex;gap:6px;flex-shrink:0}.composer-tools .icon-btn{height:44px;min-width:42px;padding:7px;font-size:18px}
 .send-btn,.gold-btn{background:linear-gradient(135deg,var(--gold2),var(--gold));color:#111820;border:0;border-radius:12px;font-weight:800;padding:13px 18px}.send-btn{height:44px;min-width:48px;flex-shrink:0}.secondary-btn{background:#1b2b3d;color:var(--text);border:1px solid var(--line);padding:11px 14px;border-radius:11px}.danger-btn{background:#48282c!important;color:#ffd9d9!important;border:1px solid #774044!important}
 .overlay{position:fixed;inset:0;background:rgba(0,0,0,.78);display:none;align-items:center;justify-content:center;z-index:20;padding:16px}.overlay.show{display:flex}.modal{width:100%;max-width:470px;max-height:92dvh;overflow:auto;background:#132131;border:1px solid rgba(216,180,90,.25);border-radius:19px;padding:22px;box-shadow:0 20px 70px #0009}.modal h2{font-size:17px;margin:0 0 17px}.modal label{font-size:10px;color:var(--muted);display:block;margin:13px 0 6px}
 .modal input,.modal textarea,.modal select,.field{width:100%;background:#0b1420;color:white;border:1px solid var(--line);border-radius:10px;padding:12px;outline:none}.modal textarea{resize:vertical;min-height:80px}.modal-actions{display:flex;gap:9px;margin-top:18px}.modal-actions button{flex:1}
 .result-user{display:flex;align-items:center;gap:10px;padding:11px 5px;border-bottom:1px solid var(--line)}.result-user strong{font-size:12px}.result-user small{display:block;color:var(--muted);font-size:10px;margin-top:4px}
+.admin-fab{position:fixed;right:14px;top:14px;z-index:30;width:46px;height:46px;border-radius:14px;border:1px solid rgba(241,213,138,.55);background:linear-gradient(135deg,#f1d58a,#d8b45a);color:#111820;font-size:21px;font-weight:900;box-shadow:0 8px 26px #0008;display:none}.admin-fab:active{transform:scale(.96)}
 .status{position:fixed;left:50%;bottom:85px;transform:translateX(-50%);background:#263b42;color:white;padding:11px 16px;border-radius:10px;font-size:11px;z-index:70;display:none;max-width:90%;text-align:center}.status.show{display:block}
 .mobile-back{display:none}.admin-modal{max-width:850px;width:100%;max-height:94dvh}.admin-tabs{display:flex;gap:8px;margin:15px 0;flex-wrap:wrap}.admin-tabs button{flex:1;min-width:100px}.admin-tabs button.selected{border-color:var(--gold);color:var(--gold2)}.admin-list{max-height:61dvh;overflow:auto}.admin-card{background:#0d1926;border:1px solid var(--line);border-radius:12px;padding:13px;margin:9px 0}.admin-card strong{font-size:12px}.admin-card p{font-size:11px;line-height:1.7;color:#d4dce5;white-space:pre-wrap;overflow-wrap:anywhere}.admin-card small{font-size:10px;color:var(--muted);line-height:1.6}.admin-card-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.admin-card-actions button{font-size:10px;padding:9px 11px}.admin-user-row{display:flex;align-items:center;gap:10px;padding:12px 5px;border-bottom:1px solid var(--line)}.admin-user-row strong{font-size:11px}.admin-user-row small{display:block;color:var(--muted);font-size:9px;margin-top:4px;overflow-wrap:anywhere}.admin-search{margin-bottom:10px}.report-note{font-size:10px;color:var(--muted);line-height:1.7;margin-bottom:12px}
 .badge-count{position:absolute;right:-6px;top:-7px;background:#d85e5e;color:white;border-radius:20px;min-width:18px;height:18px;padding:2px 5px;font-size:9px;font-weight:800;display:none}
@@ -48,93 +50,26 @@ html,body{width:100%;height:100%;min-height:0;overflow:hidden;overscroll-behavio
 .sidebar{grid-column:1;grid-row:1;height:100%;min-height:0}.main{grid-column:1;grid-row:1;display:none;height:100%;min-height:0;flex-direction:column}.app.chat-open .sidebar{display:none}.app.chat-open .main{display:flex}.mobile-back{display:block}
 .brand{padding:13px 16px}.profile{padding:10px 16px}.search-area{padding:10px 14px}.chat-list{padding-bottom:10px}.topbar{min-height:62px;padding:9px 12px}.messages{flex:1 1 0;min-height:0;padding:16px 12px;overflow-y:auto}.composer{position:relative;z-index:5;flex:0 0 auto;width:100%;padding:10px 10px max(10px,env(safe-area-inset-bottom));background:#101a26}.composer textarea{min-width:0;max-height:100px;font-size:16px}.message{max-width:86%}.admin-modal{max-height:94dvh;padding:16px}.admin-list{max-height:65dvh}.ad-box{width:96%;gap:8px}.ad-box img{width:65px;height:62px}
 }
-
-
-/* CORRECCION REFORZADA: TEXTO DEL PANEL ADMIN EN MOVILES */
-#adminModal, #adminModal * {
-  box-sizing: border-box !important;
-  letter-spacing: 0 !important;
-  word-spacing: 0 !important;
-  text-indent: 0 !important;
-  text-transform: none;
-  font-kerning: auto !important;
-  font-variant-ligatures: none !important;
-  max-width: 100%;
-}
-#adminModal { width: min(850px, calc(100vw - 24px)); }
-#adminModal h2, #adminModal h3, #adminModal h4,
-#adminModal p, #adminModal strong, #adminModal small,
-#adminModal label, #adminModal span, #adminModal div,
-#adminModal input, #adminModal textarea, #adminModal select {
-  overflow-wrap: anywhere !important;
-  word-break: normal !important;
-  hyphens: none !important;
-  line-height: 1.5 !important;
-}
-#adminModal button {
-  white-space: normal !important;
-  overflow-wrap: anywhere !important;
-  word-break: normal !important;
-  line-height: 1.35 !important;
-  letter-spacing: 0 !important;
-  text-align: center;
-  min-width: 0 !important;
-  max-width: 100%;
-}
-#adminModal .admin-tabs,
-#adminModal .admin-card-actions,
-#adminModal .admin-user-row,
-#adminModal .modal-actions {
-  min-width: 0 !important;
-  max-width: 100% !important;
-}
-#adminModal .admin-card,
-#adminModal .admin-list,
-#adminModal .user-details,
-#adminModal .admin-card * {
-  min-width: 0 !important;
-  max-width: 100%;
-}
-#adminModal input, #adminModal textarea, #adminModal select {
-  display: block;
-  width: 100% !important;
-  min-width: 0 !important;
-  white-space: normal;
-  font-size: 14px !important;
-}
-#adminModal .admin-user-row { display: flex; flex-wrap: wrap; align-items: center; }
-#adminModal .admin-user-row .user-details { flex: 1 1 160px; overflow: hidden; }
-#adminModal .admin-user-row strong,
-#adminModal .admin-user-row small { display: block; white-space: normal !important; }
-@media (max-width:700px) {
-  #adminModal.overlay { padding: 6px !important; }
-  #adminModal .admin-modal { width: calc(100vw - 12px) !important; max-width: none !important; padding: 13px 10px !important; }
-  #adminModal .admin-tabs { display: grid !important; grid-template-columns: repeat(2,minmax(0,1fr)) !important; }
-  #adminModal .admin-tabs button { width: 100% !important; padding: 10px 5px !important; font-size: 12px !important; }
-  #adminModal .admin-card-actions { display: grid !important; grid-template-columns: repeat(2,minmax(0,1fr)) !important; }
-  #adminModal .admin-card-actions button { width: 100% !important; padding: 9px 5px !important; font-size: 11px !important; }
-  #adminModal .admin-list { overflow-x: hidden !important; }
-}
-
 </style>
 </head>
 <body>
 <div class="app" id="app">
 <aside class="sidebar">
  <div class="brand"><div class="logo">B</div><div><h1>BRIDGE CHAT</h1><small>YOUR BRIDGE HOME</small></div></div>
- <div class="profile"><div class="avatar" id="myAvatar">B</div><div class="profile-info"><strong id="myName">Conectando...</strong><small id="myStatus">● En línea</small></div><button class="icon-btn admin-lock-btn" id="adminOpenBtn" style="display:none" onclick="openAdmin()" title="Administración" aria-label="Abrir administración">🔒</button><button class="icon-btn" onclick="openProfile()" title="Editar perfil" aria-label="Editar perfil">⚙</button></div>
+ <div class="profile"><div class="avatar" id="myAvatar">B</div><div class="profile-info"><strong id="myName">Conectando...</strong><small>● En línea</small></div><button class="icon-btn" onclick="openProfile()" title="Editar perfil">⚙</button></div>
  <div class="search-area"><input class="search-box" id="userSearch" placeholder="Buscar personas..." oninput="searchUsers(this.value)"></div>
  <div id="searchResults"></div><div class="section-title">CONVERSACIONES</div>
  <div class="chat-list" id="chatList"><div class="empty-list">Cargando conversaciones...</div></div>
- <div class="sidebar-footer"><button class="secondary-btn" onclick="openNotifications()">🔔 Avisos <span id="sideUnread"></span></button><button class="secondary-btn" onclick="openProfile()">Mi perfil</button><button class="secondary-btn" onclick="logout()">Salir</button></div>
+ <div class="sidebar-footer"><button class="secondary-btn" onclick="openNotifications()">🔔 Avisos <span id="sideUnread"></span></button><button class="secondary-btn" onclick="openProfile()">Mi perfil</button><button class="secondary-btn" id="adminOpenBtn" style="display:none" onclick="openAdmin()">Administración</button><button class="secondary-btn" onclick="logout()">Salir</button></div>
 </aside>
 <main class="main">
  <header class="topbar"><button class="icon-btn mobile-back" onclick="backToList()">‹</button><div class="avatar" id="chatAvatar">B</div><div class="chat-heading"><strong id="chatTitle">BRIDGE CHAT</strong><small id="chatSubtitle">Tu puente para comunicarte</small></div><button class="icon-btn" onclick="openNotifications()" title="Notificaciones">🔔<span class="badge-count" id="bellCount">0</span></button><button class="icon-btn" onclick="refreshMessages()" title="Actualizar">↻</button></header>
  <div class="messages" id="messages"><div class="welcome"><div class="welcome-logo">B</div><h2>Bienvenido a BRIDGE CHAT</h2><p>Comunícate con personas de cualquier lugar. Busca un usuario y comienza una conversación privada.</p></div></div>
  <div id="adSlot"></div>
- <form class="composer" id="messageForm"><textarea id="messageInput" placeholder="Escribe un mensaje..." rows="1"></textarea><button class="send-btn" id="sendButton" type="submit">➤</button></form>
+ <form class="composer" id="messageForm"><div class="emoji-panel" id="emojiPanel"></div><div class="composer-tools"><button class="icon-btn" type="button" title="Emojis" onclick="toggleEmojiPanel('emoji')">😊</button><button class="icon-btn" type="button" title="Stickers" onclick="toggleEmojiPanel('sticker')">🧸</button></div><textarea id="messageInput" placeholder="Escribe un mensaje..." rows="1"></textarea><button class="send-btn" id="sendButton" type="submit">➤</button></form>
 </main>
 </div>
+<button class="admin-fab" id="adminFab" type="button" onclick="openAdmin()" aria-label="Abrir administración" title="Administración">🔒</button>
 
 <div class="overlay" id="profileModal"><div class="modal"><h2>Mi perfil</h2><label>Tu nombre</label><input id="profileName" maxlength="40" placeholder="Tu nombre"><label>Descripción</label><textarea id="profileBio" maxlength="180" placeholder="Cuéntales algo sobre ti..."></textarea><div class="modal-actions"><button class="secondary-btn" onclick="closeModal('profileModal')">Cancelar</button><button class="gold-btn" onclick="saveProfile()">Guardar</button></div></div></div>
 <div class="overlay" id="confirmModal"><div class="modal"><h2 id="confirmTitle">Confirmar</h2><p id="confirmText" style="font-size:12px;color:var(--muted);line-height:1.7"></p><div class="modal-actions"><button class="secondary-btn" onclick="closeModal('confirmModal')">Cancelar</button><button class="gold-btn" id="confirmAction">Aceptar</button></div></div></div>
@@ -199,7 +134,7 @@ async function ensureProfile(){
  }
  updateMyProfileUI();
 }
-function updateMyProfileUI(){$("myName").textContent=isAdmin?"🔒":(myProfile.display_name||"Usuario");$("myStatus").textContent=isAdmin?"Administración protegida":"● En línea";avatar($("myAvatar"),isAdmin?"🔒":myProfile.display_name);$("profileName").value=myProfile.display_name||"";$("profileBio").value=myProfile.bio||""}
+function updateMyProfileUI(){$("myName").textContent=myProfile.display_name||"Usuario";avatar($("myAvatar"),myProfile.display_name);$("profileName").value=myProfile.display_name||"";$("profileBio").value=myProfile.bio||""}
 function openProfile(){if(!myProfile)return;updateMyProfileUI();openModal("profileModal")}
 async function saveProfile(){
  const name=$("profileName").value.trim(),bio=$("profileBio").value.trim();if(!name){notify("Escribe tu nombre.");return}
@@ -207,9 +142,15 @@ async function saveProfile(){
  if(error){notify("No se pudo guardar: "+error.message);return}myProfile=data;updateMyProfileUI();closeModal("profileModal");notify("Perfil actualizado.")
 }
 async function checkAdmin(){
- isAdmin=false;$("adminOpenBtn").style.display="none";if(currentUser.id!==ADMIN_ID){updateMyProfileUI();return}
- const {data,error}=await db.rpc("bridge2_is_admin");if(error){console.error(error);updateMyProfileUI();return}
- isAdmin=data===true||data==="true";$("adminOpenBtn").style.display=isAdmin?"grid":"none";updateMyProfileUI();
+ isAdmin=false;
+ const allowedIdentity=!!currentUser&&String(currentUser.id).toLowerCase()===ADMIN_ID.toLowerCase();
+ $("adminOpenBtn").style.display=allowedIdentity?"block":"none";
+ $("adminFab").style.display=allowedIdentity?"grid":"none";
+ if(!allowedIdentity){console.warn("BRIDGE CHAT: sesión distinta de la identidad administradora",currentUser?.id);return}
+ const {data,error}=await db.rpc("bridge2_is_admin");
+ if(error){console.error("No se pudo verificar bridge2_is_admin:",error);notify("Cuenta administradora detectada, pero Supabase no confirmó el permiso: "+error.message);return}
+ isAdmin=data===true||data==="true";
+ if(!isAdmin)notify("La identidad coincide, pero bridge2_is_admin() no autorizó el panel. Revisa la función en Supabase.");
 }
 async function searchUsers(value){
  clearTimeout(searchTimer);const term=value.trim(),box=$("searchResults");if(term.length<2){box.innerHTML="";return}
@@ -272,6 +213,11 @@ async function refreshMessages(){
   });if(near)box.scrollTop=box.scrollHeight;else box.scrollTop=old;
  }catch(e){console.error(e);notify("Error actualizando mensajes: "+e.message)}finally{refreshing=false}
 }
+const EMOJI_SET=["😀","😃","😄","😁","😆","😅","😂","🤣","😊","😍","🥰","😘","😎","🤗","🤔","😴","😭","😡","🥳","😇","🙏","👏","👍","👎","❤️","🧡","💛","💚","💙","💜","💖","💕","💯","🔥","✨","🎉","🎊","🌹","🌸","☀️","🌙","⭐","🐱","🐶","🐼","🦋","🍀","🍕","☕","🚀","✈️","🏆","🎁","💎"];
+const STICKER_SET=["🥰💖","😂🤣","😍🌹","🤗❤️","😘💋","🥳🎉","🙏✨","👍🔥","😭💔","😎⭐","🐱💕","🐼🎀","🦋🌸","🌹❤️","🚀💫","🏆💯","☕😊","🎁🎊","💎✨","🤝🌍","🌞🌻","❤️‍🔥"];
+function toggleEmojiPanel(kind){const panel=$("emojiPanel");const current=panel.dataset.kind; if(panel.classList.contains("show")&&current===kind){panel.classList.remove("show");return}panel.dataset.kind=kind;panel.innerHTML="";(kind==="emoji"?EMOJI_SET:STICKER_SET).forEach(symbol=>{const b=document.createElement("button");b.type="button";b.textContent=symbol;b.title=kind==="sticker"?"Enviar sticker":"Insertar emoji";b.onclick=()=>{if(kind==="sticker"){sendSticker(symbol)}else{insertEmoji(symbol)}};panel.append(b)});panel.classList.add("show")}
+function insertEmoji(symbol){const input=$("messageInput"),start=input.selectionStart??input.value.length,end=input.selectionEnd??input.value.length;input.value=input.value.slice(0,start)+symbol+input.value.slice(end);input.focus();const pos=start+symbol.length;input.setSelectionRange(pos,pos);$("emojiPanel").classList.remove("show")}
+async function sendSticker(symbol){if(!activeChat){notify("Primero abre una conversación.");return}const input=$("messageInput");input.value=symbol;$("emojiPanel").classList.remove("show");await sendMessage({preventDefault(){}})}
 async function sendMessage(e){
  e.preventDefault();if(!activeChat){notify("Primero abre una conversación.");return}const input=$("messageInput"),content=input.value.trim();if(!content)return;
  const chatId=activeChat.id;input.disabled=true;$("sendButton").disabled=true;
@@ -311,7 +257,7 @@ async function loadNotifications(){
 async function openNotifications(){openModal("notificationsModal");await loadNotifications();renderNotifications()}
 function renderNotifications(){
  const box=$("notificationsList"),items=window.notificationItems||[];box.innerHTML="";if(!items.length){box.innerHTML='<div class="empty-list">No tienes notificaciones todavía.</div>';return}
- items.forEach(n=>{const row=document.createElement("div");row.className="notice-item"+(!n.read?" unread":"");const t=document.createElement("strong");t.textContent=(n.kind==="official"?"📢 ":"💬 ")+(n.title||"Notificación");const p=document.createElement("p");p.textContent=n.message||"";const sm=document.createElement("small");sm.textContent=formatTime(n.created_at)+(n.read?" · Leída":" · Nueva");row.append(t,p,sm);row.onclick=()=>openNotification(n);box.append(row)})
+ items.forEach(n=>{const row=document.createElement("div");row.className="notice-item"+(!n.read?" unread":"");const t=document.createElement("strong");t.textContent=(n.kind==="official"?"📢 ":"💬 ")+(n.title||"Notificación");const p=document.createElement("p");p.textContent=n.message||n.body||"";const sm=document.createElement("small");sm.textContent=formatTime(n.created_at)+(n.read?" · Leída":" · Nueva");row.append(t,p,sm);row.onclick=()=>openNotification(n);box.append(row)})
 }
 async function openNotification(n){
  if(n.kind==="personal"){const r=await db.from("bridge_chat_notifications").update({is_read:true}).eq("id",n.id).eq("user_id",currentUser.id);if(r.error)notify(r.error.message)}
@@ -329,50 +275,24 @@ async function markAllRead(){
 async function loadActiveAd(){
  const slot=$("adSlot");if(!slot||!currentUser)return;
  try{
-  const now=new Date();
-  const {data,error}=await db.from("bridge_ads_campaigns").select("id,advertiser,title,description,image_url,target_url,starts_at,ends_at,is_active,created_at").eq("is_active",true).order("created_at",{ascending:false}).limit(50);
-  if(error)throw error;
-  const campaigns=(data||[]).filter(ad=>{
-   const start=ad.starts_at?new Date(ad.starts_at):null;
-   const end=ad.ends_at?new Date(ad.ends_at):null;
-   return (!start||start<=now)&&(!end||end>=now);
-  });
-  activeCampaign=campaigns[0]||null;
-  if(!activeCampaign){slot.innerHTML="";return}
-  slot.innerHTML="";
-  const card=document.createElement("div");card.className="ad-box";
-  const img=document.createElement("img");
-  const image=validUrl(activeCampaign.image_url||"");
-  if(image){img.src=image;img.alt=activeCampaign.title||"Publicidad";img.onerror=()=>{img.style.display="none"}}else img.style.display="none";
-  const copy=document.createElement("div");copy.className="ad-copy";
-  const label=document.createElement("small");label.textContent="PUBLICIDAD · "+(activeCampaign.advertiser||"ANUNCIANTE");
-  const title=document.createElement("strong");title.textContent=activeCampaign.title||"Publicidad";
-  const desc=document.createElement("p");desc.textContent=activeCampaign.description||"";
-  copy.append(label,title,desc);
-  const btn=document.createElement("button");btn.className="gold-btn";btn.textContent="Ver";btn.onclick=()=>clickAd(activeCampaign);
-  card.append(img,copy,btn);slot.append(card);
-  // El registro de impresión nunca debe impedir que el anuncio se muestre.
-  try{
-   const {error:eventError}=await db.from("bridge_ads_events").insert({campaign_id:activeCampaign.id,user_id:currentUser.id,event_type:"impression"});
-   if(eventError)console.warn("Impresión no registrada:",eventError.message);
-  }catch(eventErr){console.warn("Impresión no disponible:",eventErr.message)}
- }catch(e){
-  console.warn("Publicidad no disponible:",e.message);
-  activeCampaign=null;slot.innerHTML="";
- }
+  const now=new Date().toISOString();const {data,error}=await db.from("bridge_ads_campaigns").select("*").eq("is_active",true).or("starts_at.is.null,starts_at.lte."+now).or("ends_at.is.null,ends_at.gte."+now).limit(1);
+  if(error)throw error;activeCampaign=data?.[0]||null;if(!activeCampaign){slot.innerHTML="";return}
+  slot.innerHTML="";const card=document.createElement("div");card.className="ad-box";const img=document.createElement("img");const image=validUrl(activeCampaign.image_url||"");if(image)img.src=image;else img.style.display="none";
+  const copy=document.createElement("div");copy.className="ad-copy";const label=document.createElement("small");label.textContent="PUBLICIDAD · "+(activeCampaign.advertiser||"ANUNCIANTE");const title=document.createElement("strong");title.textContent=activeCampaign.title;const desc=document.createElement("p");desc.textContent=activeCampaign.description||"";copy.append(label,title,desc);const btn=document.createElement("button");btn.className="gold-btn";btn.textContent="Ver";btn.onclick=()=>clickAd(activeCampaign);card.append(img,copy,btn);slot.append(card);
+  await db.from("bridge_ads_events").insert({campaign_id:activeCampaign.id,user_id:currentUser.id,event_type:"impression"});
+ }catch(e){console.warn("Publicidad no disponible:",e.message);slot.innerHTML=""}
 }
-async function clickAd(ad){
- if(!ad)return;
- try{
-  const {error}=await db.from("bridge_ads_events").insert({campaign_id:ad.id,user_id:currentUser.id,event_type:"click"});
-  if(error)console.warn("Clic no registrado:",error.message);
- }catch(e){console.warn("Clic no disponible:",e.message)}
- const url=validUrl(ad.target_url||"");
- if(url)window.open(url,"_blank","noopener");else notify("Este anuncio no tiene enlace de destino.");
-}
+async function clickAd(ad){try{await db.from("bridge_ads_events").insert({campaign_id:ad.id,user_id:currentUser.id,event_type:"click"})}catch(e){console.warn("No se pudo registrar el clic:",e.message)}const url=validUrl(ad.target_url||"");if(url)window.open(url,"_blank","noopener");else notify("Este anuncio no tiene enlace de destino.")}
 
 /* ADMIN */
-async function openAdmin(){if(!isAdmin||currentUser.id!==ADMIN_ID){notify("No tienes permiso.");return}openModal("adminModal");await refreshAdmin()}
+async function openAdmin(){
+ if(!currentUser||String(currentUser.id).toLowerCase()!==ADMIN_ID.toLowerCase()){notify("Esta sesión no es la cuenta administradora. ID actual: "+(currentUser?.id||"sin sesión"));return}
+ const {data,error}=await db.rpc("bridge2_is_admin");
+ if(error){notify("Supabase no pudo verificar la administración: "+error.message);return}
+ isAdmin=data===true||data==="true";
+ if(!isAdmin){notify("Supabase no autorizó el panel. Comprueba bridge2_is_admin() y el UUID administrador.");return}
+ openModal("adminModal");await refreshAdmin()
+}
 function showAdminTab(tab){
  currentAdminTab=tab;["reports","users","notices","ads"].forEach(k=>{$("admin"+k[0].toUpperCase()+k.slice(1)).style.display=k===tab?"block":"none";$("tab"+k[0].toUpperCase()+k.slice(1)).classList.toggle("selected",k===tab)});
  if(tab==="reports")loadAdminReports();if(tab==="users")loadAdminUsers();if(tab==="notices")loadAdminNotices();if(tab==="ads")loadAdminAds()
@@ -403,12 +323,12 @@ async function blockUser(p){if(!isAdmin)return;const reason=prompt("Motivo del b
 async function unblockUser(p){if(!isAdmin||!confirm("¿Desbloquear a "+p.display_name+"?"))return;const {error}=await db.from("bridge2_admin_blocks").delete().eq("user_id",p.id);if(error){notify(error.message);return}await logAdminAction("usuario_desbloqueado",p.id);notify("Usuario desbloqueado.");loadAdminUsers()}
 async function sendGlobalNotice(){
  if(!isAdmin)return;const title=$("noticeTitle").value.trim(),message=$("noticeMessage").value.trim(),url=validUrl($("noticeUrl").value.trim());if(!title||!message){notify("Completa el título y el mensaje.");return}
- const {error}=await db.from("bridge_ads_notifications").insert({title,message,target_url:url||"",is_active:true,created_by:currentUser.id});if(error){notify("No se pudo enviar: "+error.message);return}
+ const {error}=await db.from("bridge_ads_notifications").insert({title,message,body:message,target_url:url||"",is_active:true,created_by:currentUser.id});if(error){notify("No se pudo enviar: "+error.message);return}
  $("noticeTitle").value="";$("noticeMessage").value="";$("noticeUrl").value="";notify("Aviso publicado para todos.");await loadAdminNotices()
 }
 async function loadAdminNotices(){
  if(!isAdmin)return;const box=$("noticeAdminList");box.innerHTML='<div class="empty-list">Cargando avisos...</div>';const {data,error}=await db.from("bridge_ads_notifications").select("*").order("created_at",{ascending:false}).limit(100);if(error){box.innerHTML='<div class="empty-list">Error: '+escapeHTML(error.message)+'</div>';return}box.innerHTML="";
- (data||[]).forEach(n=>{const c=document.createElement("div");c.className="admin-card";const h=document.createElement("strong");h.textContent=n.title;const p=document.createElement("p");p.textContent=n.message;const sm=document.createElement("small");sm.textContent=formatTime(n.created_at)+" · "+(n.is_active?"Activo":"Inactivo");const a=document.createElement("div");a.className="admin-card-actions";const toggle=document.createElement("button");toggle.className="secondary-btn";toggle.textContent=n.is_active?"Desactivar":"Activar";toggle.onclick=async()=>{const r=await db.from("bridge_ads_notifications").update({is_active:!n.is_active}).eq("id",n.id);if(r.error)notify(r.error.message);else loadAdminNotices()};const del=document.createElement("button");del.className="secondary-btn danger-btn";del.textContent="Eliminar";del.onclick=async()=>{if(!confirm("¿Eliminar este aviso?"))return;const r=await db.from("bridge_ads_notifications").delete().eq("id",n.id);if(r.error)notify(r.error.message);else loadAdminNotices()};a.append(toggle,del);c.append(h,p,sm,a);box.append(c)})
+ (data||[]).forEach(n=>{const c=document.createElement("div");c.className="admin-card";const h=document.createElement("strong");h.textContent=n.title;const p=document.createElement("p");p.textContent=n.message||n.body||"";const sm=document.createElement("small");sm.textContent=formatTime(n.created_at)+" · "+(n.is_active?"Activo":"Inactivo");const a=document.createElement("div");a.className="admin-card-actions";const toggle=document.createElement("button");toggle.className="secondary-btn";toggle.textContent=n.is_active?"Desactivar":"Activar";toggle.onclick=async()=>{const r=await db.from("bridge_ads_notifications").update({is_active:!n.is_active}).eq("id",n.id);if(r.error)notify(r.error.message);else loadAdminNotices()};const del=document.createElement("button");del.className="secondary-btn danger-btn";del.textContent="Eliminar";del.onclick=async()=>{if(!confirm("¿Eliminar este aviso?"))return;const r=await db.from("bridge_ads_notifications").delete().eq("id",n.id);if(r.error)notify(r.error.message);else loadAdminNotices()};a.append(toggle,del);c.append(h,p,sm,a);box.append(c)})
 }
 function clearAdForm(){["adEditId","adAdvertiser","adTitle","adDescription","adImage","adTarget","adStart","adEnd"].forEach(id=>$(id).value="");$("adFormTitle").textContent="Crear campaña publicitaria"}
 async function saveCampaign(){
@@ -429,6 +349,7 @@ async function loadAdminAds(){
 async function logout(){if(!confirm("¿Cerrar esta sesión? Al volver entrar se creará una identidad anónima nueva y podrías perder el acceso a esta cuenta. No continúes si esta es tu cuenta de administración."))return;if(messageChannel)await db.removeChannel(messageChannel);if(refreshTimer)clearInterval(refreshTimer);if(notificationTimer)clearInterval(notificationTimer);const {error}=await db.auth.signOut();if(error){notify(error.message);return}location.reload()}
 function adjustAndroidViewport(){const v=window.visualViewport;if(!v)return;function update(){if(innerWidth<=700){document.documentElement.style.setProperty("--vv-height",v.height+"px");document.documentElement.style.setProperty("--vv-top",v.offsetTop+"px")}}v.addEventListener("resize",update);v.addEventListener("scroll",update);window.addEventListener("resize",update);update()}
 adjustAndroidViewport();
+document.addEventListener("click",e=>{if(!e.target.closest(".composer-tools")&&!e.target.closest("#emojiPanel"))$("emojiPanel")?.classList.remove("show")});
 document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"){if(activeChat)refreshMessages();loadNotifications()}});
 window.addEventListener("online",()=>{notify("Conexión recuperada.");if(activeChat)refreshMessages();loadNotifications()});
 window.addEventListener("offline",()=>notify("Sin conexión a Internet."));
