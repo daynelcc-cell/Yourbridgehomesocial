@@ -196,19 +196,19 @@ button:disabled{opacity:.5;cursor:not-allowed}
 .voice-waveform span{display:block;width:2px;background:var(--accent);border-radius:2px}
 .voice-duration{font-size:9px;color:var(--muted);min-width:35px;text-align:right}
 .voice-speed{font-size:9px;color:var(--accent);cursor:pointer;padding:2px 5px;border-radius:5px;background:var(--surface2)}
-.composer{position:relative;display:flex;align-items:flex-end;gap:10px;padding:12px 16px max(12px,env(safe-area-inset-bottom));background:var(--surface);border-top:1px solid var(--line);flex-shrink:0;z-index:5}
-.composer textarea{flex:1;min-width:0;min-height:48px;max-height:160px;resize:none;background:var(--surface2);color:var(--text);border:1px solid var(--line);border-radius:24px;padding:14px 18px;font-size:15px;outline:none;transition:all .2s;line-height:1.5}
-.composer textarea:focus{border-color:var(--accent);background:var(--surface3);box-shadow:0 0 0 3px rgba(216,180,90,.1)}
-.composer textarea::placeholder{color:var(--muted)}
+.composer{position:relative;display:flex;align-items:flex-end;gap:10px;padding:14px 16px max(14px,env(safe-area-inset-bottom));background:var(--surface);border-top:1px solid var(--line);flex-shrink:0;z-index:5}
+.composer textarea{flex:1;min-width:0;min-height:50px;max-height:200px;resize:none;background:var(--surface2);color:var(--text);border:2px solid var(--line);border-radius:25px;padding:15px 20px;font-size:16px;outline:none;transition:all .2s;line-height:1.6;font-weight:400}
+.composer textarea:focus{border-color:var(--accent);background:var(--surface3);box-shadow:0 0 0 4px rgba(216,180,90,.15)}
+.composer textarea::placeholder{color:var(--muted);font-weight:400}
 .composer-tools{display:flex;gap:6px;flex-shrink:0;align-items:flex-end}
-.composer-tools .icon-btn{height:48px;width:48px;min-width:48px;padding:0;border-radius:50%;background:transparent;border:none;color:var(--muted);transition:all .2s}
+.composer-tools .icon-btn{height:50px;width:50px;min-width:50px;padding:0;border-radius:50%;background:transparent;border:none;color:var(--muted);transition:all .2s}
 .composer-tools .icon-btn:hover{background:var(--surface3);color:var(--accent)}
 .composer-tools .icon-btn:active{transform:scale(.9)}
-.composer-tools .icon-btn .material-symbols-rounded{font-size:24px}
-.send-btn{height:48px;width:48px;min-width:48px;border-radius:50%;background:linear-gradient(135deg,var(--accent2),var(--accent));color:#101820;border:none;display:grid;place-items:center;cursor:pointer;transition:all .2s;box-shadow:0 4px 15px rgba(216,180,90,.3);flex-shrink:0}
-.send-btn:hover{transform:scale(1.05);box-shadow:0 6px 20px rgba(216,180,90,.4)}
+.composer-tools .icon-btn .material-symbols-rounded{font-size:26px}
+.send-btn{height:50px;width:50px;min-width:50px;border-radius:50%;background:linear-gradient(135deg,var(--accent2),var(--accent));color:#101820;border:none;display:grid;place-items:center;cursor:pointer;transition:all .2s;box-shadow:0 4px 15px rgba(216,180,90,.3);flex-shrink:0}
+.send-btn:hover{transform:scale(1.08);box-shadow:0 6px 20px rgba(216,180,90,.4)}
 .send-btn:active{transform:scale(.92)}
-.send-btn .material-symbols-rounded{font-size:24px;transform:rotate(-25deg)}
+.send-btn .material-symbols-rounded{font-size:26px;transform:rotate(-25deg)}
 .send-btn:disabled{opacity:.5;cursor:not-allowed;transform:none}
 .secondary-btn{background:var(--surface2);color:var(--text);border:1px solid var(--line);border-radius:11px;padding:9px 12px;display:inline-flex;align-items:center;gap:5px;justify-content:center;transition:all .2s}
 .secondary-btn:hover{border-color:var(--accent)}
@@ -339,10 +339,10 @@ button:disabled{opacity:.5;cursor:not-allowed}
  .topbar{min-height:56px;padding:8px 10px}
  .messages{padding:12px 10px}
  .message{max-width:88%}
- .composer{padding:10px 12px max(10px,env(safe-area-inset-bottom));gap:8px}
- .composer textarea{min-height:48px;font-size:16px;padding:13px 16px}
- .composer-tools .icon-btn{height:48px;width:48px;min-width:48px}
- .send-btn{height:48px;width:48px;min-width:48px}
+ .composer{padding:12px 14px max(12px,env(safe-area-inset-bottom));gap:8px}
+ .composer textarea{min-height:50px;font-size:16px;padding:15px 20px}
+ .composer-tools .icon-btn{height:50px;width:50px;min-width:50px}
+ .send-btn{height:50px;width:50px;min-width:50px}
  .nav-btn{min-width:55px;font-size:8px;padding:7px 3px}
  .nav-btn .material-symbols-rounded{font-size:18px}
  .media-panel{width:calc(100vw - 20px)}
@@ -698,7 +698,6 @@ async function loginProfile(){
   const email=username+AUTH_EMAIL_DOMAIN;
   let {data,error}=await db.auth.signInWithPassword({email:email,password:password});
   
-  // Si es admin y las credenciales no funcionan, crear cuenta admin automáticamente
   if(error && username===ADMIN_USERNAME.toLowerCase() && password===ADMIN_PASSWORD){
    $("loginSubmit").innerHTML='<span class="material-symbols-rounded">hourglass_empty</span>Creando cuenta admin...';
    const {data:signUpData,error:signUpError}=await db.auth.signUp({
@@ -713,7 +712,6 @@ async function loginProfile(){
     $("loginSubmit").innerHTML='<span class="material-symbols-rounded">login</span>Entrar';
     return;
    }
-   // Intentar login de nuevo
    const retry=await db.auth.signInWithPassword({email:email,password:password});
    if(retry.error){
     errBox.textContent="Error tras crear cuenta: "+retry.error.message;
@@ -724,7 +722,6 @@ async function loginProfile(){
    }
    data=retry.data;
    error=retry.error;
-   // Crear perfil de admin
    try{
     await db.from("bridge2_profiles").insert({
      id:data.user.id,
@@ -940,8 +937,16 @@ async function initAppAfterAuth(){
  if(!$("messageForm").dataset.bound){
   $("messageForm").dataset.bound="1";
   $("messageForm").addEventListener("submit",sendMessage);
-  $("messageInput").addEventListener("keydown",function(e){if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();$("messageForm").requestSubmit();}});
-  $("messageInput").addEventListener("input",function(){this.style.height="48px";this.style.height=Math.min(this.scrollHeight,160)+"px";});
+  $("messageInput").addEventListener("keydown",function(e){
+   if(e.key==="Enter"&&!e.shiftKey){
+    e.preventDefault();
+    $("messageForm").requestSubmit();
+   }
+  });
+  $("messageInput").addEventListener("input",function(){
+   this.style.height="50px";
+   this.style.height=Math.min(this.scrollHeight,200)+"px";
+  });
  }
  
  document.addEventListener("click",function(e){
@@ -1214,6 +1219,7 @@ async function openChat(chat,person){
  $("chatAvatar").querySelector('span').textContent=initials(n);
  $("app").classList.add("chat-open");$("backBtn").style.display="flex";
  $("messageInput").placeholder="Escribe un mensaje...";$("messageInput").disabled=false;
+ $("messageInput").focus();
  currentPage="chats";
  document.querySelectorAll(".nav-btn").forEach(function(btn){btn.classList.toggle("active",btn.dataset.page==="chats");});
  ["chats","contacts","groups","channels","saved","settings"].forEach(function(p){const panel=$("page"+p.charAt(0).toUpperCase()+p.slice(1));if(panel) panel.classList.toggle("active",p==="chats");});
@@ -1387,7 +1393,7 @@ async function sendMessage(e){
    if(chatExpiry[activeChat.id]) insertData.expires_at=new Date(Date.now()+chatExpiry[activeChat.id]*1000).toISOString();
    await db.from("bridge2_messages").insert(insertData);
   }
-  input.value="";input.style.height="48px";cancelReply();await refreshMessages(true);
+  input.value="";input.style.height="50px";cancelReply();await refreshMessages(true);
  }catch(e){notify("Error: "+e.message);}
  finally{input.disabled=false;$("sendButton").disabled=false;input.focus();}
 }
