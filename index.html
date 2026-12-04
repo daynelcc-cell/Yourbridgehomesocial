@@ -5,11 +5,10 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#090e17">
 <title>BRIDGE CHAT — Your Bridge Home</title>
-<meta name="bridge-chat-build" content="2026-12-04-premium-community-stage2-fixed">
+<meta name="bridge-chat-build" content="2026-12-04-premium-community-stage3-push-receipts">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-
 <style>
 :root{
  --bg:#080d15;--surface:#101a28;--surface2:#162437;--surface3:#1d3045;
@@ -68,7 +67,7 @@ button:disabled{opacity:.5;cursor:not-allowed}
 .message.mine{align-self:flex-end;background:linear-gradient(135deg,#263d43,#20343b);border-color:#d8b45a24;border-radius:16px 16px 5px 16px}
 .message-author{font-size:9px;color:var(--gold2);font-weight:800;margin-bottom:6px}
 .message-text{font-size:12px;line-height:1.7;white-space:pre-wrap}
-.message-meta{font-size:8px;color:#a6b5c5;text-align:right;margin-top:7px}
+.message-meta{font-size:8px;color:#a6b5c5;text-align:right;margin-top:7px;display:flex;align-items:center;justify-content:flex-end;gap:4px}
 .message-actions{display:flex;gap:5px;flex-wrap:wrap;margin-top:8px}
 .message-actions button{background:#0a1420aa;color:#e8d59f;border:1px solid var(--line);border-radius:8px;font-size:9px;padding:5px 7px}
 .reaction-line{font-size:11px;color:var(--gold2);margin-top:5px}
@@ -132,23 +131,8 @@ button:disabled{opacity:.5;cursor:not-allowed}
 .ad-copy p{font-size:9px;color:var(--muted);margin:0}
 .panel-page{display:none;flex:1;min-height:0;overflow:auto;padding:20px}
 .panel-page.active{display:block}
-
-/* FIX: el panel de chats debe ser flex para permitir scroll y compositor */
-.panel-page#pageChats.active{
- display:flex;
- flex-direction:column;
- overflow:hidden;
- min-height:0;
- padding:0;
-}
-.panel-page#pageChats .messages{
- flex:1;
- min-height:0;
- overflow-y:auto;
- overscroll-behavior:contain;
- -webkit-overflow-scrolling:touch;
-}
-
+.panel-page#pageChats.active{display:flex;flex-direction:column;overflow:hidden;min-height:0;padding:0}
+.panel-page#pageChats .messages{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
 .panel-hero{padding:20px;border:1px solid #d8b45a38;border-radius:18px;background:linear-gradient(130deg,#1d3045,#111b29);margin-bottom:15px}
 .panel-hero h2{font-size:19px;margin:0 0 8px}
 .panel-hero p{font-size:10px;color:var(--muted);line-height:1.7}
@@ -162,7 +146,6 @@ button:disabled{opacity:.5;cursor:not-allowed}
 .space-toolbar button{font-size:10px}
 .poll-card{background:#101d2d;border:1px solid var(--line);padding:12px;border-radius:13px;margin:10px 0}
 .poll-option{display:flex;gap:8px;align-items:center;padding:8px;border:1px solid var(--line);border-radius:9px;margin:6px 0;font-size:10px}
-
 @media(max-width:700px){
  html,body{height:100%;overflow:hidden;overscroll-behavior:none}
  .app{position:fixed;inset:var(--vv-top,0px) 0 auto;height:var(--vv-height,100dvh);width:100%;grid-template-columns:1fr;grid-template-rows:minmax(0,1fr)}
@@ -187,7 +170,6 @@ button:disabled{opacity:.5;cursor:not-allowed}
 }
 </style>
 </head>
-
 <body>
 <div class="app" id="app">
 <aside class="sidebar">
@@ -213,7 +195,6 @@ button:disabled{opacity:.5;cursor:not-allowed}
   <button class="secondary-btn" onclick="safeExit()">Salir</button>
  </div>
 </aside>
-
 <main class="main">
  <header class="topbar">
   <button class="icon-btn" id="backBtn" style="display:none" onclick="backToList()">‹</button>
@@ -227,7 +208,6 @@ button:disabled{opacity:.5;cursor:not-allowed}
   </div>
  </header>
  <div class="chat-search" id="chatSearch"><input id="messageSearchInput" placeholder="Buscar mensajes..." oninput="filterChatMessages(this.value)"></div>
-
  <section class="panel-page active" id="pageChats">
   <div class="messages" id="messages">
    <div class="welcome"><div class="welcome-logo">B</div><h2>Bienvenido a BRIDGE CHAT</h2><p>Tu espacio para comunicarte con personas de cualquier lugar. Busca a alguien y comienza una conversación privada.</p></div>
@@ -244,36 +224,30 @@ button:disabled{opacity:.5;cursor:not-allowed}
    <button class="send-btn" id="sendButton" type="submit">➤</button>
   </form>
  </section>
-
  <section class="panel-page" id="pageGroups">
   <div class="panel-hero"><h2>Grupos BRIDGE</h2><p>Crea comunidades, reúne personas y conversa en un espacio compartido.</p><div class="space-toolbar"><button class="gold-btn" onclick="createSpace('group')">＋ Crear grupo</button><button class="secondary-btn" onclick="joinSpacePrompt()">Unirme con invitación</button></div></div>
   <div class="space-grid" id="groupsGrid"><div class="empty-list">Cargando grupos...</div></div>
  </section>
-
  <section class="panel-page" id="pageChannels">
   <div class="panel-hero"><h2>Canales BRIDGE</h2><p>Publica novedades y crea espacios de difusión para tus comunidades.</p><div class="space-toolbar"><button class="gold-btn" onclick="createSpace('channel')">＋ Crear canal</button><button class="secondary-btn" onclick="joinSpacePrompt()">Usar invitación</button></div></div>
   <div class="space-grid" id="channelsGrid"><div class="empty-list">Cargando canales...</div></div>
  </section>
-
  <section class="panel-page" id="pageSaved">
   <div class="panel-hero"><h2>Mensajes guardados</h2><p>Un espacio personal para conservar mensajes importantes.</p></div>
   <div id="savedList"></div>
  </section>
 </main>
 </div>
-
 <button class="icon-btn" id="adminFab" onclick="openAdmin()" title="Administración" style="display:none;position:fixed;right:13px;top:13px;z-index:35;width:45px;height:45px;background:linear-gradient(135deg,#f5dfa0,#c89d42);color:#111820;font-size:20px">🔒</button>
 <div class="status" id="status"></div>
 
-<!-- PERFIL -->
+<!-- MODALES -->
 <div class="overlay" id="profileModal"><div class="modal">
  <div class="modal-head"><h2>Mi perfil</h2><button class="icon-btn" onclick="closeModal('profileModal')">✕</button></div>
  <label>Nombre visible</label><input id="profileName" maxlength="40">
  <label>Descripción</label><textarea id="profileBio" maxlength="180"></textarea>
  <div class="modal-actions"><button class="secondary-btn" onclick="closeModal('profileModal')">Cancelar</button><button class="gold-btn" onclick="saveProfile()">Guardar</button></div>
 </div></div>
-
-<!-- CREAR ESPACIO -->
 <div class="overlay" id="spaceModal"><div class="modal">
  <div class="modal-head"><h2 id="spaceModalTitle">Crear espacio</h2><button class="icon-btn" onclick="closeModal('spaceModal')">✕</button></div>
  <label>Nombre</label><input id="spaceName" maxlength="70" placeholder="Nombre del grupo o canal">
@@ -281,51 +255,37 @@ button:disabled{opacity:.5;cursor:not-allowed}
  <label>Privacidad</label><select id="spaceVisibility"><option value="public">Público</option><option value="private">Privado con invitación</option></select>
  <div class="modal-actions"><button class="secondary-btn" onclick="closeModal('spaceModal')">Cancelar</button><button class="gold-btn" onclick="submitCreateSpace()">Crear</button></div>
 </div></div>
-
-<!-- INVITACIÓN -->
 <div class="overlay" id="joinModal"><div class="modal">
  <div class="modal-head"><h2>Unirme a un espacio</h2><button class="icon-btn" onclick="closeModal('joinModal')">✕</button></div>
  <label>ID del espacio</label><input id="joinSpaceId" placeholder="Pega el ID del grupo o canal">
  <label>Código de invitación (si es privado)</label><input id="joinInviteCode" placeholder="Código de invitación">
  <div class="modal-actions"><button class="secondary-btn" onclick="closeModal('joinModal')">Cancelar</button><button class="gold-btn" onclick="submitJoinSpace()">Unirme</button></div>
 </div></div>
-
-<!-- DETALLES ESPACIO -->
 <div class="overlay" id="spaceInfoModal"><div class="modal">
  <div class="modal-head"><h2>Información del espacio</h2><button class="icon-btn" onclick="closeModal('spaceInfoModal')">✕</button></div>
  <div id="spaceInfoContent"></div>
  <div class="modal-actions"><button class="secondary-btn" onclick="closeModal('spaceInfoModal')">Cerrar</button><button class="gold-btn" onclick="copyInvite()">Copiar invitación</button></div>
 </div></div>
-
-<!-- ENCUESTA -->
 <div class="overlay" id="pollModal"><div class="modal">
  <div class="modal-head"><h2>Nueva encuesta</h2><button class="icon-btn" onclick="closeModal('pollModal')">✕</button></div>
  <label>Pregunta</label><input id="pollQuestion" maxlength="180" placeholder="¿Qué opinas?">
  <label>Opciones (una por línea)</label><textarea id="pollOptions" placeholder="Primera opción&#10;Segunda opción&#10;Tercera opción"></textarea>
  <div class="modal-actions"><button class="secondary-btn" onclick="closeModal('pollModal')">Cancelar</button><button class="gold-btn" onclick="createPoll()">Publicar encuesta</button></div>
 </div></div>
-
-<!-- CONFIRMAR -->
 <div class="overlay" id="confirmModal"><div class="modal">
  <h2 id="confirmTitle">Confirmar</h2><p id="confirmText" style="font-size:11px;color:var(--muted);line-height:1.7"></p>
  <div class="modal-actions"><button class="secondary-btn" onclick="closeModal('confirmModal')">Cancelar</button><button class="gold-btn" id="confirmAction">Aceptar</button></div>
 </div></div>
-
-<!-- DENUNCIAS -->
 <div class="overlay" id="reportModal"><div class="modal">
  <h2>Denunciar mensaje</h2><label>Motivo</label><select id="reportReason"><option>Acoso o intimidación</option><option>Spam o publicidad no deseada</option><option>Contenido ofensivo</option><option>Suplantación de identidad</option><option>Amenazas</option><option>Otro</option></select>
  <label>Detalles</label><textarea id="reportDetails" maxlength="500"></textarea>
  <div class="modal-actions"><button class="secondary-btn" onclick="closeModal('reportModal')">Cancelar</button><button class="gold-btn" onclick="submitReport()">Enviar</button></div>
 </div></div>
-
-<!-- NOTIFICACIONES -->
 <div class="overlay" id="notificationsModal"><div class="modal">
  <div class="modal-head"><h2>Notificaciones</h2><button class="icon-btn" onclick="closeModal('notificationsModal')">✕</button></div>
  <div id="notificationsList" class="admin-list"></div>
  <div class="modal-actions"><button class="secondary-btn" onclick="markAllRead()">Marcar leídas</button><button class="gold-btn" onclick="loadNotifications()">Actualizar</button></div>
 </div></div>
-
-<!-- ADMINISTRACIÓN -->
 <div class="overlay" id="adminModal"><div class="modal admin-modal">
  <div class="modal-head"><h2>🔒 Administración BRIDGE CHAT</h2><button class="icon-btn" onclick="closeModal('adminModal')">✕</button></div>
  <p style="font-size:9px;color:var(--muted)">Panel exclusivo de la cuenta administradora principal.</p>
@@ -376,6 +336,8 @@ let currentPage="chats",replyDraft=null,reportingMessage=null;
 let searchTimer=null,notificationTimer=null,activeCampaign=null;
 let adminUsersCache=[],currentAdminTab="reports",busy=false;
 let currentInviteCode="";
+let audioCtx=null;
+let notificationPermissionRequested=false;
 
 const $=id=>document.getElementById(id);
 const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -404,53 +366,77 @@ function stopRealtime(){
  if(refreshTimer){clearInterval(refreshTimer);refreshTimer=null}
 }
 
+/* AUDIO Y NOTIFICACIONES */
+function initAudio(){
+ if(!audioCtx) audioCtx=new (window.AudioContext||window.webkitAudioContext)();
+ if(audioCtx.state==='suspended') audioCtx.resume();
+}
+document.addEventListener("click",initAudio,{once:true});
+document.addEventListener("keydown",initAudio,{once:true});
+
+function playNotificationSound(){
+ if(!audioCtx) initAudio();
+ if(!audioCtx) return;
+ try{
+  const osc=audioCtx.createOscillator();
+  const gain=audioCtx.createGain();
+  osc.connect(gain);
+  gain.connect(audioCtx.destination);
+  osc.type='sine';
+  osc.frequency.setValueAtTime(880,audioCtx.currentTime);
+  osc.frequency.exponentialRampToValueAtTime(440,audioCtx.currentTime+0.15);
+  gain.gain.setValueAtTime(0.1,audioCtx.currentTime);
+  gain.gain.exponentialRampToValueAtTime(0.01,audioCtx.currentTime+0.15);
+  osc.start();
+  osc.stop(audioCtx.currentTime+0.15);
+ }catch(e){console.warn("Error de sonido",e)}
+}
+
+async function requestNotificationPermission(){
+ if(notificationPermissionRequested) return;
+ notificationPermissionRequested=true;
+ if("Notification" in window && Notification.permission==="default"){
+  const perm=await Notification.requestPermission();
+  if(perm==="granted") notify("Notificaciones del sistema activadas.");
+ }
+}
+
 /* INICIO */
 async function startApp(){
  try{
   let {data:{session},error}=await db.auth.getSession();
-  if(error)throw error;
-
+  if(error) throw error;
   if(!session){
    const r=await db.auth.signInAnonymously();
-   if(r.error)throw r.error;
+   if(r.error) throw r.error;
    session=r.data.session;
   }
-
   currentUser=session.user;
   await ensureProfile();
   await checkAdmin();
   await loadConversations();
-
+  
   $("messageForm").addEventListener("submit",sendMessage);
-
   $("messageInput").addEventListener("keydown",e=>{
-   if(e.key==="Enter"&&!e.shiftKey){
-    e.preventDefault();
-    $("messageForm").requestSubmit();
-   }
+   if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();$("messageForm").requestSubmit();}
   });
-
   $("messageInput").addEventListener("input",function(){
    this.style.height="44px";
    this.style.height=Math.min(this.scrollHeight,110)+"px";
   });
-
+  
   await loadNotifications();
   await loadSpaces();
   await loadSavedMessages();
   await loadActiveAd();
-
+  
   notificationTimer=setInterval(()=>{
-   if(document.visibilityState==="visible"){
-    loadNotifications();
-    loadActiveAd();
-   }
+   if(document.visibilityState==="visible"){loadNotifications();loadActiveAd();}
   },20000);
-
+  
   db.auth.onAuthStateChange((_event,session)=>{
-   if(session&&!currentUser)currentUser=session.user;
+   if(session&&!currentUser) currentUser=session.user;
   });
-
  }catch(e){
   console.error(e);
   notify("No se pudo iniciar: "+e.message);
@@ -460,18 +446,12 @@ async function startApp(){
 
 async function ensureProfile(){
  const {data,error}=await db.from("bridge2_profiles").select("*").eq("id",currentUser.id).maybeSingle();
- if(error)throw error;
-
- if(data)myProfile=data;
+ if(error) throw error;
+ if(data) myProfile=data;
  else{
-  const p={
-   id:currentUser.id,
-   display_name:"Usuario "+currentUser.id.slice(0,5),
-   username:"user_"+currentUser.id.slice(0,12),
-   bio:""
-  };
+  const p={id:currentUser.id,display_name:"Usuario "+currentUser.id.slice(0,5),username:"user_"+currentUser.id.slice(0,12),bio:""};
   const r=await db.from("bridge2_profiles").insert(p).select().single();
-  if(r.error)throw r.error;
+  if(r.error) throw r.error;
   myProfile=r.data;
  }
  updateMyProfileUI();
@@ -485,7 +465,7 @@ function updateMyProfileUI(){
 }
 
 function openProfile(){
- if(!myProfile)return;
+ if(!myProfile) return;
  updateMyProfileUI();
  openModal("profileModal");
 }
@@ -493,15 +473,9 @@ function openProfile(){
 async function saveProfile(){
  const name=$("profileName").value.trim();
  const bio=$("profileBio").value.trim();
-
- if(!name)return notify("Escribe tu nombre.");
-
- const {data,error}=await db.from("bridge2_profiles")
-  .update({display_name:name,bio,updated_at:new Date().toISOString()})
-  .eq("id",currentUser.id).select().single();
-
- if(error)return notify("No se pudo guardar: "+error.message);
-
+ if(!name) return notify("Escribe tu nombre.");
+ const {data,error}=await db.from("bridge2_profiles").update({display_name:name,bio,updated_at:new Date().toISOString()}).eq("id",currentUser.id).select().single();
+ if(error) return notify("No se pudo guardar: "+error.message);
  myProfile=data;
  updateMyProfileUI();
  closeModal("profileModal");
@@ -512,132 +486,64 @@ async function checkAdmin(){
  isAdmin=false;
  const identity=!!currentUser&&String(currentUser.id).toLowerCase()===ADMIN_ID.toLowerCase();
  $("adminFab").style.display=identity?"block":"none";
-
- if(!identity)return;
-
+ if(!identity) return;
  const {data,error}=await db.rpc("bridge2_is_admin");
- if(error){
-  notify("No se pudo verificar administración: "+error.message);
-  return;
- }
-
+ if(error){notify("No se pudo verificar administración: "+error.message);return;}
  isAdmin=data===true||data==="true";
- if(!isAdmin)notify("Supabase no confirmó el permiso de administración.");
+ if(!isAdmin) notify("Supabase no confirmó el permiso de administración.");
 }
 
-/* NAVEGACIÓN CORREGIDA */
+/* NAVEGACIÓN */
 function showPage(page){
  const allowed=["chats","groups","channels","saved"];
- if(!allowed.includes(page))return;
-
- const previousPage=currentPage;
+ if(!allowed.includes(page)) return;
  currentPage=page;
-
- /*
-  * Cuando se abandona Chats, se detiene el canal anterior.
-  * Así no quedan conversaciones activas detrás de otra pestaña.
-  */
  if(page!=="chats"){
   stopRealtime();
-  activeChat=null;
-  activePerson=null;
-  activeSpace=null;
-  activeSpaceType=null;
+  activeChat=null;activePerson=null;activeSpace=null;activeSpaceType=null;
   $("spaceMenuBtn").style.display="none";
   $("messageInput").placeholder="Escribe un mensaje...";
   $("messageInput").disabled=false;
   $("messageForm").style.display="flex";
   cancelReply();
  }
-
  ["chats","groups","channels","saved"].forEach(p=>{
   const panel=$("page"+p[0].toUpperCase()+p.slice(1));
   const nav=$("nav"+p[0].toUpperCase()+p.slice(1));
   panel.classList.toggle("active",p===page);
   nav.classList.toggle("active",p===page);
  });
-
- $("listHeading").textContent={
-  chats:"CONVERSACIONES",
-  groups:"GRUPOS",
-  channels:"CANALES",
-  saved:"GUARDADOS"
- }[page];
-
- $("chatTitle").textContent={
-  chats:"BRIDGE CHAT",
-  groups:"Grupos BRIDGE",
-  channels:"Canales BRIDGE",
-  saved:"Mensajes guardados"
- }[page];
-
+ $("listHeading").textContent={chats:"CONVERSACIONES",groups:"GRUPOS",channels:"CANALES",saved:"GUARDADOS"}[page];
+ $("chatTitle").textContent={chats:"BRIDGE CHAT",groups:"Grupos BRIDGE",channels:"Canales BRIDGE",saved:"Mensajes guardados"}[page];
  $("chatSubtitle").textContent="YOUR BRIDGE HOME";
  $("chatAvatar").textContent="B";
-
- /*
-  * En Android, las páginas secundarias deben abrir el panel principal.
-  * La pestaña Chats devuelve a la lista lateral.
-  */
- if(window.innerWidth<=700&&page!=="chats"){
-  $("app").classList.add("chat-open");
-  $("backBtn").style.display="block";
- }else{
-  $("app").classList.remove("chat-open");
-  $("backBtn").style.display="none";
- }
-
- if(page==="groups"||page==="channels")loadSpaces();
- if(page==="saved")loadSavedMessages();
- if(page==="chats")loadConversations();
+ if(window.innerWidth<=700&&page!=="chats"){$("app").classList.add("chat-open");$("backBtn").style.display="block";}
+ else{$("app").classList.remove("chat-open");$("backBtn").style.display="none";}
+ if(page==="groups"||page==="channels") loadSpaces();
+ if(page==="saved") loadSavedMessages();
+ if(page==="chats") loadConversations();
 }
 
 function backToList(){
- /*
-  * Si estamos dentro de un grupo o canal, volvemos a su listado.
-  */
  if(activeSpace){
   const destination=activeSpace.space_type==="group"?"groups":"channels";
-  stopRealtime();
-  activeSpace=null;
-  activeSpaceType=null;
-  activeChat=null;
-  activePerson=null;
-  showPage(destination);
-  return;
+  stopRealtime();activeSpace=null;activeSpaceType=null;activeChat=null;activePerson=null;
+  showPage(destination);return;
  }
-
- /*
-  * Si estamos en una pestaña secundaria en móvil,
-  * volvemos a la barra lateral.
-  */
- if(currentPage!=="chats"){
-  $("app").classList.remove("chat-open");
-  $("backBtn").style.display="none";
-  return;
- }
-
- /*
-  * Si estamos en una conversación privada, volvemos a la lista.
-  */
- stopRealtime();
- activeChat=null;
- activePerson=null;
- $("app").classList.remove("chat-open");
- $("backBtn").style.display="none";
+ if(currentPage!=="chats"){$("app").classList.remove("chat-open");$("backBtn").style.display="none";return;}
+ stopRealtime();activeChat=null;activePerson=null;
+ $("app").classList.remove("chat-open");$("backBtn").style.display="none";
  $("spaceMenuBtn").style.display="none";
- $("chatTitle").textContent="BRIDGE CHAT";
- $("chatSubtitle").textContent="Tu puente para comunicarte";
+ $("chatTitle").textContent="BRIDGE CHAT";$("chatSubtitle").textContent="Tu puente para comunicarte";
  $("messages").innerHTML='<div class="welcome"><div class="welcome-logo">B</div><h2>Bienvenido a BRIDGE CHAT</h2><p>Busca una persona y comienza una conversación privada.</p></div>';
- $("messageInput").placeholder="Escribe un mensaje...";
- cancelReply();
- loadConversations();
+ $("messageInput").placeholder="Escribe un mensaje...";cancelReply();loadConversations();
 }
 
 function refreshCurrent(){
- if(activeSpace)loadSpaceMessages();
- else if(activeChat)refreshMessages();
- else if(currentPage==="groups"||currentPage==="channels")loadSpaces();
- else if(currentPage==="saved")loadSavedMessages();
+ if(activeSpace) loadSpaceMessages();
+ else if(activeChat) refreshMessages();
+ else if(currentPage==="groups"||currentPage==="channels") loadSpaces();
+ else if(currentPage==="saved") loadSavedMessages();
  else loadConversations();
 }
 
@@ -645,506 +551,260 @@ function refreshCurrent(){
 async function searchUsers(value){
  clearTimeout(searchTimer);
  const term=value.trim(),box=$("searchResults");
-
- if(term.length<2){
-  box.innerHTML="";
-  return;
- }
-
+ if(term.length<2){box.innerHTML="";return;}
  searchTimer=setTimeout(async()=>{
   box.innerHTML='<div class="empty-list">Buscando...</div>';
-
-  const {data,error}=await db.from("bridge2_profiles")
-   .select("id,display_name,username,bio")
-   .ilike("display_name","%"+term+"%")
-   .neq("id",currentUser.id)
-   .limit(15);
-
-  if(error){
-   box.innerHTML='<div class="empty-list">No se pudo buscar.</div>';
-   return;
-  }
-
-  if(!data?.length){
-   box.innerHTML='<div class="empty-list">No se encontraron personas.</div>';
-   return;
-  }
-
+  const {data,error}=await db.from("bridge2_profiles").select("id,display_name,username,bio").ilike("display_name","%"+term+"%").neq("id",currentUser.id).limit(15);
+  if(error){box.innerHTML='<div class="empty-list">No se pudo buscar.</div>';return;}
+  if(!data?.length){box.innerHTML='<div class="empty-list">No se encontraron personas.</div>';return;}
   box.innerHTML='<div class="section-title">PERSONAS ENCONTRADAS</div>';
-
   data.forEach(p=>{
-   const row=document.createElement("div");
-   row.className="chat-item";
-
-   const av=document.createElement("div");
-   av.className="avatar";
-   avatar(av,p.display_name);
-
-   const info=document.createElement("div");
-   info.className="chat-info";
-
-   const n=document.createElement("strong");
-   n.textContent=p.display_name;
-
-   const un=document.createElement("small");
-   un.textContent="@"+(p.username||"usuario");
-
-   const b=document.createElement("button");
-   b.className="icon-btn";
-   b.textContent="＋";
-   b.onclick=()=>createPrivateChat(p);
-
-   info.append(n,un);
-   row.append(av,info,b);
-   box.append(row);
+   const row=document.createElement("div");row.className="chat-item";
+   const av=document.createElement("div");av.className="avatar";avatar(av,p.display_name);
+   const info=document.createElement("div");info.className="chat-info";
+   const n=document.createElement("strong");n.textContent=p.display_name;
+   const un=document.createElement("small");un.textContent="@"+(p.username||"usuario");
+   const b=document.createElement("button");b.className="icon-btn";b.textContent="＋";b.onclick=()=>createPrivateChat(p);
+   info.append(n,un);row.append(av,info,b);box.append(row);
   });
  },350);
 }
 
 async function createPrivateChat(person){
- if(busy)return;
- busy=true;
-
+ if(busy) return;busy=true;
  try{
-  /*
-   * Se envían únicamente los campos básicos del chat privado.
-   * Evita errores por columnas opcionales que no existan.
-   */
-  const insert={
-   owner_id:currentUser.id,
-   chat_type:"private"
-  };
-
-  const {data:chat,error}=await db.from("bridge2_chats")
-   .insert(insert).select().single();
-
-  if(error)throw error;
-
-  const {error:me}=await db.from("bridge2_chat_members").insert([
-   {chat_id:chat.id,user_id:currentUser.id,role:"owner"},
-   {chat_id:chat.id,user_id:person.id,role:"member"}
-  ]);
-
-  if(me)throw me;
-
-  $("userSearch").value="";
-  $("searchResults").innerHTML="";
-
-  await loadConversations();
-  await openChat(chat,person);
-  notify("Conversación creada.");
-
- }catch(e){
-  notify("No se pudo crear el chat: "+e.message);
- }finally{
-  busy=false;
- }
+  const insert={owner_id:currentUser.id,chat_type:"private"};
+  const {data:chat,error}=await db.from("bridge2_chats").insert(insert).select().single();
+  if(error) throw error;
+  const {error:me}=await db.from("bridge2_chat_members").insert([{chat_id:chat.id,user_id:currentUser.id,role:"owner"},{chat_id:chat.id,user_id:person.id,role:"member"}]);
+  if(me) throw me;
+  $("userSearch").value="";$("searchResults").innerHTML="";
+  await loadConversations();await openChat(chat,person);notify("Conversación creada.");
+ }catch(e){notify("No se pudo crear el chat: "+e.message);}finally{busy=false;}
 }
 
 async function loadConversations(){
- if(!currentUser)return;
-
- const {data:members,error}=await db.from("bridge2_chat_members")
-  .select("chat_id").eq("user_id",currentUser.id);
-
- if(error){
-  $("chatList").innerHTML='<div class="empty-list">Error cargando conversaciones.</div>';
-  return;
- }
-
+ if(!currentUser) return;
+ const {data:members,error}=await db.from("bridge2_chat_members").select("chat_id").eq("user_id",currentUser.id);
+ if(error){$("chatList").innerHTML='<div class="empty-list">Error cargando conversaciones.</div>';return;}
  const ids=[...new Set((members||[]).map(x=>x.chat_id))];
-
- if(!ids.length){
-  $("chatList").innerHTML='<div class="empty-list">Todavía no tienes conversaciones.<br>Busca una persona para comenzar.</div>';
-  window.chatCache=[];
-  return;
- }
-
- const {data:chats,error:ce}=await db.from("bridge2_chats")
-  .select("*").in("id",ids).order("created_at",{ascending:false});
-
- if(ce){
-  console.error(ce);
-  return;
- }
-
+ if(!ids.length){$("chatList").innerHTML='<div class="empty-list">Todavía no tienes conversaciones.<br>Busca una persona para comenzar.</div>';window.chatCache=[];return;}
+ const {data:chats,error:ce}=await db.from("bridge2_chats").select("*").in("id",ids).order("created_at",{ascending:false});
+ if(ce){console.error(ce);return;}
  const list=[];
-
  for(const chat of chats||[]){
-  const {data:people}=await db.from("bridge2_chat_members")
-   .select("user_id").eq("chat_id",chat.id);
-
+  const {data:people}=await db.from("bridge2_chat_members").select("user_id").eq("chat_id",chat.id);
   const other=(people||[]).find(x=>x.user_id!==currentUser.id);
   let person=null;
-
-  if(other){
-   const {data}=await db.from("bridge2_profiles")
-    .select("id,display_name,username,bio")
-    .eq("id",other.user_id).maybeSingle();
-   person=data;
-  }
-
+  if(other){const {data}=await db.from("bridge2_profiles").select("id,display_name,username,bio").eq("id",other.user_id).maybeSingle();person=data;}
   list.push({chat,person});
  }
-
- window.chatCache=list;
- renderConversations();
+ window.chatCache=list;renderConversations();
 }
 
 function renderConversations(){
- const box=$("chatList");
- box.innerHTML="";
+ const box=$("chatList");box.innerHTML="";
  const list=window.chatCache||[];
-
- if(!list.length){
-  box.innerHTML='<div class="empty-list">Todavía no tienes conversaciones.</div>';
-  return;
- }
-
+ if(!list.length){box.innerHTML='<div class="empty-list">Todavía no tienes conversaciones.</div>';return;}
  list.forEach(x=>{
   const p=x.person,c=x.chat,n=p?.display_name||c.title||"Conversación";
-
-  const row=document.createElement("div");
-  row.className="chat-item"+(activeChat?.id===c.id?" active":"");
-
-  const av=document.createElement("div");
-  av.className="avatar";
-  avatar(av,n);
-
-  const info=document.createElement("div");
-  info.className="chat-info";
-
-  const st=document.createElement("strong");
-  st.textContent=n;
-
-  const sm=document.createElement("small");
-  sm.textContent=p?.username?"@"+p.username:"Conversación privada";
-
-  info.append(st,sm);
-  row.append(av,info);
-  row.onclick=()=>openChat(c,p);
-  box.append(row);
+  const row=document.createElement("div");row.className="chat-item"+(activeChat?.id===c.id?" active":"");
+  const av=document.createElement("div");av.className="avatar";avatar(av,n);
+  const info=document.createElement("div");info.className="chat-info";
+  const st=document.createElement("strong");st.textContent=n;
+  const sm=document.createElement("small");sm.textContent=p?.username?"@"+p.username:"Conversación privada";
+  info.append(st,sm);row.append(av,info);row.onclick=()=>openChat(c,p);box.append(row);
  });
 }
 
 async function openChat(chat,person){
- stopRealtime();
-
- activeSpace=null;
- activeSpaceType=null;
- activeChat=chat;
- activePerson=person;
-
+ stopRealtime();requestNotificationPermission();
+ activeSpace=null;activeSpaceType=null;activeChat=chat;activePerson=person;
  showPage("chats");
-
  const n=person?.display_name||chat.title||"Conversación";
-
- $("chatTitle").textContent=n;
- $("chatSubtitle").textContent=person?.username?"@"+person.username:"Conversación privada";
+ $("chatTitle").textContent=n;$("chatSubtitle").textContent=person?.username?"@"+person.username:"Conversación privada";
  avatar($("chatAvatar"),n);
-
- $("app").classList.add("chat-open");
- $("backBtn").style.display="block";
- $("spaceMenuBtn").style.display="none";
- $("messageForm").style.display="flex";
- $("messageInput").placeholder="Escribe un mensaje...";
- $("messageInput").disabled=false;
-
+ $("app").classList.add("chat-open");$("backBtn").style.display="block";$("spaceMenuBtn").style.display="none";
+ $("messageForm").style.display="flex";$("messageInput").placeholder="Escribe un mensaje...";$("messageInput").disabled=false;
  renderConversations();
-
+ await markChatAsRead(chat.id);
  await refreshMessages(true);
  subscribeToMessages();
 }
 
+/* INDICADORES DE LECTURA/ENTREGA */
+async function markChatAsRead(chatId){
+ if(!currentUser||!chatId) return;
+ try{
+  const {data:msgs}=await db.from("bridge2_messages").select("id").eq("chat_id",chatId).neq("sender_id",currentUser.id);
+  if(msgs&&msgs.length>0){
+   const receipts=msgs.map(m=>({message_id:m.id,user_id:currentUser.id,status:'read',updated_at:new Date().toISOString()}));
+   await db.from("bridge2_message_receipts").upsert(receipts,{onConflict:'message_id,user_id'});
+  }
+ }catch(e){console.warn("Error al marcar como leído (verifica tabla bridge2_message_receipts):",e.message);}
+}
+
+async function markSpaceAsRead(spaceId){
+ if(!currentUser||!spaceId) return;
+ try{
+  const {data:msgs}=await db.from("bridge2_space_messages").select("id").eq("space_id",spaceId).neq("sender_id",currentUser.id);
+  if(msgs&&msgs.length>0){
+   const receipts=msgs.map(m=>({message_id:m.id,user_id:currentUser.id,status:'read',updated_at:new Date().toISOString()}));
+   await db.from("bridge2_message_receipts").upsert(receipts,{onConflict:'message_id,user_id'});
+  }
+ }catch(e){console.warn("Error al marcar espacio como leído:",e.message);}
+}
+
 /* MENSAJES PRIVADOS */
 async function refreshMessages(forceBottom=false){
- if(!activeChat||!currentUser)return;
-
+ if(!activeChat||!currentUser) return;
  const chatId=activeChat.id;
  const box=$("messages");
  const old=box.scrollTop;
  const near=box.scrollHeight-box.scrollTop-box.clientHeight<140;
-
  try{
-  const {data:messages,error}=await db.from("bridge2_messages")
-   .select("*").eq("chat_id",chatId)
-   .order("created_at",{ascending:true}).limit(300);
-
-  if(error)throw error;
-  if(!activeChat||activeChat.id!==chatId)return;
-
-  const {data:deletions,error:de}=await db.from("bridge2_message_deletions")
-   .select("message_id").eq("user_id",currentUser.id);
-
-  if(de)throw de;
-
+  const {data:messages,error}=await db.from("bridge2_messages").select("*").eq("chat_id",chatId).order("created_at",{ascending:true}).limit(300);
+  if(error) throw error;
+  if(!activeChat||activeChat.id!==chatId) return;
+  const {data:deletions,error:de}=await db.from("bridge2_message_deletions").select("message_id").eq("user_id",currentUser.id);
+  if(de) throw de;
   const hidden=new Set((deletions||[]).map(x=>x.message_id));
   const visible=(messages||[]).filter(m=>!hidden.has(m.id));
-
   if(!visible.length){
    box.innerHTML='<div class="welcome"><div class="welcome-logo">B</div><h2>Conversación privada</h2><p>Envía el primer mensaje para comenzar.</p></div>';
-   requestAnimationFrame(()=>{box.scrollTop=box.scrollHeight});
-   return;
+   requestAnimationFrame(()=>{box.scrollTop=box.scrollHeight});return;
   }
-
   const senderIds=[...new Set(visible.map(m=>m.sender_id))];
-
-  const {data:profiles}=await db.from("bridge2_profiles")
-   .select("id,display_name").in("id",senderIds);
-
-  const names={};
-  (profiles||[]).forEach(p=>names[p.id]=p.display_name);
-
+  const {data:profiles}=await db.from("bridge2_profiles").select("id,display_name").in("id",senderIds);
+  const names={};(profiles||[]).forEach(p=>names[p.id]=p.display_name);
   const mids=visible.map(m=>m.id);
+  const {data:reactions}=await db.from("bridge2_message_reactions").select("message_id,user_id,reaction").in("message_id",mids);
+  
+  let receipts=[];
+  try{
+   const res=await db.from("bridge2_message_receipts").select("message_id,status").in("message_id",mids);
+   if(!res.error) receipts=res.data||[];
+  }catch(e){/* Tabla no existe aún, se ignora gracefully */}
 
-  const {data:reactions}=await db.from("bridge2_message_reactions")
-   .select("message_id,user_id,reaction").in("message_id",mids);
-
-  if(!activeChat||activeChat.id!==chatId)return;
-
+  if(!activeChat||activeChat.id!==chatId) return;
   box.innerHTML="";
-
   visible.forEach(m=>{
    const mine=m.sender_id===currentUser.id;
    const item=document.createElement("div");
-
    item.className="message"+(mine?" mine":"");
    item.dataset.messageText=(m.content||"").toLowerCase();
-
-   const au=document.createElement("div");
-   au.className="message-author";
-   au.textContent=mine?"Tú":(names[m.sender_id]||"Usuario");
-
-   const tx=document.createElement("div");
-   tx.className="message-text";
-   tx.textContent=m.deleted_for_everyone?"Este mensaje fue eliminado.":(m.content||"");
-
-   const mt=document.createElement("div");
-   mt.className="message-meta";
-   mt.textContent=formatTime(m.created_at);
-
-   item.append(au,tx,mt);
-
-   if(!m.deleted_for_everyone){
-    const actions=document.createElement("div");
-    actions.className="message-actions";
-
-    const reply=document.createElement("button");
-    reply.textContent="Responder";
-    reply.onclick=()=>startReply(m,names[m.sender_id]||"Usuario");
-    actions.append(reply);
-
-    if(mine){
-     const edit=document.createElement("button");
-     edit.textContent="Editar";
-     edit.onclick=()=>editMessage(m);
-     actions.append(edit);
-    }
-
-    ["❤️","👍","😂","😮"].forEach(e=>{
-     const b=document.createElement("button");
-     b.textContent=e;
-     b.onclick=()=>toggleReaction(m.id,e);
-     actions.append(b);
-    });
-
-    const save=document.createElement("button");
-    save.textContent="☆ Guardar";
-    save.onclick=()=>saveMessage(m.id);
-    actions.append(save);
-
-    const del=document.createElement("button");
-    del.textContent=mine?"Eliminar para todos":"Borrar para mí";
-    del.onclick=()=>askDelete(m,mine);
-    actions.append(del);
-
-    if(!mine){
-     const report=document.createElement("button");
-     report.textContent="Denunciar";
-     report.onclick=()=>openReport(m);
-     actions.append(report);
-    }
-
-    item.append(actions);
-
-    const rs=(reactions||[]).filter(r=>r.message_id===m.id);
-    if(rs.length){
-     const line=document.createElement("div");
-     line.className="reaction-line";
-     line.textContent=rs.map(r=>r.reaction).join(" ");
-     item.append(line);
-    }
+   const au=document.createElement("div");au.className="message-author";au.textContent=mine?"Tú":(names[m.sender_id]||"Usuario");
+   const tx=document.createElement("div");tx.className="message-text";tx.textContent=m.deleted_for_everyone?"Este mensaje fue eliminado.":(m.content||"");
+   const mt=document.createElement("div");mt.className="message-meta";mt.textContent=formatTime(m.created_at);
+   
+   if(mine){
+    const msgReceipts=receipts.filter(r=>r.message_id===m.id);
+    const isRead=msgReceipts.some(r=>r.status==='read');
+    const isDelivered=msgReceipts.some(r=>r.status==='delivered')||isRead;
+    const checkIcon=isRead?"✓✓":(isDelivered?"✓✓":"✓");
+    const checkColor=isRead?"var(--gold)":"var(--muted)";
+    mt.innerHTML+=` <span style="color:${checkColor};font-size:11px;font-weight:bold;">${checkIcon}</span>`;
    }
-
+   
+   item.append(au,tx,mt);
+   if(!m.deleted_for_everyone){
+    const actions=document.createElement("div");actions.className="message-actions";
+    const reply=document.createElement("button");reply.textContent="Responder";reply.onclick=()=>startReply(m,names[m.sender_id]||"Usuario");actions.append(reply);
+    if(mine){const edit=document.createElement("button");edit.textContent="Editar";edit.onclick=()=>editMessage(m);actions.append(edit);}
+    ["❤️","👍","😂","😮"].forEach(e=>{const b=document.createElement("button");b.textContent=e;b.onclick=()=>toggleReaction(m.id,e);actions.append(b);});
+    const save=document.createElement("button");save.textContent="☆ Guardar";save.onclick=()=>saveMessage(m.id);actions.append(save);
+    const del=document.createElement("button");del.textContent=mine?"Eliminar para todos":"Borrar para mí";del.onclick=()=>askDelete(m,mine);actions.append(del);
+    if(!mine){const report=document.createElement("button");report.textContent="Denunciar";report.onclick=()=>openReport(m);actions.append(report);}
+    item.append(actions);
+    const rs=(reactions||[]).filter(r=>r.message_id===m.id);
+    if(rs.length){const line=document.createElement("div");line.className="reaction-line";line.textContent=rs.map(r=>r.reaction).join(" ");item.append(line);}
+   }
    box.append(item);
   });
-
   requestAnimationFrame(()=>{
-   if(!activeChat||activeChat.id!==chatId)return;
-   if(forceBottom||near)box.scrollTop=box.scrollHeight;
+   if(!activeChat||activeChat.id!==chatId) return;
+   if(forceBottom||near) box.scrollTop=box.scrollHeight;
    else box.scrollTop=old;
   });
-
- }catch(e){
-  console.error(e);
-  notify("Error actualizando mensajes: "+e.message);
- }
+ }catch(e){console.error(e);notify("Error actualizando mensajes: "+e.message);}
 }
 
 function subscribeToMessages(){
- if(messageChannel){
-  db.removeChannel(messageChannel);
-  messageChannel=null;
- }
-
- if(!activeChat)return;
-
+ if(messageChannel){db.removeChannel(messageChannel);messageChannel=null;}
+ if(!activeChat) return;
  const id=activeChat.id;
-
  messageChannel=db.channel("private-chat-"+id)
-  .on("postgres_changes",{
-   event:"*",
-   schema:"public",
-   table:"bridge2_messages",
-   filter:"chat_id=eq."+id
-  },()=>refreshMessages())
-  .subscribe();
-
- if(refreshTimer)clearInterval(refreshTimer);
-
+  .on("postgres_changes",{event:"*",schema:"public",table:"bridge2_messages",filter:"chat_id=eq."+id},async(payload)=>{
+   if(payload.eventType==="INSERT"&&payload.new.sender_id!==currentUser.id){
+    playNotificationSound();
+    if(document.hidden&&Notification.permission==="granted"){
+     new Notification("Nuevo mensaje en BRIDGE CHAT",{
+      body:payload.new.content?payload.new.content.substring(0,100):"Nuevo mensaje",
+      icon:"data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>💬</text></svg>"
+     });
+    }
+   }
+   refreshMessages();
+  }).subscribe();
+ if(refreshTimer) clearInterval(refreshTimer);
  refreshTimer=setInterval(()=>{
-  if(activeChat?.id===id&&document.visibilityState==="visible")refreshMessages();
+  if(activeChat?.id===id&&document.visibilityState==="visible") refreshMessages();
  },12000);
 }
 
 async function sendMessage(e){
- e.preventDefault();
-
- if(activeSpace)return sendSpaceMessage();
- if(!activeChat){
-  notify("Primero abre una conversación.");
-  return;
- }
-
+ e.preventDefault();requestNotificationPermission();
+ if(activeSpace) return sendSpaceMessage();
+ if(!activeChat){notify("Primero abre una conversación.");return;}
  const input=$("messageInput");
  const plain=input.value.trim();
- if(!plain)return;
-
- const content=replyDraft
-  ?"↪ Respuesta a "+replyDraft.sender+": "+replyDraft.content.slice(0,140)+"\n"+plain
-  :plain;
-
+ if(!plain) return;
+ const content=replyDraft?"↪ Respuesta a "+replyDraft.sender+": "+replyDraft.content.slice(0,140)+"\n"+plain:plain;
  const chatId=activeChat.id;
-
- input.disabled=true;
- $("sendButton").disabled=true;
-
+ input.disabled=true;$("sendButton").disabled=true;
  try{
-  const {error}=await db.from("bridge2_messages").insert({
-   chat_id:chatId,
-   sender_id:currentUser.id,
-   content,
-   message_type:"text"
-  });
-
-  if(error)throw error;
-
-  input.value="";
-  input.style.height="44px";
-  cancelReply();
-
-  await refreshMessages(true);
-  await loadNotifications();
-
- }catch(e){
-  notify("No se pudo enviar: "+e.message);
- }finally{
-  input.disabled=false;
-  $("sendButton").disabled=false;
-  input.focus();
+  const {error}=await db.from("bridge2_messages").insert({chat_id:chatId,sender_id:currentUser.id,content,message_type:"text"});
+  if(error) throw error;
+  input.value="";input.style.height="44px";cancelReply();
+  await refreshMessages(true);await loadNotifications();
+ }catch(e){notify("No se pudo enviar: "+e.message);}finally{
+  input.disabled=false;$("sendButton").disabled=false;input.focus();
  }
 }
 
 async function editMessage(m){
  const next=prompt("Editar mensaje:",m.content||"");
- if(next===null)return;
-
+ if(next===null) return;
  const content=next.trim();
- if(!content)return notify("El mensaje no puede quedar vacío.");
-
- const {error}=await db.from("bridge2_messages")
-  .update({content})
-  .eq("id",m.id)
-  .eq("sender_id",currentUser.id);
-
- if(error)return notify("No se pudo editar: "+error.message);
-
- notify("Mensaje actualizado.");
- refreshMessages();
+ if(!content) return notify("El mensaje no puede quedar vacío.");
+ const {error}=await db.from("bridge2_messages").update({content}).eq("id",m.id).eq("sender_id",currentUser.id);
+ if(error) return notify("No se pudo editar: "+error.message);
+ notify("Mensaje actualizado.");refreshMessages();
 }
 
 async function toggleReaction(messageId,emoji){
- const {data,error}=await db.from("bridge2_message_reactions")
-  .select("id")
-  .eq("message_id",messageId)
-  .eq("user_id",currentUser.id)
-  .eq("reaction",emoji)
-  .maybeSingle();
-
- if(error)return notify(error.message);
-
- if(data){
-  const r=await db.from("bridge2_message_reactions").delete().eq("id",data.id);
-  if(r.error)notify(r.error.message);
- }else{
-  const r=await db.from("bridge2_message_reactions").insert({
-   message_id:messageId,
-   user_id:currentUser.id,
-   reaction:emoji
-  });
-  if(r.error)notify(r.error.message);
- }
-
+ const {data,error}=await db.from("bridge2_message_reactions").select("id").eq("message_id",messageId).eq("user_id",currentUser.id).eq("reaction",emoji).maybeSingle();
+ if(error) return notify(error.message);
+ if(data){const r=await db.from("bridge2_message_reactions").delete().eq("id",data.id);if(r.error) notify(r.error.message);}
+ else{const r=await db.from("bridge2_message_reactions").insert({message_id:messageId,user_id:currentUser.id,reaction:emoji});if(r.error) notify(r.error.message);}
  refreshMessages();
 }
 
 function askDelete(m,mine){
  $("confirmTitle").textContent="Eliminar mensaje";
- $("confirmText").textContent=mine
-  ?"¿Eliminar este mensaje para todos?"
-  :"¿Borrar este mensaje solamente de tu conversación?";
-
- const b=$("confirmAction");
- b.textContent="Eliminar";
-
+ $("confirmText").textContent=mine?"¿Eliminar este mensaje para todos?":"¿Borrar este mensaje solamente de tu conversación?";
+ const b=$("confirmAction");b.textContent="Eliminar";
  b.onclick=async()=>{
   closeModal("confirmModal");
-
   if(mine){
-   const {error}=await db.from("bridge2_messages")
-    .update({
-     deleted_for_everyone:true,
-     deleted_at:new Date().toISOString(),
-     content:""
-    })
-    .eq("id",m.id)
-    .eq("sender_id",currentUser.id);
-
-   if(error)return notify(error.message);
-
+   const {error}=await db.from("bridge2_messages").update({deleted_for_everyone:true,deleted_at:new Date().toISOString(),content:""}).eq("id",m.id).eq("sender_id",currentUser.id);
+   if(error) return notify(error.message);
   }else{
-   const {error}=await db.from("bridge2_message_deletions")
-    .upsert({
-     message_id:m.id,
-     user_id:currentUser.id
-    },{onConflict:"message_id,user_id"});
-
-   if(error)return notify(error.message);
+   const {error}=await db.from("bridge2_message_deletions").upsert({message_id:m.id,user_id:currentUser.id},{onConflict:"message_id,user_id"});
+   if(error) return notify(error.message);
   }
-
   refreshMessages();
  };
-
  openModal("confirmModal");
 }
 
@@ -1164,37 +824,17 @@ function cancelReply(){
 function toggleEmojiPanel(kind){
  const panel=$("emojiPanel");
  const current=panel.dataset.kind;
-
- if(panel.classList.contains("show")&&current===kind){
-  panel.classList.remove("show");
-  return;
- }
-
- panel.dataset.kind=kind;
- panel.innerHTML="";
-
- const set=kind==="emoji"
-  ?["😀","😃","😄","😁","😆","😂","🤣","😊","😍","🥰","😘","😎","🤗","🤔","😭","😡","🥳","🙏","👏","👍","👎","❤️","🧡","💛","💚","💙","💜","💖","🔥","✨","🎉","🌹","🌸","⭐","🐱","🐶","🚀","✈️","🏆","🎁","💎","☕","🌍","🤝"]
-  :["🥰💖","😂🤣","😍🌹","🤗❤️","😘💋","🥳🎉","🙏✨","👍🔥","😭💔","😎⭐","🐱💕","🦋🌸","🚀💫","🏆💯","💎✨"];
-
+ if(panel.classList.contains("show")&&current===kind){panel.classList.remove("show");return;}
+ panel.dataset.kind=kind;panel.innerHTML="";
+ const set=kind==="emoji"?["😀","😃","😄","😁","😆","😂","🤣","😊","😍","🥰","😘","😎","🤗","🤔","😭","😡","🥳","🙏","👏","👍","👎","❤️","🧡","💛","💚","💙","💜","💖","🔥","✨","🎉","🌹","🌸","⭐","🐱","🐶","🚀","✈️","🏆","🎁","💎","☕","🌍","🤝"]:["🥰💖","😂🤣","😍🌹","🤗❤️","😘💋","🥳🎉","🙏✨","👍🔥","😭💔","😎⭐","🐱💕","🦋🌸","🚀💫","🏆💯","💎✨"];
  set.forEach(symbol=>{
-  const b=document.createElement("button");
-  b.type="button";
-  b.textContent=symbol;
-
+  const b=document.createElement("button");b.type="button";b.textContent=symbol;
   b.onclick=()=>{
-   if(kind==="sticker"){
-    $("messageInput").value+=symbol;
-    $("emojiPanel").classList.remove("show");
-    $("messageForm").requestSubmit();
-   }else{
-    insertEmoji(symbol);
-   }
+   if(kind==="sticker"){$("messageInput").value+=symbol;$("emojiPanel").classList.remove("show");$("messageForm").requestSubmit();}
+   else{insertEmoji(symbol);}
   };
-
   panel.append(b);
  });
-
  panel.classList.add("show");
 }
 
@@ -1202,10 +842,8 @@ function insertEmoji(symbol){
  const input=$("messageInput");
  const start=input.selectionStart??input.value.length;
  const end=input.selectionEnd??input.value.length;
-
  input.value=input.value.slice(0,start)+symbol+input.value.slice(end);
  input.focus();
-
  const pos=start+symbol.length;
  input.setSelectionRange(pos,pos);
  $("emojiPanel").classList.remove("show");
@@ -1213,18 +851,12 @@ function insertEmoji(symbol){
 
 function toggleChatSearch(){
  $("chatSearch").classList.toggle("show");
-
- if($("chatSearch").classList.contains("show")){
-  $("messageSearchInput").focus();
- }else{
-  $("messageSearchInput").value="";
-  filterChatMessages("");
- }
+ if($("chatSearch").classList.contains("show")){$("messageSearchInput").focus();}
+ else{$("messageSearchInput").value="";filterChatMessages("");}
 }
 
 function filterChatMessages(v){
  const term=(v||"").toLowerCase().trim();
-
  document.querySelectorAll("#messages .message").forEach(el=>{
   el.style.display=!term||(el.dataset.messageText||"").includes(term)?"":"none";
  });
@@ -1232,148 +864,63 @@ function filterChatMessages(v){
 
 /* MENSAJES GUARDADOS */
 async function saveMessage(messageId){
- const {error}=await db.from("bridge2_saved_messages").upsert({
-  user_id:currentUser.id,
-  message_id:messageId
- },{onConflict:"user_id,message_id"});
-
- if(error)return notify("No se pudo guardar: "+error.message);
-
- notify("Mensaje guardado.");
- loadSavedMessages();
+ const {error}=await db.from("bridge2_saved_messages").upsert({user_id:currentUser.id,message_id:messageId},{onConflict:"user_id,message_id"});
+ if(error) return notify("No se pudo guardar: "+error.message);
+ notify("Mensaje guardado.");loadSavedMessages();
 }
 
 async function loadSavedMessages(){
  const box=$("savedList");
- if(!box||!currentUser)return;
-
- const {data,error}=await db.from("bridge2_saved_messages")
-  .select("id,message_id,created_at")
-  .eq("user_id",currentUser.id)
-  .order("created_at",{ascending:false})
-  .limit(100);
-
- if(error){
-  box.innerHTML='<div class="empty-list">No se pudieron cargar los guardados: '+esc(error.message)+'</div>';
-  return;
- }
-
- if(!data?.length){
-  box.innerHTML='<div class="empty-list">Todavía no has guardado mensajes.</div>';
-  return;
- }
-
+ if(!box||!currentUser) return;
+ const {data,error}=await db.from("bridge2_saved_messages").select("id,message_id,created_at").eq("user_id",currentUser.id).order("created_at",{ascending:false}).limit(100);
+ if(error){box.innerHTML='<div class="empty-list">No se pudieron cargar los guardados: '+esc(error.message)+'</div>';return;}
+ if(!data?.length){box.innerHTML='<div class="empty-list">Todavía no has guardado mensajes.</div>';return;}
  const ids=data.map(x=>x.message_id);
-
- const {data:msgs,error:me}=await db.from("bridge2_messages")
-  .select("id,content,created_at,sender_id,chat_id")
-  .in("id",ids);
-
- if(me){
-  box.innerHTML='<div class="empty-list">Error cargando mensajes.</div>';
-  return;
- }
-
+ const {data:msgs,error:me}=await db.from("bridge2_messages").select("id,content,created_at,sender_id,chat_id").in("id",ids);
+ if(me){box.innerHTML='<div class="empty-list">Error cargando mensajes.</div>';return;}
  box.innerHTML="";
-
  (data||[]).forEach(s=>{
   const m=(msgs||[]).find(x=>x.id===s.message_id);
-  if(!m)return;
-
-  const c=document.createElement("div");
-  c.className="admin-card";
-
-  const p=document.createElement("p");
-  p.textContent=m.content||"Mensaje";
-
-  const sm=document.createElement("small");
-  sm.textContent=formatTime(m.created_at);
-
-  const b=document.createElement("button");
-  b.className="secondary-btn";
-  b.textContent="Quitar de guardados";
-
-  b.onclick=async()=>{
-   const r=await db.from("bridge2_saved_messages").delete().eq("id",s.id);
-   if(r.error)notify(r.error.message);
-   else loadSavedMessages();
-  };
-
-  c.append(p,sm,b);
-  box.append(c);
+  if(!m) return;
+  const c=document.createElement("div");c.className="admin-card";
+  const p=document.createElement("p");p.textContent=m.content||"Mensaje";
+  const sm=document.createElement("small");sm.textContent=formatTime(m.created_at);
+  const b=document.createElement("button");b.className="secondary-btn";b.textContent="Quitar de guardados";
+  b.onclick=async()=>{const r=await db.from("bridge2_saved_messages").delete().eq("id",s.id);if(r.error) notify(r.error.message);else loadSavedMessages();};
+  c.append(p,sm,b);box.append(c);
  });
 }
 
 /* GRUPOS Y CANALES */
 async function loadSpaces(){
- if(!currentUser)return;
-
- const {data:members,error}=await db.from("bridge2_space_members")
-  .select("space_id,role").eq("user_id",currentUser.id);
-
- if(error){
-  $("groupsGrid").innerHTML='<div class="empty-list">Error: '+esc(error.message)+'</div>';
-  $("channelsGrid").innerHTML="";
-  return;
- }
-
+ if(!currentUser) return;
+ const {data:members,error}=await db.from("bridge2_space_members").select("space_id,role").eq("user_id",currentUser.id);
+ if(error){$("groupsGrid").innerHTML='<div class="empty-list">Error: '+esc(error.message)+'</div>';$("channelsGrid").innerHTML="";return;}
  const ids=[...new Set((members||[]).map(x=>x.space_id))];
-
- if(!ids.length){
-  $("groupsGrid").innerHTML='<div class="empty-list">Todavía no perteneces a grupos.</div>';
-  $("channelsGrid").innerHTML='<div class="empty-list">Todavía no sigues canales.</div>';
-  return;
- }
-
- const {data:spaces,error:se}=await db.from("bridge2_spaces")
-  .select("*").in("id",ids).order("created_at",{ascending:false});
-
- if(se){
-  notify("No se pudieron cargar espacios: "+se.message);
-  return;
- }
-
- const roles={};
- (members||[]).forEach(x=>roles[x.space_id]=x.role);
-
+ if(!ids.length){$("groupsGrid").innerHTML='<div class="empty-list">Todavía no perteneces a grupos.</div>';$("channelsGrid").innerHTML='<div class="empty-list">Todavía no sigues canales.</div>';return;}
+ const {data:spaces,error:se}=await db.from("bridge2_spaces").select("*").in("id",ids).order("created_at",{ascending:false});
+ if(se){notify("No se pudieron cargar espacios: "+se.message);return;}
+ const roles={};(members||[]).forEach(x=>roles[x.space_id]=x.role);
  renderSpaces((spaces||[]).filter(x=>x.space_type==="group"),$("groupsGrid"),roles);
  renderSpaces((spaces||[]).filter(x=>x.space_type==="channel"),$("channelsGrid"),roles);
 }
 
 function renderSpaces(list,box,roles){
  box.innerHTML="";
-
- if(!list.length){
-  box.innerHTML='<div class="empty-list">No hay espacios todavía.</div>';
-  return;
- }
-
+ if(!list.length){box.innerHTML='<div class="empty-list">No hay espacios todavía.</div>';return;}
  list.forEach(s=>{
-  const c=document.createElement("div");
-  c.className="space-card";
-  c.onclick=()=>openSpace(s);
-
-  const h=document.createElement("strong");
-  h.textContent=(s.space_type==="channel"?"◈ ":"▣ ")+(s.title||"Espacio");
-
-  const sm=document.createElement("small");
-  sm.textContent=(s.visibility==="public"?"Público":"Privado")+" · "+(roles[s.id]||"miembro");
-
-  const p=document.createElement("p");
-  p.textContent=s.description||"Comunidad BRIDGE CHAT";
-
-  c.append(h,sm,p);
-  box.append(c);
+  const c=document.createElement("div");c.className="space-card";c.onclick=()=>openSpace(s);
+  const h=document.createElement("strong");h.textContent=(s.space_type==="channel"?"◈ ":"▣ ")+(s.title||"Espacio");
+  const sm=document.createElement("small");sm.textContent=(s.visibility==="public"?"Público":"Privado")+" · "+(roles[s.id]||"miembro");
+  const p=document.createElement("p");p.textContent=s.description||"Comunidad BRIDGE CHAT";
+  c.append(h,sm,p);box.append(c);
  });
 }
 
 function createSpace(type){
  $("spaceModalTitle").textContent=type==="group"?"Crear grupo":"Crear canal";
- $("spaceName").value="";
- $("spaceDescription").value="";
- $("spaceVisibility").value="public";
- $("spaceModal").dataset.type=type;
- openModal("spaceModal");
+ $("spaceName").value="";$("spaceDescription").value="";$("spaceVisibility").value="public";
+ $("spaceModal").dataset.type=type;openModal("spaceModal");
 }
 
 async function submitCreateSpace(){
@@ -1381,1229 +928,532 @@ async function submitCreateSpace(){
  const description=$("spaceDescription").value.trim();
  const visibility=$("spaceVisibility").value;
  const type=$("spaceModal").dataset.type;
-
- if(!title)return notify("Escribe el nombre del espacio.");
-
- const {data,error}=await db.rpc("bridge2_create_space",{
-  p_title:title,
-  p_type:type,
-  p_visibility:visibility,
-  p_description:description
- });
-
- if(error)return notify("No se pudo crear: "+error.message);
-
- closeModal("spaceModal");
- notify("Espacio creado correctamente.");
-
+ if(!title) return notify("Escribe el nombre del espacio.");
+ const {data,error}=await db.rpc("bridge2_create_space",{p_title:title,p_type:type,p_visibility:visibility,p_description:description});
+ if(error) return notify("No se pudo crear: "+error.message);
+ closeModal("spaceModal");notify("Espacio creado correctamente.");
  await loadSpaces();
-
  const id=typeof data==="string"?data:data?.id;
-
- if(id){
-  const {data:space}=await db.from("bridge2_spaces")
-   .select("*").eq("id",id).maybeSingle();
-
-  if(space)openSpace(space);
- }
+ if(id){const {data:space}=await db.from("bridge2_spaces").select("*").eq("id",id).maybeSingle();if(space) openSpace(space);}
 }
 
-function joinSpacePrompt(){
- $("joinSpaceId").value="";
- $("joinInviteCode").value="";
- openModal("joinModal");
-}
+function joinSpacePrompt(){$("joinSpaceId").value="";$("joinInviteCode").value="";openModal("joinModal");}
 
 async function submitJoinSpace(){
  const id=$("joinSpaceId").value.trim();
  const code=$("joinInviteCode").value.trim();
-
- if(!id)return notify("Escribe el ID del espacio.");
-
- const {error}=await db.rpc("bridge2_join_space",{
-  p_space_id:id,
-  p_invite_code:code||null
- });
-
- if(error)return notify("No se pudo unir: "+error.message);
-
- closeModal("joinModal");
- notify("Te has unido al espacio.");
- await loadSpaces();
+ if(!id) return notify("Escribe el ID del espacio.");
+ const {error}=await db.rpc("bridge2_join_space",{p_space_id:id,p_invite_code:code||null});
+ if(error) return notify("No se pudo unir: "+error.message);
+ closeModal("joinModal");notify("Te has unido al espacio.");await loadSpaces();
 }
 
 async function openSpace(space){
- stopRealtime();
-
- activeChat=null;
- activePerson=null;
- activeSpace=space;
- activeSpaceType=space.space_type;
-
- /*
-  * Cambia al panel de mensajes antes de cargar el espacio.
-  * Esto corrige el problema de abrir grupos desde otra pestaña.
-  */
+ stopRealtime();requestNotificationPermission();
+ activeChat=null;activePerson=null;activeSpace=space;activeSpaceType=space.space_type;
  showPage("chats");
-
- $("app").classList.add("chat-open");
- $("backBtn").style.display="block";
-
+ $("app").classList.add("chat-open");$("backBtn").style.display="block";
  $("chatTitle").textContent=space.title;
- $("chatSubtitle").textContent=
-  (space.space_type==="channel"?"Canal":"Grupo")+" · "+
-  (space.visibility==="public"?"Público":"Privado");
-
+ $("chatSubtitle").textContent=(space.space_type==="channel"?"Canal":"Grupo")+" · "+(space.visibility==="public"?"Público":"Privado");
  avatar($("chatAvatar"),space.title);
-
- $("spaceMenuBtn").style.display="block";
- $("spaceMenuBtn").onclick=spaceMenu;
-
+ $("spaceMenuBtn").style.display="block";$("spaceMenuBtn").onclick=spaceMenu;
  $("messages").innerHTML='<div class="empty-list">Cargando mensajes...</div>';
-
- /* El formulario existe directamente; no hay un elemento #composer aparte. */
  $("messageForm").style.display="flex";
- $("messageInput").placeholder=
-  space.space_type==="channel"?"Publicar en el canal...":"Escribe al grupo...";
+ $("messageInput").placeholder=space.space_type==="channel"?"Publicar en el canal...":"Escribe al grupo...";
  $("messageInput").disabled=false;
-
  cancelReply();
-
+ await markSpaceAsRead(space.id);
  await loadSpaceMessages(true);
-
  const spaceId=space.id;
-
  spaceChannel=db.channel("space-"+spaceId)
-  .on("postgres_changes",{
-   event:"*",
-   schema:"public",
-   table:"bridge2_space_messages",
-   filter:"space_id=eq."+spaceId
-  },()=>{
-   if(activeSpace?.id===spaceId)loadSpaceMessages();
-  })
-  .subscribe();
+  .on("postgres_changes",{event:"*",schema:"public",table:"bridge2_space_messages",filter:"space_id=eq."+spaceId},async(payload)=>{
+   if(payload.eventType==="INSERT"&&payload.new.sender_id!==currentUser.id){
+    playNotificationSound();
+    if(document.hidden&&Notification.permission==="granted"){
+     new Notification("Nuevo mensaje en "+space.title,{body:payload.new.content?payload.new.content.substring(0,100):"Nuevo mensaje"});
+    }
+   }
+   if(activeSpace?.id===spaceId) loadSpaceMessages();
+  }).subscribe();
 }
 
 async function loadSpaceMessages(forceBottom=true){
- if(!activeSpace)return;
-
- const space=activeSpace;
- const spaceId=space.id;
- const box=$("messages");
- const old=box.scrollTop;
- const near=box.scrollHeight-box.scrollTop-box.clientHeight<140;
-
- const {data:messages,error}=await db.from("bridge2_space_messages")
-  .select("*")
-  .eq("space_id",spaceId)
-  .eq("deleted_for_everyone",false)
-  .order("created_at",{ascending:true})
-  .limit(300);
-
- if(error){
-  if(activeSpace?.id===spaceId){
-   box.innerHTML='<div class="empty-list">No se pudieron cargar mensajes: '+esc(error.message)+'</div>';
-  }
-  return;
- }
-
- if(!activeSpace||activeSpace.id!==spaceId)return;
-
+ if(!activeSpace) return;
+ const space=activeSpace;const spaceId=space.id;const box=$("messages");
+ const old=box.scrollTop;const near=box.scrollHeight-box.scrollTop-box.clientHeight<140;
+ const {data:messages,error}=await db.from("bridge2_space_messages").select("*").eq("space_id",spaceId).eq("deleted_for_everyone",false).order("created_at",{ascending:true}).limit(300);
+ if(error){if(activeSpace?.id===spaceId){box.innerHTML='<div class="empty-list">No se pudieron cargar mensajes: '+esc(error.message)+'</div>';}return;}
+ if(!activeSpace||activeSpace.id!==spaceId) return;
  if(!messages?.length){
   box.innerHTML='<div class="welcome"><div class="welcome-logo">B</div><h2>'+esc(space.title)+'</h2><p>Este espacio está listo para conversar.</p></div>';
-  requestAnimationFrame(()=>{if(activeSpace?.id===spaceId)box.scrollTop=box.scrollHeight});
-  return;
+  requestAnimationFrame(()=>{if(activeSpace?.id===spaceId)box.scrollTop=box.scrollHeight});return;
  }
-
  const ids=[...new Set(messages.map(m=>m.sender_id))];
-
- const {data:profiles}=await db.from("bridge2_profiles")
-  .select("id,display_name").in("id",ids);
-
- if(!activeSpace||activeSpace.id!==spaceId)return;
-
- const names={};
- (profiles||[]).forEach(p=>names[p.id]=p.display_name);
+ const {data:profiles}=await db.from("bridge2_profiles").select("id,display_name").in("id",ids);
+ if(!activeSpace||activeSpace.id!==spaceId) return;
+ const names={};(profiles||[]).forEach(p=>names[p.id]=p.display_name);
+ 
+ let receipts=[];
+ try{
+  const res=await db.from("bridge2_message_receipts").select("message_id,status").in("message_id",messages.map(m=>m.id));
+  if(!res.error) receipts=res.data||[];
+ }catch(e){}
 
  box.innerHTML="";
-
  for(const m of messages){
   const mine=m.sender_id===currentUser.id;
   const item=document.createElement("div");
-
   item.className="message"+(mine?" mine":"");
-
-  const au=document.createElement("div");
-  au.className="message-author";
-  au.textContent=mine?"Tú":(names[m.sender_id]||"Usuario");
-
-  const tx=document.createElement("div");
-  tx.className="message-text";
-  tx.textContent=m.content||"";
-
-  const mt=document.createElement("div");
-  mt.className="message-meta";
-  mt.textContent=formatTime(m.created_at);
-
-  item.append(au,tx,mt);
-
-  const actions=document.createElement("div");
-  actions.className="message-actions";
-
+  const au=document.createElement("div");au.className="message-author";au.textContent=mine?"Tú":(names[m.sender_id]||"Usuario");
+  const tx=document.createElement("div");tx.className="message-text";tx.textContent=m.content||"";
+  const mt=document.createElement("div");mt.className="message-meta";mt.textContent=formatTime(m.created_at);
+  
   if(mine){
-   const edit=document.createElement("button");
-   edit.textContent="Editar";
-   edit.onclick=()=>editSpaceMessage(m);
-   actions.append(edit);
+   const msgReceipts=receipts.filter(r=>r.message_id===m.id);
+   const isRead=msgReceipts.some(r=>r.status==='read');
+   const isDelivered=msgReceipts.some(r=>r.status==='delivered')||isRead;
+   const checkIcon=isRead?"✓✓":(isDelivered?"✓✓":"✓");
+   const checkColor=isRead?"var(--gold)":"var(--muted)";
+   mt.innerHTML+=` <span style="color:${checkColor};font-size:11px;font-weight:bold;">${checkIcon}</span>`;
   }
-
-  const pin=document.createElement("button");
-  pin.textContent="📌 Fijar";
-  pin.onclick=()=>pinSpaceMessage(m);
-  actions.append(pin);
-
-  const pollReact=document.createElement("button");
-  pollReact.textContent="👍";
-  pollReact.onclick=()=>reactSpaceMessage(m.id,"👍");
-  actions.append(pollReact);
-
-  if(!mine){
-   const report=document.createElement("button");
-   report.textContent="Denunciar";
-   report.onclick=()=>notify("Para denunciar un mensaje de grupo, contacta con la administración.");
-   actions.append(report);
-  }
-
-  item.append(actions);
-  box.append(item);
+  
+  item.append(au,tx,mt);
+  const actions=document.createElement("div");actions.className="message-actions";
+  if(mine){const edit=document.createElement("button");edit.textContent="Editar";edit.onclick=()=>editSpaceMessage(m);actions.append(edit);}
+  const pin=document.createElement("button");pin.textContent="📌 Fijar";pin.onclick=()=>pinSpaceMessage(m);actions.append(pin);
+  const pollReact=document.createElement("button");pollReact.textContent="👍";pollReact.onclick=()=>reactSpaceMessage(m.id,"👍");actions.append(pollReact);
+  if(!mine){const report=document.createElement("button");report.textContent="Denunciar";report.onclick=()=>notify("Para denunciar un mensaje de grupo, contacta con la administración.");actions.append(report);}
+  item.append(actions);box.append(item);
  }
-
  requestAnimationFrame(()=>{
-  if(!activeSpace||activeSpace.id!==spaceId)return;
-  if(forceBottom||near)box.scrollTop=box.scrollHeight;
+  if(!activeSpace||activeSpace.id!==spaceId) return;
+  if(forceBottom||near) box.scrollTop=box.scrollHeight;
   else box.scrollTop=old;
  });
 }
 
 async function sendSpaceMessage(){
- if(!activeSpace)return;
-
- const input=$("messageInput");
- const content=input.value.trim();
-
- if(!content)return;
-
+ if(!activeSpace) return;
+ const input=$("messageInput");const content=input.value.trim();
+ if(!content) return;
  const spaceId=activeSpace.id;
-
- input.disabled=true;
- $("sendButton").disabled=true;
-
+ input.disabled=true;$("sendButton").disabled=true;
  try{
-  const {error}=await db.from("bridge2_space_messages").insert({
-   space_id:spaceId,
-   sender_id:currentUser.id,
-   content,
-   message_type:"text"
-  });
-
-  if(error)throw error;
-
-  input.value="";
-  input.style.height="44px";
-
+  const {error}=await db.from("bridge2_space_messages").insert({space_id:spaceId,sender_id:currentUser.id,content,message_type:"text"});
+  if(error) throw error;
+  input.value="";input.style.height="44px";
   await loadSpaceMessages(true);
-
- }catch(e){
-  notify("No se pudo enviar: "+e.message);
- }finally{
-  input.disabled=false;
-  $("sendButton").disabled=false;
-  input.focus();
+ }catch(e){notify("No se pudo enviar: "+e.message);}finally{
+  input.disabled=false;$("sendButton").disabled=false;input.focus();
  }
 }
 
 async function editSpaceMessage(m){
  const next=prompt("Editar mensaje:",m.content||"");
- if(next===null||!next.trim())return;
-
- const {error}=await db.rpc("bridge2_edit_space_message",{
-  p_message_id:m.id,
-  p_content:next.trim()
- });
-
- if(error)return notify("No se pudo editar: "+error.message);
-
- notify("Mensaje actualizado.");
- loadSpaceMessages();
+ if(next===null||!next.trim()) return;
+ const {error}=await db.rpc("bridge2_edit_space_message",{p_message_id:m.id,p_content:next.trim()});
+ if(error) return notify("No se pudo editar: "+error.message);
+ notify("Mensaje actualizado.");loadSpaceMessages();
 }
 
 async function pinSpaceMessage(m){
- if(!activeSpace)return;
-
- const {error}=await db.from("bridge2_space_pins").upsert({
-  space_id:activeSpace.id,
-  message_id:m.id,
-  pinned_by:currentUser.id
- },{onConflict:"space_id,message_id"});
-
- if(error)return notify("No se pudo fijar: "+error.message);
-
+ if(!activeSpace) return;
+ const {error}=await db.from("bridge2_space_pins").upsert({space_id:activeSpace.id,message_id:m.id,pinned_by:currentUser.id},{onConflict:"space_id,message_id"});
+ if(error) return notify("No se pudo fijar: "+error.message);
  notify("Mensaje fijado.");
 }
 
 async function reactSpaceMessage(messageId,reaction){
- const {error}=await db.from("bridge2_space_reactions").upsert({
-  message_id:messageId,
-  user_id:currentUser.id,
-  reaction
- },{onConflict:"message_id,user_id,reaction"});
-
- if(error)notify(error.message);
- else notify("Reacción enviada.");
+ const {error}=await db.from("bridge2_space_reactions").upsert({message_id:messageId,user_id:currentUser.id,reaction},{onConflict:"message_id,user_id,reaction"});
+ if(error) notify(error.message);else notify("Reacción enviada.");
 }
 
 function spaceMenu(){
- if(!activeSpace)return;
-
- const choice=prompt(
-  "Opciones del espacio:\n"+
-  "1. Información e invitación\n"+
-  "2. Crear encuesta\n"+
-  "3. Copiar ID del espacio\n"+
-  "4. Salir del espacio"
- );
-
- if(choice==="1")showSpaceInfo();
- if(choice==="2")openModal("pollModal");
-
+ if(!activeSpace) return;
+ const choice=prompt("Opciones del espacio:\n1. Información e invitación\n2. Crear encuesta\n3. Copiar ID del espacio\n4. Salir del espacio");
+ if(choice==="1") showSpaceInfo();
+ if(choice==="2") openModal("pollModal");
  if(choice==="3"){
-  if(navigator.clipboard?.writeText){
-   navigator.clipboard.writeText(activeSpace.id)
-    .then(()=>notify("ID copiado."))
-    .catch(()=>notify("ID: "+activeSpace.id));
-  }else{
-   notify("ID: "+activeSpace.id);
-  }
+  if(navigator.clipboard?.writeText){navigator.clipboard.writeText(activeSpace.id).then(()=>notify("ID copiado.")).catch(()=>notify("ID: "+activeSpace.id));}
+  else{notify("ID: "+activeSpace.id);}
  }
-
- if(choice==="4")leaveSpace();
+ if(choice==="4") leaveSpace();
 }
 
 function showSpaceInfo(){
- const s=activeSpace;
- if(!s)return;
-
- $("spaceInfoContent").innerHTML=
-  "<p><b>"+esc(s.title)+"</b></p>"+
-  "<p>"+esc(s.description||"Sin descripción")+"</p>"+
-  "<p>Tipo: "+esc(s.space_type)+"</p>"+
-  "<p>Privacidad: "+esc(s.visibility)+"</p>"+
-  "<p style='overflow-wrap:anywhere'>ID: "+esc(s.id)+"</p>"+
-  "<p>Código de invitación: "+esc(s.invite_code||"No disponible")+"</p>";
-
- currentInviteCode=s.invite_code||"";
- openModal("spaceInfoModal");
+ const s=activeSpace;if(!s) return;
+ $("spaceInfoContent").innerHTML="<p><b>"+esc(s.title)+"</b></p><p>"+esc(s.description||"Sin descripción")+"</p><p>Tipo: "+esc(s.space_type)+"</p><p>Privacidad: "+esc(s.visibility)+"</p><p style='overflow-wrap:anywhere'>ID: "+esc(s.id)+"</p><p>Código de invitación: "+esc(s.invite_code||"No disponible")+"</p>";
+ currentInviteCode=s.invite_code||"";openModal("spaceInfoModal");
 }
 
 function copyInvite(){
- const s=activeSpace;
- if(!s)return;
-
+ const s=activeSpace;if(!s) return;
  const text="ID: "+s.id+(s.invite_code?" | Código: "+s.invite_code:"");
-
- if(navigator.clipboard?.writeText){
-  navigator.clipboard.writeText(text)
-   .then(()=>notify("Invitación copiada."))
-   .catch(()=>notify(text));
- }else{
-  notify(text);
- }
+ if(navigator.clipboard?.writeText){navigator.clipboard.writeText(text).then(()=>notify("Invitación copiada.")).catch(()=>notify(text));}
+ else{notify(text);}
 }
 
 async function leaveSpace(){
- if(!activeSpace||!confirm("¿Salir de este espacio?"))return;
-
+ if(!activeSpace||!confirm("¿Salir de este espacio?")) return;
  const destination=activeSpace.space_type==="group"?"groups":"channels";
-
- const {error}=await db.from("bridge2_space_members")
-  .delete()
-  .eq("space_id",activeSpace.id)
-  .eq("user_id",currentUser.id);
-
- if(error)return notify("No se pudo salir: "+error.message);
-
- closeModal("spaceInfoModal");
- stopRealtime();
- activeSpace=null;
- activeSpaceType=null;
- activeChat=null;
-
- showPage(destination);
- await loadSpaces();
- notify("Has salido del espacio.");
+ const {error}=await db.from("bridge2_space_members").delete().eq("space_id",activeSpace.id).eq("user_id",currentUser.id);
+ if(error) return notify("No se pudo salir: "+error.message);
+ closeModal("spaceInfoModal");stopRealtime();activeSpace=null;activeSpaceType=null;activeChat=null;
+ showPage(destination);await loadSpaces();notify("Has salido del espacio.");
 }
 
 /* ENCUESTAS */
 async function createPoll(){
- if(!activeSpace)return notify("Abre un grupo o canal primero.");
-
+ if(!activeSpace) return notify("Abre un grupo o canal primero.");
  const question=$("pollQuestion").value.trim();
- const options=$("pollOptions").value
-  .split("\n").map(x=>x.trim()).filter(Boolean);
-
- if(!question||options.length<2){
-  return notify("Escribe una pregunta y al menos dos opciones.");
- }
-
- const {data:poll,error}=await db.from("bridge2_space_polls")
-  .insert({
-   space_id:activeSpace.id,
-   question,
-   created_by:currentUser.id
-  }).select().single();
-
- if(error)return notify("No se pudo crear encuesta: "+error.message);
-
- const rows=options.map(option_text=>({
-  poll_id:poll.id,
-  option_text
- }));
-
+ const options=$("pollOptions").value.split("\n").map(x=>x.trim()).filter(Boolean);
+ if(!question||options.length<2) return notify("Escribe una pregunta y al menos dos opciones.");
+ const {data:poll,error}=await db.from("bridge2_space_polls").insert({space_id:activeSpace.id,question,created_by:currentUser.id}).select().single();
+ if(error) return notify("No se pudo crear encuesta: "+error.message);
+ const rows=options.map(option_text=>({poll_id:poll.id,option_text}));
  const {error:oe}=await db.from("bridge2_space_poll_options").insert(rows);
-
- if(oe)return notify("La encuesta se creó, pero fallaron las opciones: "+oe.message);
-
- const {error:me}=await db.from("bridge2_space_messages").insert({
-  space_id:activeSpace.id,
-  sender_id:currentUser.id,
-  content:"📊 ENCUESTA: "+question,
-  message_type:"poll"
- });
-
- if(me)notify("Encuesta creada, pero no se publicó el aviso: "+me.message);
-
- $("pollQuestion").value="";
- $("pollOptions").value="";
- closeModal("pollModal");
-
- notify("Encuesta creada.");
- loadSpaceMessages(true);
+ if(oe) return notify("La encuesta se creó, pero fallaron las opciones: "+oe.message);
+ const {error:me}=await db.from("bridge2_space_messages").insert({space_id:activeSpace.id,sender_id:currentUser.id,content:"📊 ENCUESTA: "+question,message_type:"poll"});
+ if(me) notify("Encuesta creada, pero no se publicó el aviso: "+me.message);
+ $("pollQuestion").value="";$("pollOptions").value="";closeModal("pollModal");
+ notify("Encuesta creada.");loadSpaceMessages(true);
 }
 
 /* NOTIFICACIONES */
 async function loadNotifications(){
- if(!currentUser)return;
-
+ if(!currentUser) return;
  const items=[];
-
  try{
-  const {data,error}=await db.from("bridge_chat_notifications")
-   .select("*")
-   .eq("user_id",currentUser.id)
-   .order("created_at",{ascending:false})
-   .limit(40);
-
-  if(!error)(data||[]).forEach(x=>items.push({
-   ...x,
-   kind:"personal",
-   read:!!x.is_read
-  }));
- }catch(e){
-  console.warn(e);
- }
-
+  const {data,error}=await db.from("bridge_chat_notifications").select("*").eq("user_id",currentUser.id).order("created_at",{ascending:false}).limit(40);
+  if(!error)(data||[]).forEach(x=>items.push({...x,kind:"personal",read:!!x.is_read}));
+ }catch(e){console.warn(e);}
  let readSet=new Set();
-
  try{
-  const {data,error}=await db.from("bridge_ads_notification_reads")
-   .select("notification_id").eq("user_id",currentUser.id);
-
-  if(!error)readSet=new Set((data||[]).map(x=>x.notification_id));
- }catch(e){
-  console.warn(e);
- }
-
+  const {data,error}=await db.from("bridge_ads_notification_reads").select("notification_id").eq("user_id",currentUser.id);
+  if(!error) readSet=new Set((data||[]).map(x=>x.notification_id));
+ }catch(e){console.warn(e);}
  try{
-  const {data,error}=await db.from("bridge_ads_notifications")
-   .select("*")
-   .eq("is_active",true)
-   .order("created_at",{ascending:false})
-   .limit(40);
-
-  if(!error)(data||[]).forEach(x=>items.push({
-   ...x,
-   kind:"official",
-   read:readSet.has(x.id)
-  }));
- }catch(e){
-  console.warn(e);
- }
-
+  const {data,error}=await db.from("bridge_ads_notifications").select("*").eq("is_active",true).order("created_at",{ascending:false}).limit(40);
+  if(!error)(data||[]).forEach(x=>items.push({...x,kind:"official",read:readSet.has(x.id)}));
+ }catch(e){console.warn(e);}
  items.sort((a,b)=>new Date(b.created_at||0)-new Date(a.created_at||0));
  window.notificationItems=items;
-
  const count=items.filter(x=>!x.read).length;
-
  $("bellCount").textContent=count>99?"99+":count;
  $("bellCount").style.display=count?"block":"none";
  $("sideUnread").textContent=count?"("+count+")":"";
-
- if($("notificationsModal").classList.contains("show"))renderNotifications();
+ if($("notificationsModal").classList.contains("show")) renderNotifications();
 }
 
-async function openNotifications(){
- openModal("notificationsModal");
- await loadNotifications();
- renderNotifications();
-}
+async function openNotifications(){openModal("notificationsModal");await loadNotifications();renderNotifications();}
 
 function renderNotifications(){
- const box=$("notificationsList");
- const items=window.notificationItems||[];
-
+ const box=$("notificationsList");const items=window.notificationItems||[];
  box.innerHTML="";
-
- if(!items.length){
-  box.innerHTML='<div class="empty-list">No tienes notificaciones todavía.</div>';
-  return;
- }
-
+ if(!items.length){box.innerHTML='<div class="empty-list">No tienes notificaciones todavía.</div>';return;}
  items.forEach(n=>{
-  const row=document.createElement("div");
-  row.className="notice-item"+(!n.read?" unread":"");
-
-  const t=document.createElement("strong");
-  t.textContent=(n.kind==="official"?"📢 ":"💬 ")+(n.title||"Notificación");
-
-  const p=document.createElement("p");
-  p.textContent=n.message||n.body||"";
-
-  const sm=document.createElement("small");
-  sm.textContent=formatTime(n.created_at)+(n.read?" · Leída":" · Nueva");
-
-  row.append(t,p,sm);
-  row.onclick=()=>openNotification(n);
-  box.append(row);
+  const row=document.createElement("div");row.className="notice-item"+(!n.read?" unread":"");
+  const t=document.createElement("strong");t.textContent=(n.kind==="official"?"📢 ":"💬 ")+(n.title||"Notificación");
+  const p=document.createElement("p");p.textContent=n.message||n.body||"";
+  const sm=document.createElement("small");sm.textContent=formatTime(n.created_at)+(n.read?" · Leída":" · Nueva");
+  row.append(t,p,sm);row.onclick=()=>openNotification(n);box.append(row);
  });
 }
 
 async function openNotification(n){
  if(n.kind==="personal"){
-  const r=await db.from("bridge_chat_notifications")
-   .update({is_read:true})
-   .eq("id",n.id)
-   .eq("user_id",currentUser.id);
-
-  if(r.error)notify(r.error.message);
-
+  const r=await db.from("bridge_chat_notifications").update({is_read:true}).eq("id",n.id).eq("user_id",currentUser.id);
+  if(r.error) notify(r.error.message);
  }else{
-  const r=await db.from("bridge_ads_notification_reads")
-   .upsert({
-    notification_id:n.id,
-    user_id:currentUser.id
-   },{onConflict:"notification_id,user_id"});
-
-  if(r.error)notify(r.error.message);
+  const r=await db.from("bridge_ads_notification_reads").upsert({notification_id:n.id,user_id:currentUser.id},{onConflict:"notification_id,user_id"});
+  if(r.error) notify(r.error.message);
  }
-
- await loadNotifications();
- renderNotifications();
-
+ await loadNotifications();renderNotifications();
  if(n.chat_id){
   const item=(window.chatCache||[]).find(x=>x.chat.id===n.chat_id);
-
-  if(item){
-   closeModal("notificationsModal");
-   await openChat(item.chat,item.person);
-  }
+  if(item){closeModal("notificationsModal");await openChat(item.chat,item.person);}
  }
-
  const url=validUrl(n.target_url||"");
- if(url)window.open(url,"_blank","noopener");
+ if(url) window.open(url,"_blank","noopener");
 }
 
 async function markAllRead(){
  for(const n of (window.notificationItems||[]).filter(x=>!x.read)){
-  if(n.kind==="personal"){
-   await db.from("bridge_chat_notifications")
-    .update({is_read:true})
-    .eq("id",n.id)
-    .eq("user_id",currentUser.id);
-  }else{
-   await db.from("bridge_ads_notification_reads")
-    .upsert({
-     notification_id:n.id,
-     user_id:currentUser.id
-    },{onConflict:"notification_id,user_id"});
-  }
+  if(n.kind==="personal"){await db.from("bridge_chat_notifications").update({is_read:true}).eq("id",n.id).eq("user_id",currentUser.id);}
+  else{await db.from("bridge_ads_notification_reads").upsert({notification_id:n.id,user_id:currentUser.id},{onConflict:"notification_id,user_id"});}
  }
-
- await loadNotifications();
- renderNotifications();
+ await loadNotifications();renderNotifications();
  notify("Notificaciones marcadas como leídas.");
 }
 
 /* PUBLICIDAD */
 async function loadActiveAd(){
- const slot=$("adSlot");
- if(!slot||!currentUser)return;
-
+ const slot=$("adSlot");if(!slot||!currentUser) return;
  try{
   const now=new Date().toISOString();
-
-  const {data,error}=await db.from("bridge_ads_campaigns")
-   .select("*")
-   .eq("is_active",true)
-   .or("starts_at.is.null,starts_at.lte."+now)
-   .or("ends_at.is.null,ends_at.gte."+now)
-   .limit(1);
-
-  if(error)throw error;
-
+  const {data,error}=await db.from("bridge_ads_campaigns").select("*").eq("is_active",true).or("starts_at.is.null,starts_at.lte."+now).or("ends_at.is.null,ends_at.gte."+now).limit(1);
+  if(error) throw error;
   activeCampaign=data?.[0]||null;
-
-  if(!activeCampaign){
-   slot.innerHTML="";
-   return;
-  }
-
+  if(!activeCampaign){slot.innerHTML="";return;}
   slot.innerHTML="";
-
-  const card=document.createElement("div");
-  card.className="ad-box";
-
-  const img=document.createElement("img");
-  const image=validUrl(activeCampaign.image_url||"");
-
-  if(image)img.src=image;
-  else img.style.display="none";
-
-  const copy=document.createElement("div");
-  copy.className="ad-copy";
-
-  const label=document.createElement("small");
-  label.textContent="PUBLICIDAD · "+(activeCampaign.advertiser||"ANUNCIANTE");
-
-  const title=document.createElement("strong");
-  title.textContent=activeCampaign.title;
-
-  const desc=document.createElement("p");
-  desc.textContent=activeCampaign.description||"";
-
+  const card=document.createElement("div");card.className="ad-box";
+  const img=document.createElement("img");const image=validUrl(activeCampaign.image_url||"");
+  if(image) img.src=image;else img.style.display="none";
+  const copy=document.createElement("div");copy.className="ad-copy";
+  const label=document.createElement("small");label.textContent="PUBLICIDAD · "+(activeCampaign.advertiser||"ANUNCIANTE");
+  const title=document.createElement("strong");title.textContent=activeCampaign.title;
+  const desc=document.createElement("p");desc.textContent=activeCampaign.description||"";
   copy.append(label,title,desc);
-
-  const btn=document.createElement("button");
-  btn.className="gold-btn";
-  btn.textContent="Ver";
-  btn.onclick=()=>clickAd(activeCampaign);
-
-  card.append(img,copy,btn);
-  slot.append(card);
-
-  await db.from("bridge_ads_events").insert({
-   campaign_id:activeCampaign.id,
-   user_id:currentUser.id,
-   event_type:"impression"
-  });
-
- }catch(e){
-  console.warn("Publicidad:",e.message);
-  slot.innerHTML="";
- }
+  const btn=document.createElement("button");btn.className="gold-btn";btn.textContent="Ver";btn.onclick=()=>clickAd(activeCampaign);
+  card.append(img,copy,btn);slot.append(card);
+  await db.from("bridge_ads_events").insert({campaign_id:activeCampaign.id,user_id:currentUser.id,event_type:"impression"});
+ }catch(e){console.warn("Publicidad:",e.message);slot.innerHTML="";}
 }
 
 async function clickAd(ad){
- try{
-  await db.from("bridge_ads_events").insert({
-   campaign_id:ad.id,
-   user_id:currentUser.id,
-   event_type:"click"
-  });
- }catch(e){}
-
+ try{await db.from("bridge_ads_events").insert({campaign_id:ad.id,user_id:currentUser.id,event_type:"click"});}catch(e){}
  const url=validUrl(ad.target_url||"");
-
- if(url)window.open(url,"_blank","noopener");
- else notify("Este anuncio no tiene enlace.");
+ if(url) window.open(url,"_blank","noopener");else notify("Este anuncio no tiene enlace.");
 }
 
 /* DENUNCIAS */
-function openReport(m){
- reportingMessage=m;
- $("reportDetails").value="";
- openModal("reportModal");
-}
+function openReport(m){reportingMessage=m;$("reportDetails").value="";openModal("reportModal");}
 
 async function submitReport(){
- if(!reportingMessage)return;
-
- const {error}=await db.from("bridge2_reports").insert({
-  message_id:reportingMessage.id,
-  reporter_id:currentUser.id,
-  reason:$("reportReason").value,
-  details:$("reportDetails").value.trim(),
-  status:"pending"
- });
-
- if(error)return notify("No se pudo denunciar: "+error.message);
-
- closeModal("reportModal");
- notify("Denuncia enviada a administración.");
- reportingMessage=null;
+ if(!reportingMessage) return;
+ const {error}=await db.from("bridge2_reports").insert({message_id:reportingMessage.id,reporter_id:currentUser.id,reason:$("reportReason").value,details:$("reportDetails").value.trim(),status:"pending"});
+ if(error) return notify("No se pudo denunciar: "+error.message);
+ closeModal("reportModal");notify("Denuncia enviada a administración.");reportingMessage=null;
 }
 
 /* ADMINISTRACIÓN GLOBAL */
 async function openAdmin(){
- if(!currentUser||String(currentUser.id).toLowerCase()!==ADMIN_ID.toLowerCase()){
-  return notify("Acceso reservado a la cuenta administradora.");
- }
-
+ if(!currentUser||String(currentUser.id).toLowerCase()!==ADMIN_ID.toLowerCase()) return notify("Acceso reservado a la cuenta administradora.");
  const {data,error}=await db.rpc("bridge2_is_admin");
-
- if(error)return notify("No se pudo verificar administración: "+error.message);
-
+ if(error) return notify("No se pudo verificar administración: "+error.message);
  isAdmin=data===true||data==="true";
-
- if(!isAdmin)return notify("Supabase no autorizó el panel.");
-
- openModal("adminModal");
- await refreshAdmin();
+ if(!isAdmin) return notify("Supabase no autorizó el panel.");
+ openModal("adminModal");await refreshAdmin();
 }
 
 function showAdminTab(tab){
- if(!isAdmin)return;
-
+ if(!isAdmin) return;
  currentAdminTab=tab;
-
  ["reports","users","notices","ads"].forEach(k=>{
   $("admin"+k[0].toUpperCase()+k.slice(1)).style.display=k===tab?"block":"none";
   $("tab"+k[0].toUpperCase()+k.slice(1)).classList.toggle("selected",k===tab);
  });
-
- if(tab==="reports")loadAdminReports();
- if(tab==="users")loadAdminUsers();
- if(tab==="notices")loadAdminNotices();
- if(tab==="ads")loadAdminAds();
+ if(tab==="reports") loadAdminReports();
+ if(tab==="users") loadAdminUsers();
+ if(tab==="notices") loadAdminNotices();
+ if(tab==="ads") loadAdminAds();
 }
 
 async function refreshAdmin(){
- if(!isAdmin)return;
-
- if(currentAdminTab==="users")await loadAdminUsers();
- else if(currentAdminTab==="notices")await loadAdminNotices();
- else if(currentAdminTab==="ads")await loadAdminAds();
+ if(!isAdmin) return;
+ if(currentAdminTab==="users") await loadAdminUsers();
+ else if(currentAdminTab==="notices") await loadAdminNotices();
+ else if(currentAdminTab==="ads") await loadAdminAds();
  else await loadAdminReports();
 }
 
 async function logAdminAction(action,targetUserId=null,messageId=null,details=""){
- if(!isAdmin)return;
-
- const {error}=await db.from("bridge2_admin_logs").insert({
-  admin_id:currentUser.id,
-  action,
-  target_user_id:targetUserId,
-  message_id:messageId,
-  details
- });
-
- if(error)console.warn(error.message);
+ if(!isAdmin) return;
+ const {error}=await db.from("bridge2_admin_logs").insert({admin_id:currentUser.id,action,target_user_id:targetUserId,message_id:messageId,details});
+ if(error) console.warn(error.message);
 }
 
 async function loadAdminReports(){
- if(!isAdmin)return;
-
- const box=$("adminReports");
- box.innerHTML='<div class="empty-list">Cargando denuncias...</div>';
-
- const {data:reports,error}=await db.from("bridge2_reports")
-  .select("*")
-  .eq("status","pending")
-  .order("created_at",{ascending:false});
-
- if(error){
-  box.innerHTML='<div class="empty-list">Error: '+esc(error.message)+'</div>';
-  return;
- }
-
- if(!reports?.length){
-  box.innerHTML='<div class="empty-list">No hay denuncias pendientes.</div>';
-  return;
- }
-
+ if(!isAdmin) return;
+ const box=$("adminReports");box.innerHTML='<div class="empty-list">Cargando denuncias...</div>';
+ const {data:reports,error}=await db.from("bridge2_reports").select("*").eq("status","pending").order("created_at",{ascending:false});
+ if(error){box.innerHTML='<div class="empty-list">Error: '+esc(error.message)+'</div>';return;}
+ if(!reports?.length){box.innerHTML='<div class="empty-list">No hay denuncias pendientes.</div>';return;}
  const mids=[...new Set(reports.map(x=>x.message_id))];
  const rids=[...new Set(reports.map(x=>x.reporter_id))];
-
- const {data:msgs}=await db.from("bridge2_messages")
-  .select("id,chat_id,sender_id,content,deleted_for_everyone")
-  .in("id",mids);
-
+ const {data:msgs}=await db.from("bridge2_messages").select("id,chat_id,sender_id,content,deleted_for_everyone").in("id",mids);
  const sids=[...new Set((msgs||[]).map(x=>x.sender_id))];
-
- const {data:profiles}=await db.from("bridge2_profiles")
-  .select("id,display_name")
-  .in("id",[...new Set([...rids,...sids])]);
-
- const pm={};
- (profiles||[]).forEach(x=>pm[x.id]=x);
-
- const mm={};
- (msgs||[]).forEach(x=>mm[x.id]=x);
-
+ const {data:profiles}=await db.from("bridge2_profiles").select("id,display_name").in("id",[...new Set([...rids,...sids])]);
+ const pm={};(profiles||[]).forEach(x=>pm[x.id]=x);
+ const mm={};(msgs||[]).forEach(x=>mm[x.id]=x);
  box.innerHTML="";
-
  reports.forEach(r=>{
   const m=mm[r.message_id];
-  const c=document.createElement("div");
-  c.className="admin-card";
-
-  const h=document.createElement("strong");
-  h.textContent="Denuncia: "+r.reason;
-
-  const p=document.createElement("p");
-  p.textContent=
-   "Denunciante: "+(pm[r.reporter_id]?.display_name||"Usuario")+
-   "\nAutor: "+(pm[m?.sender_id]?.display_name||"Usuario")+
-   "\nMensaje: "+(m?.content||"No disponible")+
-   "\nDetalles: "+(r.details||"Sin detalles");
-
-  const a=document.createElement("div");
-  a.className="admin-card-actions";
-
-  if(m&&!m.deleted_for_everyone){
-   const del=document.createElement("button");
-   del.className="secondary-btn danger-btn";
-   del.textContent="Eliminar mensaje";
-   del.onclick=()=>adminDeleteReportedMessage(r,m);
-   a.append(del);
-  }
-
-  const dismiss=document.createElement("button");
-  dismiss.className="secondary-btn";
-  dismiss.textContent="Descartar";
-  dismiss.onclick=()=>dismissReport(r);
-  a.append(dismiss);
-
-  c.append(h,p,a);
-  box.append(c);
+  const c=document.createElement("div");c.className="admin-card";
+  const h=document.createElement("strong");h.textContent="Denuncia: "+r.reason;
+  const p=document.createElement("p");p.textContent="Denunciante: "+(pm[r.reporter_id]?.display_name||"Usuario")+"\nAutor: "+(pm[m?.sender_id]?.display_name||"Usuario")+"\nMensaje: "+(m?.content||"No disponible")+"\nDetalles: "+(r.details||"Sin detalles");
+  const a=document.createElement("div");a.className="admin-card-actions";
+  if(m&&!m.deleted_for_everyone){const del=document.createElement("button");del.className="secondary-btn danger-btn";del.textContent="Eliminar mensaje";del.onclick=()=>adminDeleteReportedMessage(r,m);a.append(del);}
+  const dismiss=document.createElement("button");dismiss.className="secondary-btn";dismiss.textContent="Descartar";dismiss.onclick=()=>dismissReport(r);a.append(dismiss);
+  c.append(h,p,a);box.append(c);
  });
 }
 
 async function adminDeleteReportedMessage(r,m){
- if(!isAdmin||!confirm("¿Eliminar el mensaje para todos?"))return;
-
- const x=await db.from("bridge2_messages")
-  .update({
-   deleted_for_everyone:true,
-   deleted_at:new Date().toISOString(),
-   content:""
-  }).eq("id",m.id);
-
- if(x.error)return notify(x.error.message);
-
- const y=await db.from("bridge2_reports")
-  .update({
-   status:"reviewed",
-   reviewed_by:currentUser.id,
-   reviewed_at:new Date().toISOString(),
-   admin_note:"Mensaje eliminado por administración."
-  }).eq("id",r.id);
-
- if(y.error)return notify(y.error.message);
-
+ if(!isAdmin||!confirm("¿Eliminar el mensaje para todos?")) return;
+ const x=await db.from("bridge2_messages").update({deleted_for_everyone:true,deleted_at:new Date().toISOString(),content:""}).eq("id",m.id);
+ if(x.error) return notify(x.error.message);
+ const y=await db.from("bridge2_reports").update({status:"reviewed",reviewed_by:currentUser.id,reviewed_at:new Date().toISOString(),admin_note:"Mensaje eliminado por administración."}).eq("id",r.id);
+ if(y.error) return notify(y.error.message);
  await logAdminAction("mensaje_denunciado_eliminado",m.sender_id,m.id,"Eliminado tras denuncia");
-
- notify("Mensaje eliminado.");
- loadAdminReports();
-
- if(activeChat?.id===m.chat_id)refreshMessages();
+ notify("Mensaje eliminado.");loadAdminReports();
+ if(activeChat?.id===m.chat_id) refreshMessages();
 }
 
 async function dismissReport(r){
- const {error}=await db.from("bridge2_reports")
-  .update({
-   status:"dismissed",
-   reviewed_by:currentUser.id,
-   reviewed_at:new Date().toISOString(),
-   admin_note:"Denuncia descartada."
-  }).eq("id",r.id);
-
- if(error)return notify(error.message);
-
+ const {error}=await db.from("bridge2_reports").update({status:"dismissed",reviewed_by:currentUser.id,reviewed_at:new Date().toISOString(),admin_note:"Denuncia descartada."}).eq("id",r.id);
+ if(error) return notify(error.message);
  await logAdminAction("denuncia_descartada",null,r.message_id,"Denuncia "+r.id);
  loadAdminReports();
 }
 
 async function loadAdminUsers(){
- if(!isAdmin)return;
-
- const box=$("adminUsersList");
- box.innerHTML='<div class="empty-list">Cargando usuarios...</div>';
-
- const {data,error}=await db.from("bridge2_profiles")
-  .select("id,display_name,username,bio")
-  .order("display_name")
-  .limit(500);
-
- if(error){
-  box.innerHTML='<div class="empty-list">Error: '+esc(error.message)+'</div>';
-  return;
- }
-
- const {data:blocks,error:be}=await db.from("bridge2_admin_blocks")
-  .select("user_id,reason,created_at");
-
- if(be){
-  box.innerHTML='<div class="empty-list">Error: '+esc(be.message)+'</div>';
-  return;
- }
-
- const bm={};
- (blocks||[]).forEach(b=>bm[b.user_id]=b);
-
+ if(!isAdmin) return;
+ const box=$("adminUsersList");box.innerHTML='<div class="empty-list">Cargando usuarios...</div>';
+ const {data,error}=await db.from("bridge2_profiles").select("id,display_name,username,bio").order("display_name").limit(500);
+ if(error){box.innerHTML='<div class="empty-list">Error: '+esc(error.message)+'</div>';return;}
+ const {data:blocks,error:be}=await db.from("bridge2_admin_blocks").select("user_id,reason,created_at");
+ if(be){box.innerHTML='<div class="empty-list">Error: '+esc(be.message)+'</div>';return;}
+ const bm={};(blocks||[]).forEach(b=>bm[b.user_id]=b);
  adminUsersCache=(data||[]).map(p=>({...p,blocked:bm[p.id]||null}));
  renderAdminUsers(adminUsersCache);
 }
 
 function renderAdminUsers(users){
- const box=$("adminUsersList");
- box.innerHTML="";
-
- if(!users.length){
-  box.innerHTML='<div class="empty-list">No se encontraron usuarios.</div>';
-  return;
- }
-
+ const box=$("adminUsersList");box.innerHTML="";
+ if(!users.length){box.innerHTML='<div class="empty-list">No se encontraron usuarios.</div>';return;}
  users.forEach(p=>{
-  const row=document.createElement("div");
-  row.className="admin-user-row";
-
-  const av=document.createElement("div");
-  av.className="avatar";
-  avatar(av,p.display_name);
-
-  const info=document.createElement("div");
-  info.className="user-details";
-
-  const n=document.createElement("strong");
-  n.textContent=p.display_name||"Usuario";
-
-  const u=document.createElement("small");
-  u.textContent="@"+(p.username||"usuario")+" · "+p.id;
-
-  const st=document.createElement("small");
-  st.textContent=p.id===ADMIN_ID
-   ?"Administrador principal"
-   :p.blocked?"Cuenta bloqueada":"Cuenta activa";
-
-  info.append(n,u,st);
-  row.append(av,info);
-
+  const row=document.createElement("div");row.className="admin-user-row";
+  const av=document.createElement("div");av.className="avatar";avatar(av,p.display_name);
+  const info=document.createElement("div");info.className="user-details";
+  const n=document.createElement("strong");n.textContent=p.display_name||"Usuario";
+  const u=document.createElement("small");u.textContent="@"+(p.username||"usuario")+" · "+p.id;
+  const st=document.createElement("small");st.textContent=p.id===ADMIN_ID?"Administrador principal":p.blocked?"Cuenta bloqueada":"Cuenta activa";
+  info.append(n,u,st);row.append(av,info);
   if(p.id!==ADMIN_ID&&p.id!==currentUser.id){
-   const b=document.createElement("button");
-   b.className=p.blocked?"secondary-btn":"secondary-btn danger-btn";
+   const b=document.createElement("button");b.className=p.blocked?"secondary-btn":"secondary-btn danger-btn";
    b.textContent=p.blocked?"Desbloquear":"Bloquear";
    b.onclick=()=>p.blocked?unblockUser(p):blockUser(p);
    row.append(b);
   }
-
   box.append(row);
  });
 }
 
 function filterAdminUsers(v){
  const t=v.trim().toLowerCase();
-
- renderAdminUsers(adminUsersCache.filter(p=>
-  (p.display_name||"").toLowerCase().includes(t)||
-  (p.username||"").toLowerCase().includes(t)||
-  p.id.toLowerCase().includes(t)
- ));
+ renderAdminUsers(adminUsersCache.filter(p=>(p.display_name||"").toLowerCase().includes(t)||(p.username||"").toLowerCase().includes(t)||p.id.toLowerCase().includes(t)));
 }
 
 async function blockUser(p){
- if(!isAdmin)return;
-
+ if(!isAdmin) return;
  const reason=prompt("Motivo del bloqueo:")||"Bloqueo administrativo";
-
- const {error}=await db.from("bridge2_admin_blocks").insert({
-  user_id:p.id,
-  blocked_by:currentUser.id,
-  reason
- });
-
- if(error)return notify(error.message);
-
+ const {error}=await db.from("bridge2_admin_blocks").insert({user_id:p.id,blocked_by:currentUser.id,reason});
+ if(error) return notify(error.message);
  await logAdminAction("usuario_bloqueado",p.id,null,reason);
- notify("Usuario bloqueado.");
- loadAdminUsers();
+ notify("Usuario bloqueado.");loadAdminUsers();
 }
 
 async function unblockUser(p){
- if(!isAdmin||!confirm("¿Desbloquear a "+p.display_name+"?"))return;
-
- const {error}=await db.from("bridge2_admin_blocks")
-  .delete().eq("user_id",p.id);
-
- if(error)return notify(error.message);
-
+ if(!isAdmin||!confirm("¿Desbloquear a "+p.display_name+"?")) return;
+ const {error}=await db.from("bridge2_admin_blocks").delete().eq("user_id",p.id);
+ if(error) return notify(error.message);
  await logAdminAction("usuario_desbloqueado",p.id);
- notify("Usuario desbloqueado.");
- loadAdminUsers();
+ notify("Usuario desbloqueado.");loadAdminUsers();
 }
 
 async function sendGlobalNotice(){
- if(!isAdmin)return;
-
+ if(!isAdmin) return;
  const title=$("noticeTitle").value.trim();
  const message=$("noticeMessage").value.trim();
  const url=validUrl($("noticeUrl").value.trim());
-
- if(!title||!message)return notify("Completa título y mensaje.");
-
- const payload={
-  title,
-  message,
-  body:String(message),
-  target_url:url||"",
-  is_active:true,
-  created_by:currentUser.id
- };
-
+ if(!title||!message) return notify("Completa título y mensaje.");
+ const payload={title,message,body:String(message),target_url:url||"",is_active:true,created_by:currentUser.id};
  const {error}=await db.from("bridge_ads_notifications").insert(payload);
-
- if(error)return notify("No se pudo enviar: "+error.message);
-
- $("noticeTitle").value="";
- $("noticeMessage").value="";
- $("noticeUrl").value="";
-
- notify("Aviso publicado para todos.");
- loadAdminNotices();
+ if(error) return notify("No se pudo enviar: "+error.message);
+ $("noticeTitle").value="";$("noticeMessage").value="";$("noticeUrl").value="";
+ notify("Aviso publicado para todos.");loadAdminNotices();
 }
 
 async function loadAdminNotices(){
- if(!isAdmin)return;
-
- const box=$("noticeAdminList");
- box.innerHTML='<div class="empty-list">Cargando avisos...</div>';
-
- const {data,error}=await db.from("bridge_ads_notifications")
-  .select("*")
-  .order("created_at",{ascending:false})
-  .limit(100);
-
- if(error){
-  box.innerHTML='<div class="empty-list">Error: '+esc(error.message)+'</div>';
-  return;
- }
-
+ if(!isAdmin) return;
+ const box=$("noticeAdminList");box.innerHTML='<div class="empty-list">Cargando avisos...</div>';
+ const {data,error}=await db.from("bridge_ads_notifications").select("*").order("created_at",{ascending:false}).limit(100);
+ if(error){box.innerHTML='<div class="empty-list">Error: '+esc(error.message)+'</div>';return;}
  box.innerHTML="";
-
  (data||[]).forEach(n=>{
-  const c=document.createElement("div");
-  c.className="admin-card";
-
-  const h=document.createElement("strong");
-  h.textContent=n.title;
-
-  const p=document.createElement("p");
-  p.textContent=n.message||n.body||"";
-
-  const sm=document.createElement("small");
-  sm.textContent=formatTime(n.created_at)+" · "+(n.is_active?"Activo":"Inactivo");
-
-  const a=document.createElement("div");
-  a.className="admin-card-actions";
-
-  const toggle=document.createElement("button");
-  toggle.className="secondary-btn";
-  toggle.textContent=n.is_active?"Desactivar":"Activar";
-
-  toggle.onclick=async()=>{
-   const r=await db.from("bridge_ads_notifications")
-    .update({is_active:!n.is_active}).eq("id",n.id);
-
-   if(r.error)notify(r.error.message);
-   else loadAdminNotices();
-  };
-
-  const del=document.createElement("button");
-  del.className="secondary-btn danger-btn";
-  del.textContent="Eliminar";
-
-  del.onclick=async()=>{
-   if(!confirm("¿Eliminar este aviso?"))return;
-
-   const r=await db.from("bridge_ads_notifications").delete().eq("id",n.id);
-
-   if(r.error)notify(r.error.message);
-   else loadAdminNotices();
-  };
-
-  a.append(toggle,del);
-  c.append(h,p,sm,a);
-  box.append(c);
+  const c=document.createElement("div");c.className="admin-card";
+  const h=document.createElement("strong");h.textContent=n.title;
+  const p=document.createElement("p");p.textContent=n.message||n.body||"";
+  const sm=document.createElement("small");sm.textContent=formatTime(n.created_at)+" · "+(n.is_active?"Activo":"Inactivo");
+  const a=document.createElement("div");a.className="admin-card-actions";
+  const toggle=document.createElement("button");toggle.className="secondary-btn";toggle.textContent=n.is_active?"Desactivar":"Activar";
+  toggle.onclick=async()=>{const r=await db.from("bridge_ads_notifications").update({is_active:!n.is_active}).eq("id",n.id);if(r.error) notify(r.error.message);else loadAdminNotices();};
+  const del=document.createElement("button");del.className="secondary-btn danger-btn";del.textContent="Eliminar";
+  del.onclick=async()=>{if(!confirm("¿Eliminar este aviso?")) return;const r=await db.from("bridge_ads_notifications").delete().eq("id",n.id);if(r.error) notify(r.error.message);else loadAdminNotices();};
+  a.append(toggle,del);c.append(h,p,sm,a);box.append(c);
  });
 }
 
 function clearAdForm(){
- ["adEditId","adAdvertiser","adTitle","adDescription","adImage","adTarget","adStart","adEnd"]
-  .forEach(id=>$(id).value="");
-
+ ["adEditId","adAdvertiser","adTitle","adDescription","adImage","adTarget","adStart","adEnd"].forEach(id=>$(id).value="");
  $("adFormTitle").textContent="Crear campaña";
 }
 
 async function saveCampaign(){
- if(!isAdmin)return;
-
+ if(!isAdmin) return;
  const id=$("adEditId").value;
  const advertiser=$("adAdvertiser").value.trim();
  const title=$("adTitle").value.trim();
-
- if(!advertiser||!title)return notify("Completa anunciante y título.");
-
+ if(!advertiser||!title) return notify("Completa anunciante y título.");
  const start=$("adStart").value?new Date($("adStart").value).toISOString():null;
  const end=$("adEnd").value?new Date($("adEnd").value).toISOString():null;
-
- if(start&&end&&new Date(end)<=new Date(start)){
-  return notify("La fecha final debe ser posterior al inicio.");
- }
-
- const payload={
-  advertiser,
-  title,
-  description:$("adDescription").value.trim(),
-  image_url:validUrl($("adImage").value.trim()),
-  target_url:validUrl($("adTarget").value.trim()),
-  starts_at:start,
-  ends_at:end,
-  created_by:currentUser.id,
-  updated_at:new Date().toISOString()
- };
-
- const q=id
-  ?db.from("bridge_ads_campaigns").update(payload).eq("id",id)
-  :db.from("bridge_ads_campaigns").insert(payload);
-
+ if(start&&end&&new Date(end)<=new Date(start)) return notify("La fecha final debe ser posterior al inicio.");
+ const payload={advertiser,title,description:$("adDescription").value.trim(),image_url:validUrl($("adImage").value.trim()),target_url:validUrl($("adTarget").value.trim()),starts_at:start,ends_at:end,created_by:currentUser.id,updated_at:new Date().toISOString()};
+ const q=id?db.from("bridge_ads_campaigns").update(payload).eq("id",id):db.from("bridge_ads_campaigns").insert(payload);
  const {error}=await q;
-
- if(error)return notify("No se pudo guardar: "+error.message);
-
- clearAdForm();
- notify("Campaña guardada.");
- loadAdminAds();
+ if(error) return notify("No se pudo guardar: "+error.message);
+ clearAdForm();notify("Campaña guardada.");loadAdminAds();
 }
 
 async function loadAdminAds(){
- if(!isAdmin)return;
-
- const box=$("adminAdsList");
- box.innerHTML='<div class="empty-list">Cargando campañas...</div>';
-
- const {data,error}=await db.from("bridge_ads_campaigns")
-  .select("*")
-  .order("created_at",{ascending:false})
-  .limit(100);
-
- if(error){
-  box.innerHTML='<div class="empty-list">Error: '+esc(error.message)+'</div>';
-  return;
- }
-
+ if(!isAdmin) return;
+ const box=$("adminAdsList");box.innerHTML='<div class="empty-list">Cargando campañas...</div>';
+ const {data,error}=await db.from("bridge_ads_campaigns").select("*").order("created_at",{ascending:false}).limit(100);
+ if(error){box.innerHTML='<div class="empty-list">Error: '+esc(error.message)+'</div>';return;}
  box.innerHTML="";
-
  for(const ad of data||[]){
-  const {data:events}=await db.from("bridge_ads_events")
-   .select("event_type").eq("campaign_id",ad.id);
-
+  const {data:events}=await db.from("bridge_ads_events").select("event_type").eq("campaign_id",ad.id);
   const impressions=(events||[]).filter(x=>x.event_type==="impression").length;
   const clicks=(events||[]).filter(x=>x.event_type==="click").length;
-
-  const c=document.createElement("div");
-  c.className="admin-card";
-
-  const h=document.createElement("strong");
-  h.textContent=ad.title+" · "+ad.advertiser;
-
-  const p=document.createElement("p");
-  p.textContent=ad.description||"Sin descripción";
-
-  const sm=document.createElement("small");
-  sm.textContent=(ad.is_active?"ACTIVA":"PAUSADA")+" · "+impressions+" impresiones · "+clicks+" clics";
-
-  const a=document.createElement("div");
-  a.className="admin-card-actions";
-
-  const edit=document.createElement("button");
-  edit.className="secondary-btn";
-  edit.textContent="Editar";
-
-  edit.onclick=()=>{
-   $("adEditId").value=ad.id;
-   $("adAdvertiser").value=ad.advertiser;
-   $("adTitle").value=ad.title;
-   $("adDescription").value=ad.description||"";
-   $("adImage").value=ad.image_url||"";
-   $("adTarget").value=ad.target_url||"";
-   $("adStart").value=ad.starts_at?new Date(ad.starts_at).toISOString().slice(0,16):"";
-   $("adEnd").value=ad.ends_at?new Date(ad.ends_at).toISOString().slice(0,16):"";
-   $("adFormTitle").textContent="Editar campaña";
-   $("adminAds").scrollTop=0;
-  };
-
-  const toggle=document.createElement("button");
-  toggle.className="secondary-btn";
-  toggle.textContent=ad.is_active?"Pausar":"Activar";
-
-  toggle.onclick=async()=>{
-   const r=await db.from("bridge_ads_campaigns")
-    .update({is_active:!ad.is_active,updated_at:new Date().toISOString()})
-    .eq("id",ad.id);
-
-   if(r.error)notify(r.error.message);
-   else loadAdminAds();
-  };
-
-  const del=document.createElement("button");
-  del.className="secondary-btn danger-btn";
-  del.textContent="Eliminar";
-
-  del.onclick=async()=>{
-   if(!confirm("¿Eliminar esta campaña?"))return;
-
-   const r=await db.from("bridge_ads_campaigns").delete().eq("id",ad.id);
-
-   if(r.error)notify(r.error.message);
-   else loadAdminAds();
-  };
-
-  a.append(edit,toggle,del);
-  c.append(h,p,sm,a);
-  box.append(c);
+  const c=document.createElement("div");c.className="admin-card";
+  const h=document.createElement("strong");h.textContent=ad.title+" · "+ad.advertiser;
+  const p=document.createElement("p");p.textContent=ad.description||"Sin descripción";
+  const sm=document.createElement("small");sm.textContent=(ad.is_active?"ACTIVA":"PAUSADA")+" · "+impressions+" impresiones · "+clicks+" clics";
+  const a=document.createElement("div");a.className="admin-card-actions";
+  const edit=document.createElement("button");edit.className="secondary-btn";edit.textContent="Editar";
+  edit.onclick=()=>{$("adEditId").value=ad.id;$("adAdvertiser").value=ad.advertiser;$("adTitle").value=ad.title;$("adDescription").value=ad.description||"";$("adImage").value=ad.image_url||"";$("adTarget").value=ad.target_url||"";$("adStart").value=ad.starts_at?new Date(ad.starts_at).toISOString().slice(0,16):"";$("adEnd").value=ad.ends_at?new Date(ad.ends_at).toISOString().slice(0,16):"";$("adFormTitle").textContent="Editar campaña";$("adminAds").scrollTop=0;};
+  const toggle=document.createElement("button");toggle.className="secondary-btn";toggle.textContent=ad.is_active?"Pausar":"Activar";
+  toggle.onclick=async()=>{const r=await db.from("bridge_ads_campaigns").update({is_active:!ad.is_active,updated_at:new Date().toISOString()}).eq("id",ad.id);if(r.error) notify(r.error.message);else loadAdminAds();};
+  const del=document.createElement("button");del.className="secondary-btn danger-btn";del.textContent="Eliminar";
+  del.onclick=async()=>{if(!confirm("¿Eliminar esta campaña?")) return;const r=await db.from("bridge_ads_campaigns").delete().eq("id",ad.id);if(r.error) notify(r.error.message);else loadAdminAds();};
+  a.append(edit,toggle,del);c.append(h,p,sm,a);box.append(c);
  }
-
- if(!data?.length){
-  box.innerHTML='<div class="empty-list">Todavía no hay campañas.</div>';
- }
+ if(!data?.length) box.innerHTML='<div class="empty-list">Todavía no hay campañas.</div>';
 }
 
 /* SEGURIDAD Y COMPATIBILIDAD MÓVIL */
-function safeExit(){
- notify("Para proteger tu cuenta anónima, el cierre de sesión está desactivado en esta versión.");
-}
+function safeExit(){notify("Para proteger tu cuenta anónima, el cierre de sesión está desactivado en esta versión.");}
 
 function adjustAndroidViewport(){
  const v=window.visualViewport;
- if(!v)return;
-
+ if(!v) return;
  function update(){
   if(innerWidth<=700){
    document.documentElement.style.setProperty("--vv-height",v.height+"px");
    document.documentElement.style.setProperty("--vv-top",v.offsetTop+"px");
   }
  }
-
  v.addEventListener("resize",update);
  v.addEventListener("scroll",update);
  window.addEventListener("resize",update);
@@ -2613,25 +1463,18 @@ function adjustAndroidViewport(){
 adjustAndroidViewport();
 
 document.addEventListener("click",e=>{
- if(!e.target.closest(".composer-tools")&&!e.target.closest("#emojiPanel")){
-  $("emojiPanel")?.classList.remove("show");
- }
+ if(!e.target.closest(".composer-tools")&&!e.target.closest("#emojiPanel")) $("emojiPanel")?.classList.remove("show");
 });
 
 document.addEventListener("visibilitychange",()=>{
  if(document.visibilityState==="visible"){
-  if(activeChat)refreshMessages();
-  if(activeSpace)loadSpaceMessages();
+  if(activeChat) refreshMessages();
+  if(activeSpace) loadSpaceMessages();
   loadNotifications();
  }
 });
 
-window.addEventListener("online",()=>{
- notify("Conexión recuperada.");
- refreshCurrent();
- loadNotifications();
-});
-
+window.addEventListener("online",()=>{notify("Conexión recuperada.");refreshCurrent();loadNotifications();});
 window.addEventListener("offline",()=>notify("Sin conexión a Internet."));
 
 startApp();
