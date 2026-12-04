@@ -196,20 +196,48 @@ button:disabled{opacity:.5;cursor:not-allowed}
 .voice-waveform span{display:block;width:2px;background:var(--accent);border-radius:2px}
 .voice-duration{font-size:9px;color:var(--muted);min-width:35px;text-align:right}
 .voice-speed{font-size:9px;color:var(--accent);cursor:pointer;padding:2px 5px;border-radius:5px;background:var(--surface2)}
-.composer{position:relative;display:flex;align-items:flex-end;gap:10px;padding:14px 16px max(14px,env(safe-area-inset-bottom));background:var(--surface);border-top:1px solid var(--line);flex-shrink:0;z-index:5}
-.composer textarea{flex:1;min-width:0;min-height:50px;max-height:200px;resize:none;background:var(--surface2);color:var(--text);border:2px solid var(--line);border-radius:25px;padding:15px 20px;font-size:16px;outline:none;transition:all .2s;line-height:1.6;font-weight:400}
-.composer textarea:focus{border-color:var(--accent);background:var(--surface3);box-shadow:0 0 0 4px rgba(216,180,90,.15)}
-.composer textarea::placeholder{color:var(--muted);font-weight:400}
-.composer-tools{display:flex;gap:6px;flex-shrink:0;align-items:flex-end}
-.composer-tools .icon-btn{height:50px;width:50px;min-width:50px;padding:0;border-radius:50%;background:transparent;border:none;color:var(--muted);transition:all .2s}
-.composer-tools .icon-btn:hover{background:var(--surface3);color:var(--accent)}
-.composer-tools .icon-btn:active{transform:scale(.9)}
-.composer-tools .icon-btn .material-symbols-rounded{font-size:26px}
-.send-btn{height:50px;width:50px;min-width:50px;border-radius:50%;background:linear-gradient(135deg,var(--accent2),var(--accent));color:#101820;border:none;display:grid;place-items:center;cursor:pointer;transition:all .2s;box-shadow:0 4px 15px rgba(216,180,90,.3);flex-shrink:0}
+
+/* ============ COMPOSER PREMIUM ESTILO TELEGRAM ============ */
+.composer{position:relative;display:flex;align-items:flex-end;gap:10px;padding:12px 16px max(12px,env(safe-area-inset-bottom));background:var(--surface);border-top:1px solid var(--line);flex-shrink:0;z-index:5}
+.composer textarea{flex:1;min-width:0;min-height:48px;max-height:200px;resize:none;background:var(--surface2);color:var(--text);border:1.5px solid var(--line);border-radius:24px;padding:14px 20px;font-size:15px;outline:none;transition:all .2s;line-height:1.5}
+.composer textarea:focus{border-color:var(--accent);background:var(--surface3);box-shadow:0 0 0 3px rgba(216,180,90,.1)}
+.composer textarea::placeholder{color:var(--muted)}
+
+/* Botón clip (izquierda) */
+.attach-btn{height:48px;width:48px;min-width:48px;border-radius:50%;background:var(--surface2);border:1px solid var(--line);color:var(--muted);display:grid;place-items:center;cursor:pointer;transition:all .2s;flex-shrink:0}
+.attach-btn:hover{background:var(--surface3);color:var(--accent);border-color:var(--accent)}
+.attach-btn:active{transform:scale(.92)}
+.attach-btn .material-symbols-rounded{font-size:24px}
+
+/* Botón enviar (derecha) */
+.send-btn{height:48px;width:48px;min-width:48px;border-radius:50%;background:linear-gradient(135deg,var(--accent2),var(--accent));color:#101820;border:none;display:grid;place-items:center;cursor:pointer;transition:all .2s;box-shadow:0 4px 15px rgba(216,180,90,.3);flex-shrink:0}
 .send-btn:hover{transform:scale(1.08);box-shadow:0 6px 20px rgba(216,180,90,.4)}
 .send-btn:active{transform:scale(.92)}
-.send-btn .material-symbols-rounded{font-size:26px;transform:rotate(-25deg)}
+.send-btn .material-symbols-rounded{font-size:24px;transform:rotate(-25deg)}
 .send-btn:disabled{opacity:.5;cursor:not-allowed;transform:none}
+
+/* Menú popup premium */
+.attach-menu{position:absolute;left:16px;bottom:calc(100% + 10px);background:var(--surface);border:1px solid var(--accent);border-radius:18px;box-shadow:0 15px 50px rgba(0,0,0,.5);z-index:20;min-width:240px;max-width:280px;overflow:hidden;display:none;animation:menuPop .2s ease-out}
+.attach-menu.show{display:block}
+@keyframes menuPop{from{opacity:0;transform:translateY(10px) scale(.95)}to{opacity:1;transform:translateY(0) scale(1)}}
+.attach-menu-header{padding:12px 16px;border-bottom:1px solid var(--line);font-size:10px;font-weight:800;color:var(--accent);letter-spacing:1.5px;text-transform:uppercase;display:flex;align-items:center;gap:6px}
+.attach-menu-header .material-symbols-rounded{font-size:16px}
+.attach-menu-item{display:flex;align-items:center;gap:12px;padding:12px 16px;cursor:pointer;transition:background .15s;border-left:3px solid transparent}
+.attach-menu-item:hover{background:var(--surface2);border-left-color:var(--accent)}
+.attach-menu-item:active{background:var(--surface3)}
+.attach-menu-icon{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;flex-shrink:0;font-size:18px}
+.attach-menu-icon.emoji{background:linear-gradient(135deg,#f5dfa0,#d8b45a);color:#111820}
+.attach-menu-icon.sticker{background:linear-gradient(135deg,#a8e6cf,#42c99b);color:#111820}
+.attach-menu-icon.image{background:linear-gradient(135deg,#a8d0f0,#5b9bd5);color:#111820}
+.attach-menu-icon.file{background:linear-gradient(135deg,#d7bde2,#9b59b6);color:#111820}
+.attach-menu-icon.poll{background:linear-gradient(135deg,#fad7a0,#e67e22);color:#111820}
+.attach-menu-icon.schedule{background:linear-gradient(135deg,#f5b7b1,#e74c3c);color:#111820}
+.attach-menu-icon.voice{background:linear-gradient(135deg,#ffd9df,#e46e78);color:#111820}
+.attach-menu-icon .material-symbols-rounded{font-size:20px}
+.attach-menu-text{flex:1;min-width:0}
+.attach-menu-text strong{display:block;font-size:12px;font-weight:700;color:var(--text)}
+.attach-menu-text small{display:block;font-size:9px;color:var(--muted);margin-top:2px}
+
 .secondary-btn{background:var(--surface2);color:var(--text);border:1px solid var(--line);border-radius:11px;padding:9px 12px;display:inline-flex;align-items:center;gap:5px;justify-content:center;transition:all .2s}
 .secondary-btn:hover{border-color:var(--accent)}
 .secondary-btn .material-symbols-rounded{font-size:16px}
@@ -292,7 +320,7 @@ button:disabled{opacity:.5;cursor:not-allowed}
 .space-card small{font-size:9px;color:var(--muted);display:flex;align-items:center;gap:4px}
 .space-card p{font-size:10px;line-height:1.6;margin-top:6px}
 .space-toolbar{display:flex;gap:7px;flex-wrap:wrap;margin:12px 0}
-.recording-indicator{color:var(--red);font-size:10px;font-weight:bold;animation:pulse 1s infinite;display:none;align-items:center;gap:5px}
+.recording-indicator{color:var(--red);font-size:10px;font-weight:bold;animation:pulse 1s infinite;display:none;align-items:center;gap:5px;margin-left:8px}
 .recording-indicator.show{display:inline-flex}
 @keyframes pulse{0%{opacity:1}50%{opacity:.5}100%{opacity:1}}
 .stories-viewer{position:fixed;inset:0;background:#000;z-index:200;display:none;flex-direction:column}
@@ -339,13 +367,12 @@ button:disabled{opacity:.5;cursor:not-allowed}
  .topbar{min-height:56px;padding:8px 10px}
  .messages{padding:12px 10px}
  .message{max-width:88%}
- .composer{padding:12px 14px max(12px,env(safe-area-inset-bottom));gap:8px}
- .composer textarea{min-height:50px;font-size:16px;padding:15px 20px}
- .composer-tools .icon-btn{height:50px;width:50px;min-width:50px}
- .send-btn{height:50px;width:50px;min-width:50px}
+ .composer{padding:10px 12px max(10px,env(safe-area-inset-bottom));gap:8px}
+ .composer textarea{min-height:48px;font-size:16px;padding:13px 18px}
+ .attach-btn,.send-btn{height:48px;width:48px;min-width:48px}
+ .attach-menu{left:12px;right:12px;min-width:auto;max-width:none;width:calc(100vw - 24px)}
  .nav-btn{min-width:55px;font-size:8px;padding:7px 3px}
  .nav-btn .material-symbols-rounded{font-size:18px}
- .media-panel{width:calc(100vw - 20px)}
  .new-message-toast{min-width:280px;max-width:90vw}
  .auth-features{grid-template-columns:repeat(3,1fr);gap:6px}
  .auth-screen h1{font-size:24px}
@@ -476,17 +503,40 @@ button:disabled{opacity:.5;cursor:not-allowed}
    <div class="reply-preview" id="replyPreview"><button type="button" onclick="cancelReply()"><span class="material-symbols-rounded">close</span></button><strong id="replyName">Respondiendo</strong><span id="replyText"></span></div>
    <div class="schedule-preview" id="schedulePreview"><span class="material-symbols-rounded">schedule</span><span id="scheduleText"></span><button type="button" onclick="cancelSchedule()" style="color:#111820;margin-left:auto">×</button></div>
    <div class="media-panel" id="mediaPanel"></div>
-   <div class="composer-tools">
-    <button class="icon-btn" type="button" onclick="toggleMediaPanel('emoji')" title="Emojis"><span class="material-symbols-rounded">sentiment_satisfied</span></button>
-    <button class="icon-btn" type="button" onclick="toggleMediaPanel('stickers')" title="Stickers"><span class="material-symbols-rounded">stickers</span></button>
-    <button class="icon-btn" type="button" onclick="document.getElementById('imageInput').click()" title="Imagen"><span class="material-symbols-rounded">image</span></button>
-    <button class="icon-btn" type="button" onclick="document.getElementById('fileInput').click()" title="Archivo"><span class="material-symbols-rounded">attach_file</span></button>
-    <button class="icon-btn" type="button" id="recordBtn" onmousedown="startRecording()" onmouseup="stopRecording()" ontouchstart="startRecording()" ontouchend="stopRecording()" title="Grabar"><span class="material-symbols-rounded">mic</span></button>
-    <button class="icon-btn" type="button" onclick="openPollModal()" title="Encuesta"><span class="material-symbols-rounded">poll</span></button>
-    <button class="icon-btn" type="button" onclick="openScheduleModal()" title="Programar"><span class="material-symbols-rounded">schedule_send</span></button>
-    <input type="file" id="imageInput" accept="image/*" style="display:none" onchange="handleImageUpload(this)">
-    <input type="file" id="fileInput" style="display:none" onchange="handleFileUpload(this)">
+   <div class="attach-menu" id="attachMenu">
+    <div class="attach-menu-header"><span class="material-symbols-rounded">add_circle</span>Adjuntar</div>
+    <div class="attach-menu-item" onclick="openAttachAction('emoji')">
+     <div class="attach-menu-icon emoji"><span class="material-symbols-rounded">sentiment_satisfied</span></div>
+     <div class="attach-menu-text"><strong>Emojis</strong><small>Añade expresiones</small></div>
+    </div>
+    <div class="attach-menu-item" onclick="openAttachAction('stickers')">
+     <div class="attach-menu-icon sticker"><span class="material-symbols-rounded">stickers</span></div>
+     <div class="attach-menu-text"><strong>Stickers</strong><small>Envía un sticker</small></div>
+    </div>
+    <div class="attach-menu-item" onclick="openAttachAction('image')">
+     <div class="attach-menu-icon image"><span class="material-symbols-rounded">image</span></div>
+     <div class="attach-menu-text"><strong>Imagen</strong><small>Desde tu dispositivo</small></div>
+    </div>
+    <div class="attach-menu-item" onclick="openAttachAction('file')">
+     <div class="attach-menu-icon file"><span class="material-symbols-rounded">attach_file</span></div>
+     <div class="attach-menu-text"><strong>Archivo</strong><small>Documentos y más</small></div>
+    </div>
+    <div class="attach-menu-item" onclick="openAttachAction('poll')">
+     <div class="attach-menu-icon poll"><span class="material-symbols-rounded">poll</span></div>
+     <div class="attach-menu-text"><strong>Encuesta</strong><small>Pregunta a todos</small></div>
+    </div>
+    <div class="attach-menu-item" onclick="openAttachAction('schedule')">
+     <div class="attach-menu-icon schedule"><span class="material-symbols-rounded">schedule_send</span></div>
+     <div class="attach-menu-text"><strong>Programar</strong><small>Envío automático</small></div>
+    </div>
+    <div class="attach-menu-item" onclick="openAttachAction('voice')">
+     <div class="attach-menu-icon voice"><span class="material-symbols-rounded">mic</span></div>
+     <div class="attach-menu-text"><strong>Nota de voz</strong><small>Grabar audio</small></div>
+    </div>
    </div>
+   <input type="file" id="imageInput" accept="image/*" style="display:none" onchange="handleImageUpload(this)">
+   <input type="file" id="fileInput" style="display:none" onchange="handleFileUpload(this)">
+   <button class="attach-btn" type="button" onclick="toggleAttachMenu(event)" title="Adjuntar"><span class="material-symbols-rounded">add</span></button>
    <textarea id="messageInput" rows="1" placeholder="Escribe un mensaje..."></textarea>
    <button class="send-btn" id="sendButton" type="submit" title="Enviar"><span class="material-symbols-rounded">send</span></button>
    <span class="recording-indicator" id="recordingIndicator"><span class="material-symbols-rounded" style="color:var(--red)">fiber_manual_record</span>Grabando...</span>
@@ -639,6 +689,30 @@ const $=id=>document.getElementById(id);
 const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const initials=n=>(String(n||"B").trim()[0]||"B").toUpperCase();
 const icon=n=>'<span class="material-symbols-rounded">'+n+'</span>';
+
+// ============ MENÚ ADJUNTAR PREMIUM ============
+function toggleAttachMenu(e){
+ if(e) e.stopPropagation();
+ const menu=$("attachMenu");
+ const panel=$("mediaPanel");
+ if(panel) panel.classList.remove("show");
+ currentMediaPanel=null;
+ menu.classList.toggle("show");
+}
+function closeAttachMenu(){
+ const menu=$("attachMenu");
+ if(menu) menu.classList.remove("show");
+}
+function openAttachAction(action){
+ closeAttachMenu();
+ if(action==="emoji") toggleMediaPanel("emoji");
+ else if(action==="stickers") toggleMediaPanel("stickers");
+ else if(action==="image") $("imageInput").click();
+ else if(action==="file") $("fileInput").click();
+ else if(action==="poll") openPollModal();
+ else if(action==="schedule") openScheduleModal();
+ else if(action==="voice") startRecording();
+}
 
 function switchAuthMode(mode){
  if(mode==='login'){
@@ -944,19 +1018,20 @@ async function initAppAfterAuth(){
    }
   });
   $("messageInput").addEventListener("input",function(){
-   this.style.height="50px";
+   this.style.height="48px";
    this.style.height=Math.min(this.scrollHeight,200)+"px";
   });
  }
  
  document.addEventListener("click",function(e){
   if(!e.target.closest(".search-area")) $("searchDropdown").classList.remove("show");
+  if(!e.target.closest(".attach-btn")&&!e.target.closest("#attachMenu")) closeAttachMenu();
   if(!e.target.closest(".composer-tools")&&!e.target.closest("#mediaPanel")) if($("mediaPanel")) $("mediaPanel").classList.remove("show");
  });
  
  document.addEventListener("keydown",function(e){
   if((e.ctrlKey||e.metaKey)&&e.key==="k"){e.preventDefault();$("globalSearch").focus();}
-  if(e.key==="Escape"){clearGlobalSearch();document.querySelectorAll(".overlay.show").forEach(function(m){m.classList.remove("show");});}
+  if(e.key==="Escape"){clearGlobalSearch();closeAttachMenu();document.querySelectorAll(".overlay.show").forEach(function(m){m.classList.remove("show");});}
  });
  
  await loadConversations();
@@ -1393,7 +1468,7 @@ async function sendMessage(e){
    if(chatExpiry[activeChat.id]) insertData.expires_at=new Date(Date.now()+chatExpiry[activeChat.id]*1000).toISOString();
    await db.from("bridge2_messages").insert(insertData);
   }
-  input.value="";input.style.height="50px";cancelReply();await refreshMessages(true);
+  input.value="";input.style.height="48px";cancelReply();await refreshMessages(true);
  }catch(e){notify("Error: "+e.message);}
  finally{input.disabled=false;$("sendButton").disabled=false;input.focus();}
 }
@@ -1430,6 +1505,7 @@ async function saveMessage(messageId){try{const {error}=await db.from("bridge2_s
 
 function toggleMediaPanel(kind){
  const panel=$("mediaPanel");
+ closeAttachMenu();
  if(panel.classList.contains("show") && currentMediaPanel===kind){panel.classList.remove("show");currentMediaPanel=null;return;}
  currentMediaPanel=kind;panel.innerHTML="";
  const tabs=document.createElement("div");tabs.className="media-panel-tabs";
