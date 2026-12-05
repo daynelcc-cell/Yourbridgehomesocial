@@ -77,6 +77,11 @@ button:disabled{opacity:.5;cursor:not-allowed}
 
 .icon-btn{position:relative;display:inline-flex;align-items:center;justify-content:center;border:1px solid var(--line);background:var(--surface2);color:var(--text);border-radius:11px;padding:8px 10px;min-height:36px;min-width:36px;transition:all .2s}
 .icon-btn:hover{border-color:var(--accent);background:var(--surface3)}
+
+.back-btn{display:none;align-items:center;justify-content:center;border:1px solid var(--line);background:var(--surface2);color:var(--text);border-radius:11px;padding:8px 10px;min-height:36px;min-width:36px;transition:all .2s;margin-right:4px;cursor:pointer}
+.back-btn:hover{border-color:var(--accent);background:var(--surface3);color:var(--accent)}
+.back-btn:active{transform:scale(.92)}
+
 .chat-list{overflow-y:auto;flex:1;min-height:0;overscroll-behavior:contain}
 .chat-item{padding:11px 14px;display:flex;align-items:center;gap:10px;border-bottom:1px solid var(--line);cursor:pointer;transition:background .2s;position:relative}
 .chat-item:hover,.chat-item.active{background:var(--surface3)}
@@ -92,14 +97,63 @@ button:disabled{opacity:.5;cursor:not-allowed}
 [data-theme="light"] .message.mine{background:linear-gradient(135deg,var(--accent),var(--accent2));color:#111820}
 .message-author{font-size:9px;color:var(--accent2);font-weight:800;margin-bottom:6px;display:flex;align-items:center;gap:4px}
 .message-text{font-size:12px;line-height:1.7;white-space:pre-wrap;word-break:break-word}
+.message-text img{max-width:100%;border-radius:8px;margin-top:5px}
 .message-meta{font-size:8px;color:var(--muted);text-align:right;margin-top:7px;display:flex;align-items:center;justify-content:flex-end;gap:4px}
 
+/* COMPOSER LIMPIO */
 .composer{position:relative;display:flex;align-items:flex-end;gap:10px;padding:12px 16px max(12px,env(safe-area-inset-bottom));background:var(--surface);border-top:1px solid var(--line);flex-shrink:0;z-index:5}
-.composer textarea{flex:1;min-width:0;min-height:48px;max-height:200px;resize:none;background:var(--surface2);color:var(--text);border:1.5px solid var(--line);border-radius:24px;padding:14px 20px;font-size:15px;outline:none;transition:all .2s;line-height:1.5}
-.composer textarea:focus{border-color:var(--accent);background:var(--surface3);box-shadow:0 0 0 3px rgba(216,180,90,.1)}
+.composer textarea{
+ flex:1;min-width:0;min-height:48px;max-height:200px;resize:none;
+ background:var(--surface2);color:var(--text);
+ border:1px solid var(--line);border-radius:24px;
+ padding:14px 20px;font-size:15px;
+ outline:none;-webkit-appearance:none;-moz-appearance:none;appearance:none;
+ line-height:1.5;transition:background .2s, border-color .2s;
+}
+.composer textarea::-webkit-scrollbar{width:0;display:none}
+.composer textarea:focus{background:var(--surface3);border-color:var(--accent);outline:none;box-shadow:none}
+.composer textarea::placeholder{color:var(--muted);opacity:.7}
+
+.attach-btn{height:48px;width:48px;min-width:48px;border-radius:50%;background:var(--surface2);border:1px solid var(--line);color:var(--muted);display:grid;place-items:center;cursor:pointer;transition:all .2s;flex-shrink:0}
+.attach-btn:hover{background:var(--surface3);color:var(--accent);border-color:var(--accent)}
+.attach-btn:active{transform:scale(.92)}
+.attach-btn .material-symbols-rounded{font-size:24px}
+
 .send-btn{height:48px;width:48px;min-width:48px;border-radius:50%;background:linear-gradient(135deg,var(--accent2),var(--accent));color:#101820;border:none;display:grid;place-items:center;cursor:pointer;transition:all .2s;box-shadow:0 4px 15px rgba(216,180,90,.3);flex-shrink:0}
 .send-btn:hover{transform:scale(1.08)}
 .send-btn:disabled{opacity:.5;cursor:not-allowed;transform:none}
+
+/* MENÚ ADJUNTAR */
+.attach-menu{position:absolute;left:16px;bottom:calc(100% + 10px);background:var(--surface);border:1px solid var(--accent);border-radius:18px;box-shadow:0 15px 50px rgba(0,0,0,.5);z-index:20;min-width:240px;max-width:280px;overflow:hidden;display:none;animation:menuPop .2s ease-out}
+.attach-menu.show{display:block}
+@keyframes menuPop{from{opacity:0;transform:translateY(10px) scale(.95)}to{opacity:1;transform:translateY(0) scale(1)}}
+.attach-menu-header{padding:12px 16px;border-bottom:1px solid var(--line);font-size:10px;font-weight:800;color:var(--accent);letter-spacing:1.5px;text-transform:uppercase;display:flex;align-items:center;gap:6px}
+.attach-menu-item{display:flex;align-items:center;gap:12px;padding:12px 16px;cursor:pointer;transition:background .15s;border-left:3px solid transparent}
+.attach-menu-item:hover{background:var(--surface2);border-left-color:var(--accent)}
+.attach-menu-icon{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;flex-shrink:0;font-size:18px}
+.attach-menu-icon.emoji{background:linear-gradient(135deg,#f5dfa0,#d8b45a);color:#111820}
+.attach-menu-icon.sticker{background:linear-gradient(135deg,#a8e6cf,#42c99b);color:#111820}
+.attach-menu-icon.image{background:linear-gradient(135deg,#a8d0f0,#5b9bd5);color:#111820}
+.attach-menu-icon.file{background:linear-gradient(135deg,#d7bde2,#9b59b6);color:#111820}
+.attach-menu-icon.poll{background:linear-gradient(135deg,#fad7a0,#e67e22);color:#111820}
+.attach-menu-icon .material-symbols-rounded{font-size:20px}
+.attach-menu-text{flex:1;min-width:0}
+.attach-menu-text strong{display:block;font-size:12px;font-weight:700;color:var(--text)}
+.attach-menu-text small{display:block;font-size:9px;color:var(--muted);margin-top:2px}
+
+/* PANEL DE MEDIOS (EMOJIS / STICKERS) */
+.media-panel{position:absolute;left:10px;bottom:calc(100% + 7px);display:none;background:var(--surface);border:1px solid var(--accent);border-radius:15px;box-shadow:var(--shadow);z-index:15;max-width:95vw;width:340px;max-height:380px;overflow:hidden;flex-direction:column}
+.media-panel.show{display:flex}
+.media-panel-tabs{display:flex;border-bottom:1px solid var(--line)}
+.media-panel-tab{flex:1;padding:10px;text-align:center;font-size:10px;font-weight:700;color:var(--muted);cursor:pointer;border-bottom:2px solid transparent;display:flex;align-items:center;justify-content:center;gap:4px}
+.media-panel-tab.active{color:var(--accent);border-bottom-color:var(--accent)}
+.media-panel-content{flex:1;overflow-y:auto;padding:10px}
+.emoji-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
+.emoji-grid button{background:var(--surface2);border:1px solid var(--line);border-radius:8px;min-height:36px;font-size:20px;cursor:pointer;transition:all .15s}
+.emoji-grid button:hover{background:var(--surface3);transform:scale(1.1)}
+.sticker-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.sticker-grid button{background:var(--surface2);border:1px solid var(--line);border-radius:10px;min-height:60px;font-size:28px;padding:8px;cursor:pointer;transition:all .15s}
+.sticker-grid button:hover{background:var(--surface3);transform:scale(1.05)}
 
 .panel-page{display:none;flex:1;min-height:0;overflow:auto;padding:20px}
 .panel-page.active{display:block}
@@ -121,6 +175,8 @@ button:disabled{opacity:.5;cursor:not-allowed}
  .main{display:none;height:100%}
  .app.chat-open .sidebar{display:none}
  .app.chat-open .main{display:flex}
+ .back-btn{display:inline-flex}
+ .attach-menu{left:12px;right:12px;min-width:auto;max-width:none;width:calc(100vw - 24px)}
 }
 </style>
 </head>
@@ -198,6 +254,7 @@ button:disabled{opacity:.5;cursor:not-allowed}
 
 <main class="main">
  <header class="topbar">
+  <button class="back-btn" id="backBtn" onclick="backToList()" title="Volver"><span class="material-symbols-rounded">arrow_back</span></button>
   <div class="avatar" id="chatAvatar"><span>B</span></div>
   <div class="chat-info" style="flex:1">
    <strong id="chatTitle">BRIDGE CHAT</strong>
@@ -214,6 +271,33 @@ button:disabled{opacity:.5;cursor:not-allowed}
    </div>
   </div>
   <form class="composer" id="messageForm">
+   <div class="media-panel" id="mediaPanel"></div>
+   <div class="attach-menu" id="attachMenu">
+    <div class="attach-menu-header"><span class="material-symbols-rounded">add_circle</span>Adjuntar</div>
+    <div class="attach-menu-item" onclick="openAttachAction('emoji')">
+     <div class="attach-menu-icon emoji"><span class="material-symbols-rounded">sentiment_satisfied</span></div>
+     <div class="attach-menu-text"><strong>Emojis</strong><small>Añade expresiones</small></div>
+    </div>
+    <div class="attach-menu-item" onclick="openAttachAction('stickers')">
+     <div class="attach-menu-icon sticker"><span class="material-symbols-rounded">stickers</span></div>
+     <div class="attach-menu-text"><strong>Stickers</strong><small>Envía un sticker</small></div>
+    </div>
+    <div class="attach-menu-item" onclick="openAttachAction('image')">
+     <div class="attach-menu-icon image"><span class="material-symbols-rounded">image</span></div>
+     <div class="attach-menu-text"><strong>Imagen</strong><small>Desde tu dispositivo</small></div>
+    </div>
+    <div class="attach-menu-item" onclick="openAttachAction('file')">
+     <div class="attach-menu-icon file"><span class="material-symbols-rounded">attach_file</span></div>
+     <div class="attach-menu-text"><strong>Archivo</strong><small>Documentos y más</small></div>
+    </div>
+    <div class="attach-menu-item" onclick="openAttachAction('poll')">
+     <div class="attach-menu-icon poll"><span class="material-symbols-rounded">poll</span></div>
+     <div class="attach-menu-text"><strong>Encuesta</strong><small>Pregunta a todos</small></div>
+    </div>
+   </div>
+   <input type="file" id="imageInput" accept="image/*" style="display:none" onchange="handleImageUpload(this)">
+   <input type="file" id="fileInput" style="display:none" onchange="handleFileUpload(this)">
+   <button class="attach-btn" type="button" onclick="toggleAttachMenu(event)" title="Adjuntar"><span class="material-symbols-rounded">add</span></button>
    <textarea id="messageInput" rows="1" placeholder="Escribe un mensaje..."></textarea>
    <button class="send-btn" id="sendButton" type="submit" title="Enviar"><span class="material-symbols-rounded">send</span></button>
   </form>
@@ -249,10 +333,125 @@ let currentUser = null, myProfile = null, isAdmin = false;
 let activeChat = null, activePerson = null, messageChannel = null;
 let unreadCounts = {};
 let appStarted = false;
+let currentMediaPanel = null;
 
 const $ = id => document.getElementById(id);
 const esc = v => String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const initials = n => (String(n||"B").trim()[0]||"B").toUpperCase();
+
+// ================= EMOTICONOS Y STICKERS =================
+const EMOJI_LIST = ["😀","😃","😄","😁","😆","😅","🤣","😂","🙂","🙃","😉","😊","😇","🥰","😍","🤩","😘","😗","😚","😙","🥲","😋","😛","😜","🤪","😝","🤑","🤗","🤭","🤫","🤔","🤐","🤨","😐","😑","😶","😏","😒","🙄","😬","🤥","😌","😔","😪","🤤","😴","😷","🤒","🤕","🤢","🤮","🥵","🥶","🥴","😵","🤯","🤠","🥳","🥸","😎","🤓","🧐","😕","😟","🙁","☹️","😮","😯","😲","😳","🥺","😦","😧","😨","😰","😥","😢","😭","😱","😖","😣","😞","😓","😩","😫","🥱","😤","😡","😠","🤬","😈","👿","💀","☠️","💩","🤡","👹","👺","👻","👽","👾","🤖","😺","😸","😹","😻","😼","😽","🙀","😿","😾","❤️","🧡","💛","💚","💙","💜","🖤","🤍","🤎","💔","❣️","💕","💞","💓","💗","💖","💘","💝","💟","☮️","✝️","☪️","🕉️","☸️","✡️","🔯","🕎","☯️","☦️","🛐","⛎","♈","♉","♊","♋","♌","♍","♎","♏","♐","♑","♒","♓","🆔","⚛️","🉑","☢️","☣️","📴","📳","🈶","🈚","🈸","🈺","🈷️","✴️","🆚","💮","🉐","㊙️","㊗️","🈴","🈵","🈹","🈲","🅰️","🅱️","🆎","🆑","🅾️","🆘","❌","⭕","🛑","⛔","📛","🚫","💯","💢","♨️","🚷","🚯","🚳","🚱","🔞","📵","🚭","❗","❕","❓","❔","‼️","⁉️","🔅","🔆","〽️","⚠️","🚸","🔱","⚜️","🔰","♻️","✅","🈯","💹","❇️","✳️","❎","🌐","💠","Ⓜ️","🌀","💤","🏧","🚾","♿","🅿️","🛗","🈳","🈂️","🛂","🛃","🛄","🛅","🚰","🚹","🚺","🚻","🚼","🚮","🎦","📶","🈁","🔣","ℹ️","🔤","🔡","🔠","🆖","🆗","🆙","🆒","🆕","🆓","0️⃣","1️⃣","2️⃣","3️⃣","4️⃣","5️⃣","6️⃣","7️⃣","8️⃣","9️⃣","🔟","🔢","#️⃣","*️⃣","⏏️","▶️","⏸️","⏯️","⏹️","⏺️","⏭️","⏮️","⏩","⏪","⏫","⏬","◀️"," 🔼","🔽","➡️","⬅️","⬆️","⬇️","↗️","↘️","↙️","↖️","↕️","↔️","↪️","↩️","⤴️","⤵️","🔀","🔁","🔂","🔄","🔃","🎵","🎶","➕","➖","➗","✖️","♾️","💲","💱","™️","©️","®️","〰️","➰","➿","🔚","🔙","🔛","🔝","🔜","✔️","☑️","🔘","🔴","🟠","🟡","🟢","🔵","🟣","⚫","⚪","🟤","🔺","🔻","🔸","🔹","🔶","🔷","🔳","🔲","▪️","▫️","◾","◽","◼️","◻️","🟥","🟧","🟨","🟩","🟦","🟪","🟫","⬛","⬜","🔈","🔇","🔉","🔊","🔔","🔕","📣","📢","👁️‍🗨️","💬","💭","🗯️","♠️","♣️","♥️","♦️","🃏","🎴","🀄","🕐","🕑","🕒","🕓","🕔","🕕","🕖","🕗","🕘","🕙","🕚","🕛","🕜","🕝","🕞","🕟","🕠","🕡","🕢","🕣","🕤","🕥","🕦","🕧"];
+
+const STICKER_LIST = ["🎉","🎊","🎈","🎁","🎂","🎄","🎃","🎗️","🎟️","🎫","🎖️","🏆","🏅","🥇","🥈","🥉","⚽","🏀","🏈","⚾","🥎","🎾","🏐","🏉","🥏","🎱","🪀","🏓","🏸","🏒","🏑","🥍","🏏","🪃","🥅","⛳","🪁","🏹","🎣","🤿","🥊","🥋","🎽","🛹","🛼","🛷","⛸️","🥌","🎿","⛷️","🏂","🪂","🏋️","🤼","🤸","🤺","🏇","🧘","🏄","🏊","🤽","🚣","🧗","🚵","🚴","🏅","🎭","🎨","🎬","🎤","🎧","🎼","🎹","🥁","🪘","🎷","🎺","🪗","🎸","🪕","🎻","🎲","♟️","🎯","🎳","🎮","🎰","🧩"];
+
+// ================= MENÚ ADJUNTAR =================
+function toggleAttachMenu(e){
+ if(e) e.stopPropagation();
+ const menu=$("attachMenu");
+ const panel=$("mediaPanel");
+ if(panel) panel.classList.remove("show");
+ currentMediaPanel=null;
+ menu.classList.toggle("show");
+}
+
+function closeAttachMenu(){
+ const menu=$("attachMenu");
+ if(menu) menu.classList.remove("show");
+}
+
+function openAttachAction(action){
+ closeAttachMenu();
+ if(action==="emoji") toggleMediaPanel("emoji");
+ else if(action==="stickers") toggleMediaPanel("stickers");
+ else if(action==="image") $("imageInput").click();
+ else if(action==="file") $("fileInput").click();
+ else if(action==="poll") notify("Encuestas próximamente");
+}
+
+function toggleMediaPanel(type){
+ const panel=$("mediaPanel");
+ if(currentMediaPanel===type && panel.classList.contains("show")){
+  panel.classList.remove("show");
+  currentMediaPanel=null;
+  return;
+ }
+ 
+ let html='<div class="media-panel-tabs">';
+ html+=`<div class="media-panel-tab ${type==='emoji'?'active':''}" onclick="toggleMediaPanel('emoji')"><span class="material-symbols-rounded" style="font-size:14px">sentiment_satisfied</span>Emojis</div>`;
+ html+=`<div class="media-panel-tab ${type==='stickers'?'active':''}" onclick="toggleMediaPanel('stickers')"><span class="material-symbols-rounded" style="font-size:14px">stickers</span>Stickers</div>`;
+ html+='</div><div class="media-panel-content">';
+ 
+ if(type==="emoji"){
+  html+='<div class="emoji-grid">';
+  EMOJI_LIST.forEach(em=>{
+   html+=`<button type="button" onclick="insertEmoji('${em}')">${em}</button>`;
+  });
+  html+='</div>';
+ }else if(type==="stickers"){
+  html+='<div class="sticker-grid">';
+  STICKER_LIST.forEach(st=>{
+   html+=`<button type="button" onclick="sendSticker('${st}')">${st}</button>`;
+  });
+  html+='</div>';
+ }
+ 
+ html+='</div>';
+ panel.innerHTML=html;
+ panel.classList.add("show");
+ currentMediaPanel=type;
+}
+
+function insertEmoji(em){
+ const input=$("messageInput");
+ input.value += em;
+ input.focus();
+}
+
+function sendSticker(st){
+ if(!activeChat){ notify("Selecciona un chat primero"); return; }
+ const panel=$("mediaPanel");
+ panel.classList.remove("show");
+ currentMediaPanel=null;
+ 
+ db.from("bridge2_messages").insert({
+  chat_id:activeChat.id,
+  sender_id:currentUser.id,
+  sender_name:myProfile.display_name,
+  is_sender_verified:myProfile.is_verified || myProfile.role==="admin",
+  content:st
+ });
+}
+
+// ================= SUBIDA DE ARCHIVOS =================
+function handleImageUpload(input){
+ const file=input.files[0];
+ if(!file || !activeChat){ notify("Selecciona un chat"); return; }
+ const reader=new FileReader();
+ reader.onload=e=>{
+  const imgTag=`[IMG]${e.target.result}[/IMG]`;
+  db.from("bridge2_messages").insert({
+   chat_id:activeChat.id, sender_id:currentUser.id,
+   sender_name:myProfile.display_name,
+   is_sender_verified:myProfile.is_verified || myProfile.role==="admin",
+   content:imgTag
+  });
+ };
+ reader.readAsDataURL(file);
+ input.value="";
+}
+
+function handleFileUpload(input){
+ const file=input.files[0];
+ if(!file || !activeChat){ notify("Selecciona un chat"); return; }
+ notify("Archivo: "+file.name+" (adjuntado)");
+ db.from("bridge2_messages").insert({
+  chat_id:activeChat.id, sender_id:currentUser.id,
+  sender_name:myProfile.display_name,
+  is_sender_verified:myProfile.is_verified || myProfile.role==="admin",
+  content:`📎 Archivo: ${file.name}`
+ });
+ input.value="";
+}
 
 // ================= AUTH FLOW =================
 function switchAuthMode(mode){
@@ -429,6 +628,15 @@ async function initAppAfterAuth(){
   $("messageInput").addEventListener("input",function(){this.style.height="48px";this.style.height=Math.min(this.scrollHeight,200)+"px";});
  }
  
+ // Cerrar menús al hacer click fuera
+ document.addEventListener("click",function(e){
+  if(!e.target.closest(".attach-btn")&&!e.target.closest("#attachMenu")&&!e.target.closest("#mediaPanel")){
+   closeAttachMenu();
+   if($("mediaPanel")) $("mediaPanel").classList.remove("show");
+   currentMediaPanel=null;
+  }
+ });
+ 
  try { await loadConversations(); } catch(e) { console.error("Error cargando chats:", e); }
  try { setupRealtime(); } catch(e) { console.error("Error en realtime:", e); }
  
@@ -462,12 +670,28 @@ async function safeExit(){
  appStarted=false; location.reload();
 }
 
-// ================= CHAT & UNREAD COUNTER (TOLERANTE A CUALQUIER ESTRUCTURA) =================
+// ================= BOTÓN VOLVER =================
+function backToList(){
+ activeChat=null;
+ $("app").classList.remove("chat-open");
+ document.querySelectorAll('.chat-item').forEach(el=>el.classList.remove('active'));
+ $("chatTitle").textContent="BRIDGE CHAT";
+ $("chatSubtitle").textContent="Tu puente para comunicarte";
+ $("chatAvatar").querySelector('span').textContent="B";
+ $("chatAvatar").classList.remove("verified");
+ $("messages").innerHTML=`
+  <div style="margin:auto;text-align:center;max-width:390px;padding:30px">
+   <div class="auth-logo" style="width:70px;height:70px;font-size:30px;margin:0 auto 18px">B</div>
+   <h2 style="font-size:20px;margin:0 0 10px">Bienvenido</h2>
+   <p style="font-size:11px;line-height:1.9;color:var(--muted)">Selecciona una conversación.</p>
+  </div>`;
+}
+
+// ================= CHAT & UNREAD COUNTER =================
 async function loadConversations(){
  try {
   $("chatList").innerHTML='<div style="padding:25px;text-align:center;color:var(--muted);font-size:11px">Cargando conversaciones...</div>';
   
-  // 1. Obtener membresías
   const {data:memberships, error: memError} = await db.from("bridge2_chat_members").select("chat_id").eq("user_id", currentUser.id);
   
   if (memError) {
@@ -492,16 +716,12 @@ async function loadConversations(){
   
   const chatIds = memberships.map(m => m.chat_id);
   
-  // 2. Obtener chats (SELECT * - NO especificamos columnas, tolerante a cualquier estructura)
   const {data:chats, error: chatError} = await db.from("bridge2_chats").select("*").in("id", chatIds);
   if(chatError) throw chatError;
   
-  // 3. Obtener TODOS los perfiles para resolver nombres
-  const {data:allProfiles, error: profError} = await db.from("bridge2_profiles").select("*");
-  if(profError) throw profError;
+  const {data:allProfiles} = await db.from("bridge2_profiles").select("*");
   const profilesList = allProfiles || [];
   
-  // 4. Obtener miembros de cada chat para saber con quién habla el usuario
   const {data:allMembers} = await db.from("bridge2_chat_members").select("*").in("chat_id", chatIds);
   const membersByChat = {};
   (allMembers || []).forEach(m => {
@@ -513,12 +733,10 @@ async function loadConversations(){
   let html = "";
   
   (chats || []).forEach(chat => {
-   // Buscar el "otro" usuario en este chat (el que NO soy yo)
    const membersOfThisChat = membersByChat[chat.id] || [];
    const otherUserId = membersOfThisChat.find(uid => uid !== currentUser.id);
    const otherPerson = otherUserId ? profilesList.find(p => p.id === otherUserId) : null;
    
-   // Nombre: usar chat.name si existe, si no, el nombre del otro usuario
    const displayName = (chat.name && chat.name.trim()) 
     ? chat.name 
     : (otherPerson ? (otherPerson.display_name || otherPerson.username || "Usuario") : "Chat");
@@ -604,9 +822,16 @@ function renderMessage(msg){
  
  const time=msg.created_at ? new Date(msg.created_at).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'}) : "";
  
+ // Detectar imágenes
+ let contentHTML = esc(msg.content||"");
+ const imgMatch = (msg.content||"").match(/\[IMG\](.*?)\[\/IMG\]/);
+ if(imgMatch){
+  contentHTML = `<img src="${esc(imgMatch[1])}" alt="imagen">`;
+ }
+ 
  div.innerHTML=`
   ${authorHTML}
-  <div class="message-text">${esc(msg.content||"")}</div>
+  <div class="message-text">${contentHTML}</div>
   <div class="message-meta">${time}</div>
  `;
  $("messages").appendChild(div);
@@ -690,7 +915,7 @@ function updateChatListPreview(chatId, content){
  if(small) small.textContent=(content||"").substring(0,30)+(content && content.length>30?'...':'');
 }
 
-// ================= NEW FEATURES =================
+// ================= BOT =================
 async function triggerWelcomeBot(chatId){
  const botMsg="¡Hola! 👋 Soy el Bot de Bienvenida de Bridge Chat. Estoy aquí para ayudarte.";
  await db.from("bridge2_messages").insert({
