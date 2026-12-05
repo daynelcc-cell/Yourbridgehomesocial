@@ -352,7 +352,6 @@ async function registerProfile(){
  $("regSubmit").innerHTML='<span class="material-symbols-rounded">hourglass_empty</span>Verificando...';
  
  try{
-  // 1. Verificar si existe
   const {data:existingProfile}=await db.from("bridge2_profiles").select("id").eq("username",username).maybeSingle();
   if(existingProfile){
    errBox.textContent="⚠️ El usuario '"+username+"' ya existe. Elige otro.";
@@ -364,7 +363,6 @@ async function registerProfile(){
   $("regSubmit").innerHTML='<span class="material-symbols-rounded">hourglass_empty</span>Creando...';
   const email=username+AUTH_EMAIL_DOMAIN;
   
-  // 2. Crear en Auth
   const {data,error}=await db.auth.signUp({
    email:email, password:password,
    options:{data:{username:username,display_name:displayName,role:"user",is_verified:false}}
@@ -380,11 +378,9 @@ async function registerProfile(){
    return;
   }
   
-  // 3. Si hay sesión inmediata (email confirm desactivado), iniciar. Si no, mostrar éxito y esperar.
   if(data.session){
    currentUser=data.user;
   }else{
-   // Intentar login forzado (fallará si confirm email está activo, lo cual es bueno para avisar al usuario)
    const {error:signInError}=await db.auth.signInWithPassword({email:email,password:password});
    if(signInError){
     successBox.innerHTML="✓ Cuenta creada. <b>Inicia sesión</b> en la pestaña correspondiente.";
@@ -393,10 +389,9 @@ async function registerProfile(){
     setTimeout(()=>switchAuthMode('login'), 1500);
     return;
    }
-   currentUser=data.user; // Fallback si por alguna razón sí dejó entrar
+   currentUser=data.user;
   }
   
-  // 4. Crear perfil en BD
   const {error:profileError}=await db.from("bridge2_profiles").insert({
    id:currentUser.id, display_name:displayName, username:username, 
    role:"user", is_verified:false, bio:"Nuevo en Bridge Chat"
@@ -428,7 +423,6 @@ async function initAppAfterAuth(){
  
  let {data:profile}=await db.from("bridge2_profiles").select("*").eq("id",currentUser.id).maybeSingle();
  if(!profile){
-  // Crear perfil de emergencia si falló el registro pero el auth pasó
   const meta=currentUser.user_metadata||{};
   const username=meta.username||(currentUser.email||"").replace(AUTH_EMAIL_DOMAIN,"");
   await db.from("bridge2_profiles").insert({id:currentUser.id,display_name:meta.display_name||username,username:username,role:"user",is_verified:false});
@@ -442,7 +436,6 @@ async function initAppAfterAuth(){
  $("app").style.display="grid";
  updateMyProfileUI();
  
- // Bind form
  if(!$("messageForm").dataset.bound){
   $("messageForm").dataset.bound="1";
   $("messageForm").addEventListener("submit",sendMessage);
@@ -450,9 +443,21 @@ async function initAppAfterAuth(){
   $("messageInput").addEventListener("input",function(){this.style.height="48px";this.style.height=Math.min(this.scrollHeight,200)+"px";});
  }
  
- await loadConversations();
- setupRealtime();
+ // Cargar datos de forma segura, sin bloquear la UI si algo falla
+ try {
+  await loadConversations();
+ } catch(e) {
+  console.error("Error iniciando chats:", e);
+ }
+ 
+ try {
+  setupRealtime();
+ } catch(e) {
+  console.error("Error en realtime:", e);
+ }
+ 
  appStarted=true;
+ notify("¡Bienvenido, " + (myProfile.display_name || "Usuario") + "!");
 }
 
 function showAuthScreen(){
@@ -481,73 +486,99 @@ async function safeExit(){
  appStarted=false; location.reload();
 }
 
-// ================= CHAT & UNREAD COUNTER LOGIC =================
+// ================= CHAT & UNREAD COUNTER LOGIC (ROBUST) =================
 async function loadConversations(){
- const {data:memberships}=await db.from("bridge2_chat_members").select("chat_id").eq("user_id",currentUser.id);
- if(!memberships || memberships.length===0){
-  $("chatList").innerHTML='<div style="padding:25px;text-align:center;color:var(--muted);font-size:11px">No tienes conversaciones aún.</div>';
-  return;
- }
- 
- const chatIds=memberships.map(m=>m.chat_id);
- const {data:chats}=await db.from("bridge2_chats").select("id, name, type").in("id",chatIds);
- const {data:profiles}=await db.from("bridge2_profiles").select("id, display_name, username, role, is_verified");
- 
- // Reset unread counts for known chats
- unreadCounts={};
- 
- let html="";
- chats.forEach(chat=>{
-  // Find the other person in the chat (if private)
-  let otherPerson=null;
-  if(chat.type==="private"){
-   otherPerson=profiles.find(p=>p.id!==currentUser.id); // Simplificado para demo 1 a 1
-  }
-  const displayName=chat.name||(otherPerson?otherPerson.display_name:"Desconocido");
-  const isVerified=otherPerson?otherPerson.is_verified:false;
-  const role=otherPerson?otherPerson.role:"user";
-  const count=unreadCounts[chat.id]||0;
-  const badgeHTML=count>0?`<span class="unread-badge">${count}</span>`:"";
+ try {
+  $("chatList").innerHTML='<div style="padding:25px;text-align:center;color:var(--muted);font-size:11px">Cargando conversaciones...</div>';
   
-  html+=`
-  <div class="chat-item" onclick="openChat('${chat.id}', '${esc(displayName)}', ${isVerified}, '${role}')" id="chat-item-${chat.id}">
-   <div class="avatar ${isVerified?'verified':''}"><span>${initials(displayName)}</span></div>
-   <div class="chat-info">
-    <strong>${esc(displayName)} ${isVerified?'<span class="material-symbols-rounded verified-icon" style="font-size:14px">verified</span>':''} ${getRoleBadgeHTML(role, false)}</strong>
-    <small>Toca para abrir el chat</small>
-   </div>
-   ${badgeHTML}
+  const {data:memberships, error: memError} = await db.from("bridge2_chat_members").select("chat_id").eq("user_id", currentUser.id);
+  
+  if (memError) {
+   console.warn("Error al cargar membresías (¿Tabla no existe?):", memError);
+   $("chatList").innerHTML=`<div style="padding:25px;text-align:center;color:var(--red);font-size:11px; line-height:1.6">
+    ⚠️ No se pudieron cargar los chats.<br>
+    <small>Verifica que la tabla 'bridge2_chat_members' existe en Supabase.</small><br>
+    <small style="color:var(--muted)">${memError.message}</small><br>
+    <button class="secondary-btn" style="margin-top:10px" onclick="loadConversations()">Reintentar</button>
+   </div>`;
+   return;
+  }
+
+  if(!memberships || memberships.length===0){
+   $("chatList").innerHTML=`
+    <div style="padding:25px;text-align:center;color:var(--muted);font-size:11px; line-height:1.6">
+     <span class="material-symbols-rounded" style="font-size:32px; color:var(--accent); margin-bottom:8px; display:block">chat_bubble_outline</span>
+     No tienes conversaciones aún.<br>
+     <small>Los chats aparecerán aquí cuando alguien te escriba.</small>
+    </div>`;
+   return;
+  }
+  
+  const chatIds = memberships.map(m => m.chat_id);
+  const {data:chats, error: chatError} = await db.from("bridge2_chats").select("id, name, type").in("id", chatIds);
+  if(chatError) throw chatError;
+
+  const {data:profiles, error: profError} = await db.from("bridge2_profiles").select("id, display_name, username, role, is_verified");
+  if(profError) throw profError;
+  
+  const profilesList = profiles || [];
+  unreadCounts = {};
+  let html = "";
+  
+  chats.forEach(chat => {
+   let otherPerson = null;
+   if(chat.type === "private") {
+    otherPerson = profilesList.find(p => p.id !== currentUser.id);
+   }
+   const displayName = chat.name || (otherPerson ? otherPerson.display_name : "Desconocido");
+   const isVerified = otherPerson ? otherPerson.is_verified : false;
+   const role = otherPerson ? otherPerson.role : "user";
+   const count = unreadCounts[chat.id] || 0;
+   const badgeHTML = count > 0 ? `<span class="unread-badge">${count}</span>` : "";
+   
+   html += `
+   <div class="chat-item" onclick="openChat('${chat.id}', '${esc(displayName)}', ${isVerified}, '${role}')" id="chat-item-${chat.id}">
+    <div class="avatar ${isVerified ? 'verified' : ''}"><span>${initials(displayName)}</span></div>
+    <div class="chat-info">
+     <strong>${esc(displayName)} ${isVerified ? '<span class="material-symbols-rounded verified-icon" style="font-size:14px">verified</span>' : ''} ${getRoleBadgeHTML(role, false)}</strong>
+     <small>Toca para abrir el chat</small>
+    </div>
+    ${badgeHTML}
+   </div>`;
+  });
+  
+  $("chatList").innerHTML = html || '<div style="padding:25px;text-align:center;color:var(--muted);font-size:11px">No se encontraron chats válidos.</div>';
+  
+ } catch (e) {
+  console.error("Error crítico en loadConversations:", e);
+  $("chatList").innerHTML = `<div style="padding:25px;text-align:center;color:var(--red);font-size:11px; line-height:1.6">
+   ⚠️ Error al cargar la lista.<br>
+   <small>${e.message}</small><br>
+   <button class="secondary-btn" style="margin-top:10px" onclick="loadConversations()">Reintentar</button>
   </div>`;
- });
- $("chatList").innerHTML=html;
+ }
 }
 
 async function openChat(chatId, displayName, isVerified, role){
  activeChat={id:chatId, name:displayName};
  
- // UI Updates
  $("chatTitle").innerHTML=esc(displayName) + (isVerified?'<span class="material-symbols-rounded verified-icon">verified</span>':'') + getRoleBadgeHTML(role, false);
  $("chatSubtitle").textContent="En línea";
  $("chatAvatar").querySelector('span').textContent=initials(displayName);
  if(isVerified) $("chatAvatar").classList.add("verified"); else $("chatAvatar").classList.remove("verified");
  
- // Clear unread counter for this chat
  unreadCounts[chatId]=0;
  const badge=$(`#chat-item-${chatId} .unread-badge`);
  if(badge) badge.remove();
  
- // Highlight active
  document.querySelectorAll('.chat-item').forEach(el=>el.classList.remove('active'));
  const activeEl=$(`#chat-item-${chatId}`);
  if(activeEl) activeEl.classList.add('active');
  
- // Mobile view
  $("app").classList.add("chat-open");
  
- // Load messages
  await loadMessages(chatId);
  
- // Trigger Welcome Bot if it's the first time or specific condition (Demo logic)
  if(role==="bot" || chatId.startsWith("bot")){
   setTimeout(()=>triggerWelcomeBot(chatId), 1000);
  }
@@ -560,7 +591,6 @@ async function loadMessages(chatId){
   $("messages").innerHTML='<div style="margin:auto;text-align:center;color:var(--muted);font-size:11px">Inicio de la conversación</div>';
   return;
  }
- 
  messages.forEach(msg=>renderMessage(msg));
  scrollToBottom();
 }
@@ -607,7 +637,6 @@ async function sendMessage(e){
  if(error){
   notify("Error al enviar: "+error.message);
  }else{
-  // Si es un chat con un bot, simular respuesta
   if(activeChat.name.toLowerCase().includes("bot")){
    setTimeout(()=>simulateBotResponse(activeChat.id), 1500);
   }
@@ -623,23 +652,18 @@ function setupRealtime(){
   .on('postgres_changes',{event:'INSERT',schema:'public',table:'bridge2_messages'},payload=>{
    const msg=payload.new;
    
-   // Si el mensaje es mío, solo renderizar si estoy en ese chat
    if(msg.sender_id===currentUser.id){
     if(activeChat && activeChat.id===msg.chat_id) renderMessage(msg);
     return;
    }
    
-   // Si el mensaje es de OTRO usuario:
    if(activeChat && activeChat.id===msg.chat_id){
-    // Estoy en el chat: renderizar y NO sumar al contador
     renderMessage(msg);
     scrollToBottom();
    }else{
-    // NO estoy en el chat: SUMAR AL CONTADOR
     unreadCounts[msg.chat_id]=(unreadCounts[msg.chat_id]||0)+1;
     updateChatListBadge(msg.chat_id, unreadCounts[msg.chat_id]);
     playNotificationSound();
-    // Opcional: Actualizar el subtítulo del chat en la lista
     updateChatListPreview(msg.chat_id, msg.content);
    }
   })
@@ -671,7 +695,6 @@ function updateChatListPreview(chatId, content){
 }
 
 // ================= NEW FEATURES =================
-// 1. Welcome Bot Simulation
 async function triggerWelcomeBot(chatId){
  const botMsg="¡Hola! 👋 Soy el Bot de Bienvenida de Bridge Chat. Estoy aquí para ayudarte. ¡Prueba a escribirme algo!";
  await db.from("bridge2_messages").insert({
@@ -689,16 +712,15 @@ async function simulateBotResponse(chatId){
  });
 }
 
-// 2. Statistics Panel
 async function openStats(){
  navTo('stats');
  try{
   const {count:usersCount}=await db.from("bridge2_profiles").select("*",{count:'exact',head:true});
-  const {count:msgsCount}=await db.from("bridge2_messages").select("*",{count:'exact',head:true}); // En producción, filtrar por fecha
+  const {count:msgsCount}=await db.from("bridge2_messages").select("*",{count:'exact',head:true});
   
   $("statUsers").textContent=usersCount||0;
   $("statMessages").textContent=msgsCount||0;
-  $("statOnline").textContent=Math.floor((usersCount||0)*0.4); // Simulado
+  $("statOnline").textContent=Math.floor((usersCount||0)*0.4);
  }catch(e){
   console.error("Error cargando stats",e);
  }
@@ -724,7 +746,6 @@ function notify(text){
 }
 
 function playNotificationSound(){
- // Simple beep using Web Audio API
  try{
   const ctx=new(window.AudioContext||window.webkitAudioContext)();
   const osc=ctx.createOscillator(), gain=ctx.createGain();
@@ -736,7 +757,6 @@ function playNotificationSound(){
  }catch(e){}
 }
 
-// Start
 window.addEventListener('DOMContentLoaded',()=>{
  const lastUser=localStorage.getItem("bridge_last_username");
  if(lastUser) $("loginUsername").value=lastUser;
