@@ -481,15 +481,18 @@ button:disabled{opacity:.5;cursor:not-allowed}
 const SUPABASE_URL="https://oxaooxzenhxxgvzlbrmu.supabase.co";
 const SUPABASE_KEY="sb_publishable_5fwg1jT8zC8FRWNhMb3OLg_MBzYocj0";
 const ADMIN_USERNAME="admin";
+const ADMIN_PASSWORD="MI_CLAVE_SECRETA"; // ✅ Tu contraseña real
 const AUTH_EMAIL_DOMAIN="@bridge.chat";
 const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 
 let currentUser=null,myProfile=null,isAdmin=false;
-let activeChat=null,activeChatOtherUser=null,messageChannel=null,presenceChannel=null;
+let activeChat=null,activeChatOtherUser=null,messageChannel=null;
 let currentPage="chats",appStarted=false;
 let unreadCounts={},notificationsCache=[],adminUsersCache=[],presenceCache={};
 let currentMediaPanel=null,pendingToastChat=null,toastTimer=null;
 let heartbeatInterval=null,presenceInterval=null;
+let presenceTableExists=null; // null = no verificado, true/false = resultado
+let noticesTableExists=null;
 
 const $=id=>document.getElementById(id);
 const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -499,6 +502,25 @@ const icon=n=>'<span class="material-symbols-rounded">'+n+'</span>';
 // ============ EMOJIS Y STICKERS ============
 const EMOJI_LIST=["😀","😃","😄","😁","😆","😅","🤣","😂","🙂","🙃","😉","😊","😇","🥰","😍","🤩","😘","😗","😚","😙","😋","😛","😜","🤪","😝","🤑","🤗","🤭","🤫","🤔","😐","😑","😶","😏","😒","🙄","😬","😌","😔","😪","🤤","😴","😷","🤒","🤕","🤢","🤮","🥵","🥶","🥴","😵","🤯","🤠","🥳","😎","🤓","🧐","😕","😟","🙁","☹️","😮","😯","😲","😳","🥺","😦","😧","😨","😰","😥","😢","😭","😱","😖","😣","😞","😓","😩","😫","🥱","😤","😡","😠","🤬","😈","👿","💀","💩","🤡","👹","👺","👻","👽","👾","🤖","❤️","🧡","💛","💚","💙","💜","🖤","🤍","💔","💕","💞","💓","💗","💖","💘","💝","👍","👎","👊","✊","👏","🙌","👐","🤝","🙏","💪","👀","👁️","👅","👄","💋","🔥","✨","🌟","⭐","💫","💥","💢","💦","💨","💣","💬","💭","💤","👋","🤚","🖐️","✋","🖖","👌","🤌","🤏","✌️","🤞","🤟","🤘","🤙","👈","👉","👆","🖕","👇","☝️"];
 const STICKER_LIST=["🎉","🎊","🎈","🎁","🎂","🎄","🎃","🎗️","🎟️","🎫","🎖️","🏆","🏅","🥇","🥈","🥉","⚽","🏀","🏈","⚾","🎾","🏐","🏉","🎱","🏓","🏸","🏒","🏑","🏏","⛳","🏹","🎣","🥊","🥋","🎽","🛹","🛼","⛸️","🥌","🎿","⛷️","🏂","🪂","🏋️","🤼","🤸","🤺","🏇","🧘","🏄","🏊","🤽","🚣","🧗","🚵","🚴","🎭","🎨","🎬","🎤","🎧","🎼","🎹","🥁","🎷","🎺","🎸","🎻","🎲","♟️","🎯","🎳","🎮","🎰","🧩"];
+
+// ============ DETECCIÓN DE TABLAS EXISTENTES ============
+async function checkTableExists(tableName){
+ try{
+  const {error}=await db.from(tableName).select("id").limit(1);
+  // Si el error es "relation does not exist" → la tabla no existe
+  if(error){
+   const msg=(error.message||"").toLowerCase();
+   if(msg.includes("does not exist")||msg.includes("relation")||error.code==="42P01"){
+    return false;
+   }
+   // Otros errores (permisos, etc) asumimos que la tabla existe
+   return true;
+  }
+  return true;
+ }catch(e){
+  return false;
+ }
+}
 
 // ============ MENÚ ADJUNTAR ============
 function toggleAttachMenu(e){
@@ -580,10 +602,22 @@ async function loginProfile(){
  try{
   const email=username+AUTH_EMAIL_DOMAIN;
   let {data,error}=await db.auth.signInWithPassword({email,password});
-  if(error&&username===ADMIN_USERNAME&&password==="admin123"){
-   const {error:se}=await db.auth.signUp({email,password,options:{data:{username,display_name:"Administrador",role:"admin",is_verified:true}}});
-   if(!se){const r=await db.auth.signInWithPassword({email,password});data=r.data;error=r.error;await db.from("bridge2_profiles").upsert({id:data.user.id,display_name:"Administrador",username,role:"admin",is_verified:true});}
+  
+  // Solo crear admin si las credenciales coinciden Y el login falla
+  if(error && username===ADMIN_USERNAME && password===ADMIN_PASSWORD){
+   $("loginSubmit").innerHTML='<span class="material-symbols-rounded">hourglass_empty</span>Creando cuenta admin...';
+   const {error:signUpError}=await db.auth.signUp({email,password,options:{data:{username,display_name:"Administrador",role:"admin",is_verified:true}}});
+   if(!signUpError){
+    const retry=await db.auth.signInWithPassword({email,password});
+    data=retry.data;error=retry.error;
+    try{await db.from("bridge2_profiles").upsert({id:data.user.id,display_name:"Administrador",username,role:"admin",is_verified:true});}catch(e){}
+   }else{
+    // Si falla signUp, probablemente ya existe → reintentar login
+    const retry=await db.auth.signInWithPassword({email,password});
+    data=retry.data;error=retry.error;
+   }
   }
+  
   if(error){
    let msg="Error al iniciar sesión";const em=error.message.toLowerCase();
    if(em.includes("invalid")||em.includes("credentials"))msg="Usuario o contraseña incorrectos";
@@ -621,41 +655,52 @@ async function registerProfile(){
   }
   if(data.session){currentUser=data.user;}
   else{
-   const {error:se}=await db.auth.signInWithPassword({email,password});
-   if(se){successBox.innerHTML="✓ Cuenta creada. <b>Inicia sesión</b> ahora.";successBox.classList.add("show");$("regSubmit").disabled=false;$("regSubmit").innerHTML='<span class="material-symbols-rounded">person_add</span>Crear cuenta';setTimeout(()=>switchAuthMode('login'),1500);return;}
-   const {data:sess}=await db.auth.getSession();
+   const {data:sess,error:se}=await db.auth.signInWithPassword({email,password});
+   if(se||!sess.session){successBox.innerHTML="✓ Cuenta creada. <b>Inicia sesión</b> ahora.";successBox.classList.add("show");$("regSubmit").disabled=false;$("regSubmit").innerHTML='<span class="material-symbols-rounded">person_add</span>Crear cuenta';setTimeout(()=>switchAuthMode('login'),1500);return;}
    currentUser=sess.session.user;
   }
-  await db.from("bridge2_profiles").insert({id:currentUser.id,display_name:displayName,username,role:"user",is_verified:false,bio:"Nuevo en Bridge Chat"});
+  try{await db.from("bridge2_profiles").insert({id:currentUser.id,display_name:displayName,username,role:"user",is_verified:false,bio:"Nuevo en Bridge Chat"});}catch(e){console.warn("Error creando perfil:",e);}
   successBox.textContent="✓ Cuenta creada correctamente. Cargando...";successBox.classList.add("show");
   localStorage.setItem("bridge_last_username",username);
   setTimeout(()=>initAppAfterAuth(),800);
  }catch(e){console.error(e);errBox.textContent="Error: "+e.message;errBox.classList.add("show");$("regSubmit").disabled=false;$("regSubmit").innerHTML='<span class="material-symbols-rounded">person_add</span>Crear cuenta';}
 }
 
-// ============ PRESENCIA (ESTADO EN LÍNEA REAL) ============
+// ============ PRESENCIA (OPCIONAL - NO ROMPE SI FALTA TABLA) ============
 async function updatePresence(){
- if(!currentUser)return;
+ if(!currentUser||presenceTableExists===false)return;
  try{
-  await db.from("bridge2_presence").upsert({
-   user_id:currentUser.id,
-   last_seen:new Date().toISOString(),
-   status:"online"
-  });
- }catch(e){console.warn("Error actualizando presencia:",e);}
+  const {error}=await db.from("bridge2_presence").upsert({user_id:currentUser.id,last_seen:new Date().toISOString(),status:"online"});
+  if(error){
+   if(presenceTableExists===null){
+    const msg=(error.message||"").toLowerCase();
+    if(msg.includes("does not exist")||error.code==="42P01"){presenceTableExists=false;return;}
+    presenceTableExists=true;
+   }
+  }else{presenceTableExists=true;}
+ }catch(e){presenceTableExists=false;}
 }
 
 async function loadPresence(){
+ if(presenceTableExists===false){presenceCache={};return;}
  try{
-  const {data}=await db.from("bridge2_presence").select("*");
-  presenceCache={};
-  (data||[]).forEach(p=>{presenceCache[p.user_id]=p;});
- }catch(e){console.warn("Error cargando presencia:",e);}
+  const {data,error}=await db.from("bridge2_presence").select("*");
+  if(error){
+   const msg=(error.message||"").toLowerCase();
+   if(msg.includes("does not exist")||error.code==="42P01"){presenceTableExists=false;presenceCache={};return;}
+   presenceTableExists=true;
+  }else{
+   presenceTableExists=true;
+   presenceCache={};
+   (data||[]).forEach(p=>{presenceCache[p.user_id]=p;});
+  }
+ }catch(e){presenceTableExists=false;presenceCache={};}
 }
 
 function getUserStatus(userId){
+ if(presenceTableExists===false)return{status:"unknown",text:"",class:""};
  const p=presenceCache[userId];
- if(!p)return{status:"offline",text:"Desconectado",class:"status-offline"};
+ if(!p)return{status:"offline",text:"● Desconectado",class:"status-offline"};
  const last=new Date(p.last_seen).getTime();
  const now=Date.now();
  const diff=now-last;
@@ -673,20 +718,17 @@ function startPresence(){
  if(heartbeatInterval)clearInterval(heartbeatInterval);
  heartbeatInterval=setInterval(updatePresence,30000);
  if(presenceInterval)clearInterval(presenceInterval);
- presenceInterval=setInterval(()=>{
-  loadPresence().then(()=>{
-   if(currentPage==="contacts")loadContacts();
-   else if(currentPage==="chats")updateChatListStatuses();
-   if(activeChatOtherUser)updateActiveChatStatus();
-  });
+ presenceInterval=setInterval(async()=>{
+  await loadPresence();
+  if(currentPage==="contacts")loadContacts();
+  else if(currentPage==="chats")loadConversations();
+  if(activeChatOtherUser)updateActiveChatStatus();
  },15000);
 }
 
 async function stopPresence(){
- if(!currentUser)return;
- try{
-  await db.from("bridge2_presence").update({status:"offline",last_seen:new Date().toISOString()}).eq("user_id",currentUser.id);
- }catch(e){}
+ if(!currentUser||presenceTableExists===false)return;
+ try{await db.from("bridge2_presence").update({status:"offline",last_seen:new Date().toISOString()}).eq("user_id",currentUser.id);}catch(e){}
  if(heartbeatInterval)clearInterval(heartbeatInterval);
  if(presenceInterval)clearInterval(presenceInterval);
 }
@@ -694,24 +736,8 @@ async function stopPresence(){
 function updateActiveChatStatus(){
  if(!activeChatOtherUser)return;
  const st=getUserStatus(activeChatOtherUser.id);
- $("chatSubtitle").textContent=st.text;
- $("chatSubtitle").className=st.class;
-}
-
-function updateChatListStatuses(){
- document.querySelectorAll('.chat-item').forEach(item=>{
-  const onclickAttr=item.getAttribute('onclick');
-  if(!onclickAttr)return;
-  const match=onclickAttr.match(/'([a-f0-9-]+)'[^']*'[^']*'[^']*'[^']*'([a-f0-9-]+)'/);
-  if(!match||!match[2])return;
-  const otherId=match[2];
-  const small=item.querySelector('.chat-info small');
-  if(small&&!small.classList.contains('has-status')){
-   const st=getUserStatus(otherId);
-   small.textContent=st.text;
-   small.className=st.class;
-  }
- });
+ $("chatSubtitle").textContent=st.text||"Conectado";
+ $("chatSubtitle").className=st.class||"";
 }
 
 // ============ APP INIT ============
@@ -720,8 +746,12 @@ async function initAppAfterAuth(){
  let {data:profile}=await db.from("bridge2_profiles").select("*").eq("id",currentUser.id).maybeSingle();
  if(!profile){
   const meta=currentUser.user_metadata||{},username=meta.username||(currentUser.email||"").replace(AUTH_EMAIL_DOMAIN,"");
-  const {data:np}=await db.from("bridge2_profiles").insert({id:currentUser.id,display_name:meta.display_name||username,username,role:"user",is_verified:false}).select().maybeSingle();
-  profile=np||{id:currentUser.id,display_name:meta.display_name||username,username,role:"user",is_verified:false};
+  try{
+   const {data:np}=await db.from("bridge2_profiles").insert({id:currentUser.id,display_name:meta.display_name||username,username,role:"user",is_verified:false}).select().maybeSingle();
+   profile=np||{id:currentUser.id,display_name:meta.display_name||username,username,role:"user",is_verified:false};
+  }catch(e){
+   profile={id:currentUser.id,display_name:meta.display_name||username,username,role:"user",is_verified:false};
+  }
  }
  myProfile=profile;
  isAdmin=(myProfile.role==="admin");
@@ -742,12 +772,12 @@ async function initAppAfterAuth(){
  });
  document.addEventListener("keydown",e=>{if(e.key==="Escape"){closeAttachMenu();document.querySelectorAll(".overlay.show").forEach(m=>m.classList.remove("show"));}});
  
- await loadPresence();
- startPresence();
+ // Presencia (no bloquea si falla)
+ try{await loadPresence();startPresence();}catch(e){console.warn("Presencia no disponible:",e);}
  
  try{await loadConversations();}catch(e){console.error(e);}
  try{setupRealtime();}catch(e){console.error(e);}
- try{await loadNotifications();}catch(e){}
+ try{await loadNotifications();}catch(e){console.warn("Avisos no disponibles:",e);}
  
  appStarted=true;
  notify("¡Bienvenido, "+(myProfile.display_name||"Usuario")+"!");
@@ -761,8 +791,8 @@ function updateMyProfileUI(){
  $("myAvatar").querySelector('span').textContent=initials(myProfile.display_name);
  if(myProfile.is_verified||myProfile.role==="admin")$("myAvatar").classList.add("verified");
  const mySt=getUserStatus(currentUser.id);
- $("myStatus").textContent=mySt.text;
- $("myStatus").className=mySt.class;
+ $("myStatus").textContent=mySt.text||"● En línea";
+ $("myStatus").className=mySt.class||"status-online";
 }
 function getRoleBadgeHTML(role,isVerified){let h="";if(role==="admin")h+=`<span class="role-badge admin">ADMIN</span>`;if(isVerified&&role!=="admin")h+=`<span class="material-symbols-rounded verified-icon">verified</span>`;return h;}
 
@@ -773,32 +803,18 @@ async function safeExit(){
  appStarted=false;location.reload();
 }
 
-// ============ NAVEGACIÓN (CORREGIDA) ============
+// ============ NAVEGACIÓN ============
 function navTo(page){
  currentPage=page;
- // Actualizar botones activos
  document.querySelectorAll('.nav-btn').forEach(b=>{
   b.classList.toggle('active',b.getAttribute('data-page')===page);
  });
- // Ocultar todas las páginas
  document.querySelectorAll('.panel-page').forEach(p=>p.classList.remove('active'));
- // Mostrar la página correcta
- const pageMap={
-  'chats':'pageChats',
-  'contacts':'pageContacts',
-  'groups':'pageGroups',
-  'channels':'pageChannels',
-  'stats':'pageStats',
-  'settings':'pageSettings'
- };
+ const pageMap={'chats':'pageChats','contacts':'pageContacts','groups':'pageGroups','channels':'pageChannels','stats':'pageStats','settings':'pageSettings'};
  const targetId=pageMap[page];
- if(targetId){
-  $(targetId).classList.add('active');
- }
- // Actualizar título de sección
+ if(targetId)$(targetId).classList.add('active');
  const titles={chats:'CONVERSACIONES',contacts:'CONTACTOS',groups:'GRUPOS',channels:'CANALES',stats:'ESTADÍSTICAS',settings:'AJUSTES'};
  $("listHeading").textContent=titles[page]||'';
- // Cargar datos específicos
  if(page==='contacts')loadContacts();
  else if(page==='groups')loadSpaces('group');
  else if(page==='channels')loadSpaces('channel');
@@ -860,8 +876,8 @@ async function openChat(chatId,displayName,isVerified,role,otherUserId){
  $("chatTitle").innerHTML=esc(displayName)+(isVerified?'<span class="material-symbols-rounded verified-icon">verified</span>':'')+getRoleBadgeHTML(role,false);
  if(activeChatOtherUser){
   const st=getUserStatus(activeChatOtherUser.id);
-  $("chatSubtitle").textContent=st.text;
-  $("chatSubtitle").className=st.class;
+  $("chatSubtitle").textContent=st.text||"Conectado";
+  $("chatSubtitle").className=st.class||"status-online";
  }else{
   $("chatSubtitle").textContent="Grupo/Canal";
   $("chatSubtitle").className="status-offline";
@@ -939,7 +955,7 @@ async function loadContacts(){
   let html="";
   profiles.forEach(p=>{
    const st=getUserStatus(p.id);
-   html+=`<div class="chat-item" onclick="startPrivateChat('${p.id}')"><div class="avatar ${p.is_verified?'verified':''}"><span>${initials(p.display_name)}</span></div><div class="chat-info"><strong>${esc(p.display_name)} ${p.is_verified?'<span class="material-symbols-rounded verified-icon" style="font-size:14px">verified</span>':''} ${getRoleBadgeHTML(p.role,false)}</strong><small class="${st.class}">${st.text}</small></div></div>`;
+   html+=`<div class="chat-item" onclick="startPrivateChat('${p.id}')"><div class="avatar ${p.is_verified?'verified':''}"><span>${initials(p.display_name)}</span></div><div class="chat-info"><strong>${esc(p.display_name)} ${p.is_verified?'<span class="material-symbols-rounded verified-icon" style="font-size:14px">verified</span>':''} ${getRoleBadgeHTML(p.role,false)}</strong><small class="${st.class}">${st.text||""}</small></div></div>`;
   });
   $("contactsList").innerHTML=html;
  }catch(e){$("contactsList").innerHTML=`<div class="empty-list" style="color:var(--red)">Error: ${esc(e.message)}</div>`;}
@@ -1049,18 +1065,29 @@ async function handleGlobalSearch(value){
  },300);
 }
 
-// ============ NOTIFICATIONS ============
+// ============ NOTIFICATIONS (TOLERANTE) ============
 async function loadNotifications(){
  try{
   const {data:notices,error}=await db.from("bridge2_notices").select("*").order("created_at",{ascending:false}).limit(50);
-  if(error){console.warn("Error cargando avisos:",error);notificationsCache=[];}
-  else{notificationsCache=notices||[];}
+  if(error){
+   const msg=(error.message||"").toLowerCase();
+   if(msg.includes("does not exist")||error.code==="42P01"){
+    noticesTableExists=false;notificationsCache=[];
+    $("bellCount").style.display="none";$("bellCount2").style.display="none";
+    return;
+   }
+   noticesTableExists=true;
+  }else{
+   noticesTableExists=true;
+   notificationsCache=notices||[];
+  }
   const unread=notificationsCache.filter(n=>!n.read_at).length;
   $("bellCount").textContent=unread;$("bellCount").style.display=unread>0?"inline-block":"none";
   $("bellCount2").textContent=unread;$("bellCount2").style.display=unread>0?"inline-block":"none";
- }catch(e){console.error(e);}
+ }catch(e){console.warn("Avisos no disponibles:",e);notificationsCache=[];}
 }
 function openNotifications(){
+ if(noticesTableExists===false){notify("La tabla de avisos no existe en Supabase");return;}
  let html="";
  if(notificationsCache.length===0)html='<div class="empty-list">Sin notificaciones.</div>';
  else notificationsCache.forEach(n=>{html+=`<div class="notice-item ${n.official?'official':''}"><strong>${esc(n.title||"Aviso")}</strong><p>${esc(n.message||"")}</p><small>${new Date(n.created_at).toLocaleString()}</small></div>`;});
@@ -1102,7 +1129,7 @@ function renderAdminUsers(users){
    <div class="avatar ${u.is_verified?'verified':''}"><span>${initials(u.display_name)}</span></div>
    <div style="flex:1;min-width:0">
     <strong style="font-size:11px">${esc(u.display_name)} ${isMe?'<span style="color:var(--accent);font-size:9px">(Tú)</span>':''}</strong>
-    <br><small style="color:var(--muted)">@${esc(u.username||"")} · ${esc(u.role||"user")} · <span class="${st.class}">${st.text}</span></small>
+    <br><small style="color:var(--muted)">@${esc(u.username||"")} · ${esc(u.role||"user")} · <span class="${st.class}">${st.text||""}</span></small>
    </div>
    ${!isMe?`<button class="secondary-btn" onclick="toggleVerify('${u.id}',${!u.is_verified})" title="${u.is_verified?'Quitar verificación':'Verificar usuario'}">${u.is_verified?'✓ Verificado':'Verificar'}</button>
    <button class="secondary-btn" onclick="toggleRole('${u.id}','${u.role==='admin'?'user':'admin'}')" title="Cambiar rol">${u.role==='admin'?'Quitar admin':'Hacer admin'}</button>`:''}
@@ -1129,6 +1156,7 @@ async function toggleRole(uid,newRole){
  }catch(e){notify("Error: "+e.message);}
 }
 async function sendGlobalNotice(){
+ if(noticesTableExists===false){notify("La tabla de avisos no existe. Ejecuta el SQL para crearla.");return;}
  const title=$("noticeTitle").value.trim(),msg=$("noticeMessage").value.trim();
  if(!title||!msg){notify("Completa título y mensaje");return;}
  try{
@@ -1141,6 +1169,7 @@ async function sendGlobalNotice(){
  }catch(e){notify("Error: "+e.message);}
 }
 async function loadAdminNotices(){
+ if(noticesTableExists===false){$("noticeAdminList").innerHTML='<div class="empty-list">La tabla de avisos no existe en Supabase.</div>';return;}
  try{
   const {data:notices}=await db.from("bridge2_notices").select("*").order("created_at",{ascending:false}).limit(20);
   let html="";
@@ -1165,7 +1194,10 @@ async function loadAdminStats(){
   const {count:u}=await db.from("bridge2_profiles").select("*",{count:'exact',head:true});
   const {count:m}=await db.from("bridge2_messages").select("*",{count:'exact',head:true});
   const {count:c}=await db.from("bridge2_chats").select("*",{count:'exact',head:true});
-  const {count:n}=await db.from("bridge2_notices").select("*",{count:'exact',head:true});
+  let nCount=0;
+  if(noticesTableExists!==false){
+   try{const {count:n}=await db.from("bridge2_notices").select("*",{count:'exact',head:true});nCount=n||0;}catch(e){}
+  }
   const onlineCount=Object.values(presenceCache).filter(p=>{const d=Date.now()-new Date(p.last_seen).getTime();return d<60000;}).length;
   $("adminStatsContent").innerHTML=`
    <div class="stats-grid">
@@ -1173,7 +1205,7 @@ async function loadAdminStats(){
     <div class="stat-card"><span class="number">${onlineCount}</span><span class="label">En línea</span></div>
     <div class="stat-card"><span class="number">${m||0}</span><span class="label">Mensajes</span></div>
     <div class="stat-card"><span class="number">${c||0}</span><span class="label">Chats</span></div>
-    <div class="stat-card"><span class="number">${n||0}</span><span class="label">Avisos</span></div>
+    <div class="stat-card"><span class="number">${nCount}</span><span class="label">Avisos</span></div>
    </div>`;
  }catch(e){$("adminStatsContent").innerHTML=`<p style="color:var(--red)">Error: ${esc(e.message)}</p>`;}
 }
