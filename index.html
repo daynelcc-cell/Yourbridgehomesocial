@@ -459,6 +459,7 @@ html,body{height:100%;overflow:hidden}
   <div class="ctx-item" onclick="ctxAction('reply')"><span class="material-symbols-rounded">reply</span>Responder</div>  
   <div class="ctx-item" onclick="ctxAction('copy')"><span class="material-symbols-rounded">content_copy</span>Copiar texto</div>  
   <div class="ctx-item" id="ctxEdit" onclick="ctxAction('edit')"><span class="material-symbols-rounded">edit</span>Editar</div>  
+  <div class="ctx-item" id="ctxBlock" onclick="ctxAction('block')"><span class="material-symbols-rounded">block</span>Bloquear usuario</div>  
   <div class="ctx-item danger" id="ctxDelete" onclick="ctxAction('delete')"><span class="material-symbols-rounded">delete</span>Eliminar</div>  
 </div>  
 <script>
@@ -470,20 +471,10 @@ const ADMIN_PASSWORD="MI_CLAVE_SECRETA";
 const AUTH_EMAIL_DOMAIN="@bridge.chat";
 const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 
-window.onerror=function(msg,src,line,col,err){
-  console.error("🚨 ERROR JS:",msg,line,err);
-  const box=$("loginError");
-  if(box && $("authScreen").style.display!=="none"){
-    box.textContent="Error JS línea "+line+": "+msg;
-    box.classList.add("show");
-  }
-  return false;
-};
-
 let currentUser=null,myProfile=null,isAdmin=false;
 let activeChat=null,activeChatOtherUser=null,messageChannel=null,typingChannel=null;
 let currentPage="chats",appStarted=false;
-let unreadCounts={},notificationsCache=[],adminUsersCache=[],presenceCache={};
+let unreadCounts={},notificationsCache=[],adminUsersCache=[],presenceCache={},blockedUsers=[];
 let currentMediaPanel=null,pendingToastChat=null,toastTimer=null;
 let heartbeatInterval=null,presenceInterval=null,typingTimeout=null;
 let presenceTableExists=null,noticesTableExists=null;
@@ -568,7 +559,6 @@ async function loginProfile(){
   $("loginSubmit").disabled=true;$("loginSubmit").innerHTML='<span class="material-symbols-rounded">hourglass_empty</span>Entrando...';
   try{
     const email=username+AUTH_EMAIL_DOMAIN;
-    console.log("🔄 Login:",email);
     let {data,error}=await db.auth.signInWithPassword({email,password});
     if(error && username===ADMIN_USERNAME && password===ADMIN_PASSWORD){
       $("loginSubmit").innerHTML='<span class="material-symbols-rounded">hourglass_empty</span>Creando admin...';
@@ -628,6 +618,39 @@ async function registerProfile(){
     localStorage.setItem("bridge_last_username",username);
     setTimeout(()=>initAppAfterAuth(),800);
   }catch(e){console.error(e);errBox.textContent="Error: "+e.message;errBox.classList.add("show");$("regSubmit").disabled=false;$("regSubmit").innerHTML='<span class="material-symbols-rounded">person_add</span>Crear cuenta';}
+}
+
+async function loadBlockedUsers(){
+  try{
+    const {data}=await db.from("bridge2_blocks").select("blocked_id").eq("blocker_id",currentUser.id);
+    blockedUsers=(data||[]).map(b=>b.blocked_id);
+  }catch(e){blockedUsers=[];}
+}
+
+async function blockUser(userId){
+  if(!confirm("¿Bloquear a este usuario? No podrás ver sus mensajes."))return;
+  try{
+    const {error}=await db.from("bridge2_blocks").insert({blocker_id:currentUser.id,blocked_id:userId});
+    if(error){notify("Error: "+error.message);return;}
+    blockedUsers.push(userId);
+    notify("Usuario bloqueado");
+    if(activeChatOtherUser && activeChatOtherUser.id===userId){
+      backToList();
+    }
+    loadContacts();
+    loadConversations();
+  }catch(e){notify("Error: "+e.message);}
+}
+
+async function unblockUser(userId){
+  if(!confirm("¿Desbloquear a este usuario?"))return;
+  try{
+    await db.from("bridge2_blocks").delete().eq("blocker_id",currentUser.id).eq("blocked_id",userId);
+    blockedUsers=blockedUsers.filter(id=>id!==userId);
+    notify("Usuario desbloqueado");
+    loadContacts();
+    loadConversations();
+  }catch(e){notify("Error: "+e.message);}
 }
 
 async function updatePresence(){
@@ -715,6 +738,7 @@ async function initAppAfterAuth(){
   $("adminFab").style.display=isAdmin?"flex":"none";
   $("authScreen").style.display="none";$("app").style.display="grid";
   updateMyProfileUI();
+  await loadBlockedUsers();
   if(!$("messageForm").dataset.bound){
     $("messageForm").dataset.bound="1";
     $("messageForm").addEventListener("submit",sendMessage);
@@ -793,6 +817,7 @@ async function loadConversations(){
     (chats||[]).forEach(chat=>{
       const others=(membersByChat[chat.id]||[]).filter(uid=>uid!==currentUser.id);
       const otherUserId=others[0];
+      if(blockedUsers.includes(otherUserId))return;
       const otherPerson=otherUserId?(allProfiles||[]).find(p=>p.id===otherUserId):null;
       const displayName=(chat.name&&chat.name.trim())?chat.name:(otherPerson?(otherPerson.display_name||otherPerson.username||"Usuario"):"Chat");
       const isVerified=otherPerson?!!otherPerson.is_verified:false;
@@ -850,7 +875,11 @@ async function loadMessages(chatId){
   $("messages").innerHTML="";
   if(error){$("messages").innerHTML=`<div class="welcome" style="color:var(--red)">Error: ${esc(error.message)}</div>`;return;}
   if(!messages||messages.length===0){$("messages").innerHTML='<div class="welcome"><div class="welcome-logo">B</div><h2>Inicio de conversación</h2><p>Escribe el primer mensaje.</p></div>';return;}
-  messages.forEach(msg=>renderMessage(msg));
+  messages.forEach(msg=>{
+    if(!blockedUsers.includes(msg.sender_id)){
+      renderMessage(msg);
+    }
+  });
   scrollToBottom();
 }
 function renderMessage(msg){
@@ -892,6 +921,7 @@ function renderMessage(msg){
       <button onclick="ctxActionWrapper(event,'reply',${safeMsg})" title="Responder"><span class="material-symbols-rounded" style="font-size:18px">reply</span></button>
       <button onclick="ctxActionWrapper(event,'copy',${safeMsg})" title="Copiar"><span class="material-symbols-rounded" style="font-size:18px">content_copy</span></button>
       ${isMine?`<button onclick="ctxActionWrapper(event,'edit',${safeMsg})" title="Editar"><span class="material-symbols-rounded" style="font-size:18px">edit</span></button>`:''}
+      ${!isMine?`<button onclick="ctxActionWrapper(event,'block',${safeMsg})" title="Bloquear"><span class="material-symbols-rounded" style="font-size:18px">block</span></button>`:''}
       <button class="danger" onclick="ctxActionWrapper(event,'delete',${safeMsg})" title="Eliminar"><span class="material-symbols-rounded" style="font-size:18px">delete</span></button>
     </div>
   `;
@@ -937,6 +967,7 @@ function showCtxMenu(e, msg){
   menu.classList.add("show");
   const isMine = msg.sender_id === currentUser.id;
   $("ctxEdit").style.display = isMine ? "flex" : "none";
+  $("ctxBlock").style.display = (!isMine && !blockedUsers.includes(msg.sender_id)) ? "flex" : "none";
   $("ctxDelete").style.display = (isMine || isAdmin) ? "flex" : "none";
 }
 function hideCtxMenu(){$("ctxMenu").classList.remove("show");}
@@ -958,6 +989,8 @@ function ctxAction(action){
     $("sendButton").innerHTML = '<span class="material-symbols-rounded">check</span>';
     $("messageInput").focus();
     $("messageInput").style.height = Math.min($("messageInput").scrollHeight, 200) + "px";
+  } else if(action === 'block'){
+    blockUser(currentCtxMsg.sender_id);
   } else if(action === 'delete'){
     if(confirm("¿Eliminar este mensaje?")){
       db.from("bridge2_messages").delete().eq("id", currentCtxMsg.id);
@@ -1016,6 +1049,7 @@ function setupRealtime(){
   messageChannel=db.channel('public:bridge2_messages').on('postgres_changes',{event:'*',schema:'public',table:'bridge2_messages'},payload=>{
     if(payload.eventType === 'INSERT'){
       const msg=payload.new;
+      if(blockedUsers.includes(msg.sender_id))return;
       if(msg.sender_id===currentUser.id){if(activeChat&&activeChat.id===msg.chat_id)renderMessage(msg);return;}
       if(activeChat&&activeChat.id===msg.chat_id){renderMessage(msg);scrollToBottom();}
       else{
@@ -1047,13 +1081,16 @@ async function loadContacts(){
     if(!profiles||profiles.length===0){$("contactsList").innerHTML='<div class="empty-list">No hay otros usuarios aún.</div>';return;}
     let html="";
     profiles.forEach(p=>{
+      if(blockedUsers.includes(p.id))return;
       const st=getUserStatus(p.id);
-      html+=`<div class="chat-item" onclick="startPrivateChat('${p.id}')"><div class="avatar ${p.is_verified?'verified':''}"><span>${initials(p.display_name)}</span></div><div class="chat-info"><strong>${esc(p.display_name)} ${p.is_verified?'<span class="material-symbols-rounded verified-icon" style="font-size:14px">verified</span>':''} ${getRoleBadgeHTML(p.role,false)}</strong><small class="${st.class}">${st.text||""}</small></div></div>`;
+      const isBlocked=blockedUsers.includes(p.id);
+      html+=`<div class="chat-item" onclick="startPrivateChat('${p.id}')"><div class="avatar ${p.is_verified?'verified':''}"><span>${initials(p.display_name)}</span></div><div class="chat-info"><strong>${esc(p.display_name)} ${p.is_verified?'<span class="material-symbols-rounded verified-icon" style="font-size:14px">verified</span>':''} ${getRoleBadgeHTML(p.role,false)}</strong><small class="${st.class}">${st.text||""}</small></div>${isBlocked?`<button class="secondary-btn" onclick="event.stopPropagation();unblockUser('${p.id}')" style="font-size:9px;padding:5px 8px">Desbloquear</button>`:''}</div>`;
     });
-    $("contactsList").innerHTML=html;
+    $("contactsList").innerHTML=html||'<div class="empty-list">No hay contactos disponibles.</div>';
   }catch(e){$("contactsList").innerHTML=`<div class="empty-list" style="color:var(--red)">Error: ${esc(e.message)}</div>`;}
 }
 async function startPrivateChat(otherId){
+  if(blockedUsers.includes(otherId)){notify("Usuario bloqueado");return;}
   try{
     const {data:profiles}=await db.from("bridge2_profiles").select("*");
     const other=profiles.find(p=>p.id===otherId);
@@ -1122,11 +1159,25 @@ function loadSettings(){
   let html=`<div class="settings-group"><div class="settings-group-title">Cuenta</div>`;
   html+=`<div class="settings-item" onclick="openProfile()"><span class="material-symbols-rounded">person</span><div class="settings-item-info"><strong>Editar perfil</strong><small>Cambia tu nombre y biografía</small></div></div>`;
   html+=`<div class="settings-item" onclick="safeExit()"><span class="material-symbols-rounded">logout</span><div class="settings-item-info"><strong>Cerrar sesión</strong><small>Salir de tu cuenta</small></div></div>`;
+  html+=`</div><div class="settings-group"><div class="settings-group-title">Privacidad</div>`;
+  html+=`<div class="settings-item" onclick="showBlockedUsers()"><span class="material-symbols-rounded">block</span><div class="settings-item-info"><strong>Usuarios bloqueados</strong><small>${blockedUsers.length} bloqueados</small></div></div>`;
   html+=`</div><div class="settings-group"><div class="settings-group-title">Información</div>`;
   html+=`<div class="settings-item"><span class="material-symbols-rounded">info</span><div class="settings-item-info"><strong>Versión</strong><small>Bridge Chat 2.0</small></div></div>`;
   html+=`<div class="settings-item"><span class="material-symbols-rounded">account_circle</span><div class="settings-item-info"><strong>Usuario</strong><small>@${esc(myProfile?.username||"")}</small></div></div>`;
   html+=`<div class="settings-item"><span class="material-symbols-rounded">security</span><div class="settings-item-info"><strong>Rol</strong><small>${esc(myProfile?.role||"user")}${myProfile?.is_verified?' · Verificado':''}</small></div></div>`;
   html+=`</div>`;
+  $("settingsList").innerHTML=html;
+}
+function showBlockedUsers(){
+  if(blockedUsers.length===0){
+    notify("No has bloqueado a nadie");
+    return;
+  }
+  let html='<div class="settings-group"><div class="settings-group-title">Usuarios Bloqueados</div>';
+  blockedUsers.forEach(uid=>{
+    html+=`<div class="settings-item"><span class="material-symbols-rounded">person_off</span><div class="settings-item-info"><strong>ID: ${uid.substring(0,8)}...</strong><small>Bloqueado</small></div><button class="secondary-btn" onclick="unblockUser('${uid}');showBlockedUsers()" style="font-size:9px;padding:5px 8px">Desbloquear</button></div>`;
+  });
+  html+='</div>';
   $("settingsList").innerHTML=html;
 }
 async function handleGlobalSearch(value){
@@ -1140,7 +1191,10 @@ async function handleGlobalSearch(value){
       let html="";
       if(people&&people.length){
         html+='<div class="search-section"><div class="search-section-title">'+icon('person')+'Personas</div>';
-        people.forEach(p=>{html+=`<div class="search-result" onclick="startPrivateChat('${p.id}')"><div class="avatar"><span>${initials(p.display_name)}</span></div><div class="search-result-info"><strong>${esc(p.display_name)}</strong><small>@${esc(p.username||"usuario")}</small></div></div>`;});
+        people.forEach(p=>{
+          if(blockedUsers.includes(p.id))return;
+          html+=`<div class="search-result" onclick="startPrivateChat('${p.id}')"><div class="avatar"><span>${initials(p.display_name)}</span></div><div class="search-result-info"><strong>${esc(p.display_name)}</strong><small>@${esc(p.username||"usuario")}</small></div></div>`;
+        });
         html+='</div>';
       }
       if(!html)html='<div class="search-empty">Sin resultados</div>';
@@ -1169,7 +1223,7 @@ async function loadNotifications(){
   }catch(e){console.warn("Avisos no disponibles:",e);notificationsCache=[];}
 }
 function openNotifications(){
-  if(noticesTableExists===false){notify("La tabla de avisos no existe en Supabase");return;}
+  if(noticesTableExists===false){notify("La tabla de avisos no existe en Supabase. Ejecuta el SQL.");return;}
   let html="";
   if(notificationsCache.length===0)html='<div class="empty-list">Sin notificaciones.</div>';
   else notificationsCache.forEach(n=>{html+=`<div class="notice-item ${n.official?'official':''}"><strong>${esc(n.title||"Aviso")}</strong><p>${esc(n.message||"")}</p><small>${new Date(n.created_at).toLocaleString()}</small></div>`;});
@@ -1243,7 +1297,7 @@ async function sendGlobalNotice(){
     const {error}=await db.from("bridge2_notices").insert({title,message:msg,official:true,sender_id:currentUser.id});
     if(error){notify("Error: "+error.message);return;}
     $("noticeTitle").value="";$("noticeMessage").value="";
-    notify("Aviso publicado para todos los usuarios");
+    notify("✓ Aviso publicado para todos los usuarios");
     loadNotifications();
     loadAdminNotices();
   }catch(e){notify("Error: "+e.message);}
@@ -1331,7 +1385,7 @@ async function refreshCurrent(){
 }
 window.addEventListener('DOMContentLoaded',()=>{const l=localStorage.getItem("bridge_last_username");if(l)$("loginUsername").value=l;});
 window.addEventListener('beforeunload',()=>{stopPresence();});
-console.log("✅ Script cargado. loginProfile disponible.");
+console.log("✅ Script cargado. Todas las funciones disponibles.");
 </script>
 </body>
 </html>
