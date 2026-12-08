@@ -67,12 +67,12 @@ h3{font-size:14px;margin:0 0 12px}
 .chatlistitem:hover{background:#17243a}
 .chatwindow{border:1px solid #39375f;border-radius:18px;overflow:hidden;background:#0b1321;box-shadow:0 12px 35px #0004}
 .chathead{padding:14px 15px;background:linear-gradient(120deg,#171c39,#251b3b);border-bottom:1px solid #39375f}
-.messages{height:52vh;min-height:300px;overflow:auto;padding:15px;background:radial-gradient(ellipse at top,#171a35,#09111e)}
+.messages{height:52vh;min-height:300px;overflow:auto;padding:15px;background:radial-gradient(ellipse at top,#171a35,#09111e);overflow-anchor:auto;overscroll-behavior:contain}
 .messages::-webkit-scrollbar{width:6px}
 .messages::-webkit-scrollbar-track{background:#10182a}
 .messages::-webkit-scrollbar-thumb{background:#514b85;border-radius:10px}
 .messages::-webkit-scrollbar-thumb:hover{background:#8c7cf0}
-.bubble{background:#202943;padding:12px 14px;border:1px solid #353d60;border-radius:17px 17px 17px 5px;margin:10px 0;max-width:min(86%,570px);width:max-content;white-space:pre-wrap;overflow-wrap:anywhere;box-shadow:0 5px 18px #0003;animation:slideUp .22s ease}
+.bubble{background:#202943;padding:12px 14px;border:1px solid #353d60;border-radius:17px 17px 17px 5px;margin:10px 0;max-width:min(86%,570px);width:max-content;white-space:pre-wrap;overflow-wrap:anywhere;box-shadow:0 5px 18px #0003}
 .bubble.mine{margin-left:auto;background:linear-gradient(135deg,#514a94,#65418b);border-color:#8171d0;color:#fff;border-radius:17px 17px 5px 17px}
 .bubble small{display:block;font-size:9px;color:#c0c6dc;margin-top:7px}
 @keyframes slideUp{from{opacity:0;transform:translateY(9px)}to{opacity:1;transform:translateY(0)}}
@@ -332,6 +332,11 @@ const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 let currentUser=null,myProfile=null,isAdmin=false,activeChat=null,chatRefresh=null,toastTimer=null,startingUserId=null,selectedAdminUser=null;
 let replyTarget=null,recording=null,recordingStream=null,mediaParts=[],chatLoadToken=0;
 let silentNext=false,emojiCategory='Caras',stickerPanelOpen=false;
+
+/* CONTROL DE ACTUALIZACIONES DEL CHAT */
+let messageLoadBusy=false;
+let messageLoadAgain=false;
+
 const $=id=>document.getElementById(id);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const usernameEmail=u=>u.toLowerCase()+'@bridgechat.invalid';
@@ -382,9 +387,11 @@ async function register(){
 }
 async function logout(){
  if(chatRefresh)clearInterval(chatRefresh);
+ chatRefresh=null;
  stopRecording(false);
  await db.auth.signOut();
  currentUser=null;myProfile=null;activeChat=null;
+ messageLoadBusy=false;messageLoadAgain=false;
  $('app').classList.add('hidden');$('auth').classList.remove('hidden');showLogin();
 }
 async function startApp(user){
@@ -571,6 +578,8 @@ async function addGroupMember(){
 }
 async function openChat(id){
  activeChat=id;replyTarget=null;let token=++chatLoadToken;let area=$('chatArea');
+ if(chatRefresh){clearInterval(chatRefresh);chatRefresh=null}
+ messageLoadBusy=false;messageLoadAgain=false;
  area.classList.remove('hidden');area.innerHTML='<div class="card">Abriendo conversación...</div>';
  try{
   let{data:c,error}=await db.from('bridge2_chats').select('*').eq('id',id).single();
@@ -601,11 +610,20 @@ async function openChat(id){
   </div>`;
   $('attachmentInput').addEventListener('change',handleAttachment);
   await loadMessages();
-  if(chatRefresh)clearInterval(chatRefresh);
-  chatRefresh=setInterval(()=>{if(activeChat===id)loadMessages()},7000);
+  if(token!==chatLoadToken)return;
+  chatRefresh=setInterval(()=>{
+   if(activeChat===id&&$('messageList'))loadMessages();
+  },7000);
  }catch(e){area.innerHTML=`<div class="notice">${esc(e.message)}</div>`}
 }
-function closeChat(){activeChat=null;replyTarget=null;chatLoadToken++;if(chatRefresh)clearInterval(chatRefresh);stopRecording(false);$('chatArea').classList.add('hidden')}
+function closeChat(){
+ activeChat=null;replyTarget=null;chatLoadToken++;
+ if(chatRefresh)clearInterval(chatRefresh);
+ chatRefresh=null;
+ messageLoadBusy=false;messageLoadAgain=false;
+ stopRecording(false);
+ $('chatArea').classList.add('hidden');
+}
 function toggleSilent(){silentNext=!silentNext;notify(silentNext?'El próximo mensaje será silencioso.':'Envío silencioso desactivado.')}
 
 /* FORMATO DE TEXTO */
@@ -692,7 +710,7 @@ async function shareContact(){
  }catch(e){notify('No se pudo compartir: '+e.message)}
 }
 
-/* EMOJIS: MÁS DE 150, ORGANIZADOS POR CATEGORÍAS */
+/* EMOJIS */
 const EMOJIS={
  'Caras':'😀 😃 😄 😁 😆 😅 😂 🤣 😊 😇 🙂 🙃 😉 😌 😍 🥰 😘 😗 😙 😚 😋 😛 😝 😜 🤪 🤨 🧐 🤓 😎 🥸 🤩 🥳 😏 😒 😞 😔 😟 😕 🙁 ☹️ 😣 😖 😫 😩 🥺 😢 😭 😤 😠 😡 🤬 🤯 😳 🥵 🥶 😱 😨 😰 😥 😓 🤗 🤔 🫣 🤭 🫢 🤫 🤥 😶 😐 😑 😬 🫠 🙄 😯 😦 😧 😮 😲 🥱 😴 🤤 😪 😵 🤐 🥴 🤢 🤮 🤧 😷 🤒 🤕'.split(' '),
  'Gestos':'👋 🤚 🖐️ ✋ 🖖 👌 🤌 🤏 ✌️ 🤞 🫰 🤟 🤘 🤙 👈 👉 👆 🖕 👇 ☝️ 👍 👎 ✊ 👊 🤛 🤜 👏 🙌 👐 🤲 🤝 🙏 ✍️ 💅 🤳 💪 🦾 🦿 🦵 🦶 👂 🦻 👃 🧠 🫀 🫁 🦷 🦴 👀 👁️ 👅 👄'.split(' '),
@@ -830,7 +848,7 @@ function stopRecording(send){
  if(!send)mediaParts=[];
 }
 
-/* CARGA Y ACCIONES DE MENSAJES */
+/* CARGA DE MENSAJES: ACTUALIZACIÓN SIN PARPADEO */
 async function getHiddenMessageIds(){
  let{data,error}=await db.from('bridge2_message_hidden').select('message_id').eq('user_id',currentUser.id);
  if(error)throw error;return new Set((data||[]).map(x=>x.message_id));
@@ -841,34 +859,103 @@ async function getMessageReactions(ids){
  if(error)throw error;
  let out={};(data||[]).forEach(r=>{(out[r.message_id]??=[]).push(r)});return out;
 }
+
 async function loadMessages(){
  if(!activeChat)return;
- let box=$('messageList');if(!box)return;
- let thisChat=activeChat;
+
+ // Evita actualizaciones simultáneas.
+ if(messageLoadBusy){
+  messageLoadAgain=true;
+  return;
+ }
+
+ messageLoadBusy=true;
+
+ const thisChat=activeChat;
+ const box=$('messageList');
+
+ if(!box){
+  messageLoadBusy=false;
+  return;
+ }
+
+ // Guardar posición de lectura.
+ const oldScrollTop=box.scrollTop;
+ const oldScrollHeight=box.scrollHeight;
+ const wasAtBottom=(oldScrollHeight-box.scrollTop-box.clientHeight)<90;
+
  try{
-  let{data,error}=await db.from('bridge2_messages').select('*').eq('chat_id',thisChat).eq('deleted_for_everyone',false).order('created_at',{ascending:true}).limit(200);
-  if(error)throw error;if(activeChat!==thisChat)return;
+  let{data,error}=await db.from('bridge2_messages')
+   .select('*')
+   .eq('chat_id',thisChat)
+   .eq('deleted_for_everyone',false)
+   .order('created_at',{ascending:true})
+   .limit(200);
+
+  if(error)throw error;
+  if(activeChat!==thisChat)return;
+
   let hidden=await getHiddenMessageIds();
-  let rows=(data||[]).filter(m=>!hidden.has(m.id)&&(!m.expires_at||new Date(m.expires_at)>new Date()));
+
+  let rows=(data||[]).filter(m=>
+   !hidden.has(m.id)&&
+   (!m.expires_at||new Date(m.expires_at)>new Date())
+  );
+
   let replies=rows.map(m=>m.reply_to_message_id).filter(Boolean);
   let replyMap={};
+
   if(replies.length){
-   let rr=await db.from('bridge2_messages').select('id,content').in('id',replies);
-   if(!rr.error)(rr.data||[]).forEach(x=>replyMap[x.id]=x.content);
+   let rr=await db.from('bridge2_messages')
+    .select('id,content')
+    .in('id',replies);
+
+   if(!rr.error){
+    (rr.data||[]).forEach(x=>replyMap[x.id]=x.content);
+   }
   }
+
   let reactions=await getMessageReactions(rows.map(m=>m.id));
-  box.innerHTML=rows.map(m=>{
+
+  if(activeChat!==thisChat||!$('messageList'))return;
+
+  // Construir los elementos fuera del chat visible.
+  let temp=document.createElement('div');
+
+  temp.innerHTML=rows.map(m=>{
    let mine=m.sender_id===currentUser.id;
    let attachment='';
-   if(m.message_type==='image'&&m.file_url)attachment=`<a href="${esc(m.file_url)}" target="_blank" rel="noopener"><img class="attachment" src="${esc(m.file_url)}" alt="Foto compartida"></a>`;
-   else if(m.message_type==='audio'&&m.file_url)attachment=`<audio controls preload="none" style="max-width:240px;margin-top:8px" src="${esc(m.file_url)}"></audio>`;
-   else if(m.message_type==='file'&&m.file_url)attachment=`<a class="filelink" href="${esc(m.file_url)}" target="_blank" rel="noopener">📎 Abrir o descargar documento</a>`;
-   let reply=m.reply_to_message_id?`<div class="replybox">↪ ${esc(replyMap[m.reply_to_message_id]||'Mensaje citado')}</div>`:'';
-   let reacts=(reactions[m.id]||[]).reduce((a,r)=>{a[r.reaction]=(a[r.reaction]||0)+1;return a},{});
-   let reactionHtml=Object.entries(reacts).map(([k,v])=>`<button onclick="toggleMessageReaction('${m.id}','${k}')">${esc(k)} ${v}</button>`).join('');
-   let body=m.message_type==='text'?renderText(m.content):`<div>${renderText(m.content)}</div>${attachment}`;
-   return `<div class="bubble ${mine?'mine':''}">
-    ${reply}<div>${body}</div>
+
+   if(m.message_type==='image'&&m.file_url){
+    attachment=`<a href="${esc(m.file_url)}" target="_blank" rel="noopener"><img class="attachment" src="${esc(m.file_url)}" alt="Foto compartida"></a>`;
+   }
+   else if(m.message_type==='audio'&&m.file_url){
+    attachment=`<audio controls preload="none" style="max-width:240px;margin-top:8px" src="${esc(m.file_url)}"></audio>`;
+   }
+   else if(m.message_type==='file'&&m.file_url){
+    attachment=`<a class="filelink" href="${esc(m.file_url)}" target="_blank" rel="noopener">📎 Abrir o descargar documento</a>`;
+   }
+
+   let reply=m.reply_to_message_id
+    ?`<div class="replybox">↪ ${esc(replyMap[m.reply_to_message_id]||'Mensaje citado')}</div>`
+    :'';
+
+   let reacts=(reactions[m.id]||[]).reduce((a,r)=>{
+    a[r.reaction]=(a[r.reaction]||0)+1;
+    return a;
+   },{});
+
+   let reactionHtml=Object.entries(reacts).map(([k,v])=>
+    `<button onclick="toggleMessageReaction('${m.id}','${k}')">${esc(k)} ${v}</button>`
+   ).join('');
+
+   let body=m.message_type==='text'
+    ?renderText(m.content)
+    :`<div>${renderText(m.content)}</div>${attachment}`;
+
+   return `<div class="bubble ${mine?'mine':''}" data-message-id="${m.id}">
+    ${reply}
+    <div>${body}</div>
     <small>${dateText(m.created_at)} ${m.edited_at?'· editado':''} ${m.is_silent?'· silencioso':''} ${m.pinned?'· Fijado':''}</small>
     <div class="message-reactions">${reactionHtml}</div>
     <div class="actions" style="margin-top:6px">
@@ -882,10 +969,81 @@ async function loadMessages(){
      ${isAdmin?`<button onclick="pinMessage('${m.id}',${!m.pinned})">${m.pinned?'Desfijar':'Fijar'}</button>`:''}
     </div>
    </div>`;
-  }).join('')||'<div class="empty">Envía el primer mensaje.</div>';
-  box.scrollTop=box.scrollHeight;
- }catch(e){box.innerHTML=`<div class="notice">${esc(e.message)}</div>`}
+  }).join('');
+
+  if(!rows.length){
+   if(!box.querySelector('[data-empty-state="true"]')){
+    box.innerHTML='<div class="empty" data-empty-state="true">Envía el primer mensaje.</div>';
+   }
+   return;
+  }
+
+  box.querySelector('[data-empty-state="true"]')?.remove();
+
+  // Guardar los nodos actuales por ID.
+  const existing=new Map();
+  box.querySelectorAll('[data-message-id]').forEach(node=>{
+   existing.set(node.dataset.messageId,node);
+  });
+
+  const wanted=new Set();
+  let cursor=box.firstElementChild;
+
+  // Insertar, conservar o actualizar cada mensaje.
+  Array.from(temp.children).forEach(fresh=>{
+   const id=fresh.dataset.messageId;
+   wanted.add(id);
+
+   const old=existing.get(id);
+   let node;
+
+   if(old&&old.outerHTML===fresh.outerHTML){
+    node=old;
+   }
+   else if(old){
+    old.replaceWith(fresh);
+    node=fresh;
+   }
+   else{
+    node=fresh;
+   }
+
+   if(node!==cursor){
+    box.insertBefore(node,cursor);
+   }
+
+   cursor=node.nextElementSibling;
+  });
+
+  // Retirar solamente los mensajes que ya no deben mostrarse.
+  box.querySelectorAll('[data-message-id]').forEach(node=>{
+   if(!wanted.has(node.dataset.messageId)){
+    node.remove();
+   }
+  });
+
+  // No desplazar al usuario si está leyendo mensajes anteriores.
+  if(wasAtBottom){
+   box.scrollTop=box.scrollHeight;
+  }else{
+   box.scrollTop=oldScrollTop;
+  }
+
+ }catch(e){
+  console.error('Error actualizando mensajes:',e);
+  notify('No se pudieron actualizar los mensajes: '+e.message);
+ }finally{
+  messageLoadBusy=false;
+
+  if(messageLoadAgain){
+   messageLoadAgain=false;
+   if(activeChat===thisChat){
+    setTimeout(()=>loadMessages(),100);
+   }
+  }
+ }
 }
+
 async function toggleMessageReaction(id,reaction){
  try{
   let{data,error}=await db.from('bridge2_message_reactions').select('id').eq('message_id',id).eq('user_id',currentUser.id).eq('reaction',reaction).maybeSingle();
