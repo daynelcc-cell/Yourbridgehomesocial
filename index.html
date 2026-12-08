@@ -9,61 +9,136 @@
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
-:root{--bg:#080d17;--panel:#101a2a;--panel2:#17243a;--gold:#d8b45b;--gold2:#f4dc9b;--text:#f4f6fa;--muted:#91a0b5;--line:#27364d;--red:#e45c65;--green:#42c99a;--blue:#6c9df5}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font-family:Montserrat,Arial,sans-serif}
-button,input,textarea,select{font:inherit}button{cursor:pointer}.hidden{display:none!important}
-#auth{max-width:440px;margin:7vh auto;padding:16px}.authbox,.card{background:var(--panel);border:1px solid var(--line);border-radius:17px;padding:18px}.authbox{padding:26px}
-.logo{font-weight:800;letter-spacing:1px;color:var(--gold);font-size:17px}.logo small{display:block;color:var(--muted);font-size:9px;letter-spacing:3px;margin-top:4px}
-.authbox h1{color:var(--gold);font-size:24px;margin:28px 0 8px}.muted{color:var(--muted);font-size:12px}.gold{color:var(--gold)}
+:root{
+ --bg:#080d17;--panel:#101a2a;--panel2:#17243a;
+ --purple:#667eea;--purple2:#764ba2;--purple3:#9b8cff;
+ --text:#f4f6fa;--muted:#91a0b5;--line:#27364d;
+ --red:#e45c65;--green:#42c99a;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:Montserrat,Arial,sans-serif}
+button,input,textarea,select{font:inherit}
+button{cursor:pointer}
+.hidden{display:none!important}
+#auth{max-width:440px;margin:7vh auto;padding:16px}
+.authbox,.card{background:var(--panel);border:1px solid var(--line);border-radius:17px;padding:18px}
+.authbox{padding:26px}
+.logo{font-weight:800;letter-spacing:1px;background:linear-gradient(120deg,#a7b5ff,#bd91f5);-webkit-background-clip:text;background-clip:text;color:transparent;font-size:17px}
+.logo small{display:block;color:var(--muted);font-size:9px;letter-spacing:3px;margin-top:4px}
+.authbox h1{color:#a7a5ff;font-size:24px;margin:28px 0 8px}
+.muted{color:var(--muted);font-size:12px}
+.gold{color:var(--purple3)}
 input,textarea,select{width:100%;background:#0b1321;border:1px solid var(--line);color:white;border-radius:10px;padding:12px;margin:6px 0;outline:none}
-textarea{min-height:90px;resize:vertical}input:focus,textarea:focus,select:focus{border-color:var(--gold)}
-.btn{border:0;border-radius:10px;padding:11px 15px;background:linear-gradient(135deg,var(--gold2),var(--gold));color:#17130a;font-weight:800}
-.btn.secondary{background:#202e43;color:var(--text);border:1px solid var(--line)}.btn.danger{background:#54242b;color:#ffe0e2}.btn.small{padding:7px 10px;font-size:11px}.btn:disabled{opacity:.5}
+textarea{min-height:90px;resize:vertical}
+input:focus,textarea:focus,select:focus{border-color:var(--purple);box-shadow:0 0 0 3px #667eea25}
+.btn{border:0;border-radius:11px;padding:11px 15px;background:linear-gradient(135deg,var(--purple),var(--purple2));color:white;font-weight:800;box-shadow:0 5px 16px #667eea30;transition:transform .18s,filter .18s}
+.btn:hover{filter:brightness(1.12)}
+.btn:active{transform:scale(.95)}
+.btn.secondary{background:#202e43;color:var(--text);border:1px solid var(--line);box-shadow:none}
+.btn.danger{background:#54242b;color:#ffe0e2}
+.btn.small{padding:7px 10px;font-size:11px}
+.btn:disabled{opacity:.5}
 .authbox>.btn{width:100%;margin-top:10px}
 header{height:66px;background:#0c1422;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 20px;position:sticky;top:0;z-index:40}
-.headright{display:flex;align-items:center;gap:10px}.avatar{width:39px;height:39px;flex:0 0 39px;border-radius:50%;display:grid;place-items:center;overflow:hidden;background:linear-gradient(135deg,var(--gold2),#76561e);color:#17130a;font-weight:800}.avatar img{width:100%;height:100%;object-fit:cover}
+.headright{display:flex;align-items:center;gap:10px}
+.avatar{width:39px;height:39px;flex:0 0 39px;border-radius:50%;display:grid;place-items:center;overflow:hidden;background:linear-gradient(135deg,#a7b5ff,var(--purple2));color:white;font-weight:800}
+.avatar img{width:100%;height:100%;object-fit:cover}
 .layout{display:grid;grid-template-columns:245px minmax(0,1fr);max-width:1450px;margin:auto;min-height:calc(100vh - 66px)}
 aside{border-right:1px solid var(--line);padding:17px 12px;background:#0b1320;position:sticky;top:66px;height:calc(100vh - 66px);overflow-y:auto}
 .navlabel{font-size:9px;color:#687991;font-weight:800;letter-spacing:2px;padding:15px 12px 6px}
 .navbtn{width:100%;display:flex;align-items:center;gap:11px;text-align:left;border:1px solid transparent;background:transparent;color:var(--muted);padding:12px;border-radius:11px;margin:2px 0;font-weight:650;font-size:12px}
-.navbtn:hover,.navbtn.active{background:#1b293e;border-color:#34445c;color:var(--gold)}
+.navbtn:hover,.navbtn.active{background:#27264a;border-color:#514b85;color:#b9b4ff}
 main{padding:25px;min-width:0;width:100%;max-width:1050px;margin:0 auto}
-h2{font-size:21px;margin:0 0 17px}h3{font-size:14px;margin:0 0 12px}
-.card{margin-bottom:15px}.row{display:flex;align-items:center;gap:10px}.between{justify-content:space-between}.wrap{flex-wrap:wrap}
+h2{font-size:21px;margin:0 0 17px}
+h3{font-size:14px;margin:0 0 12px}
+.card{margin-bottom:15px}
+.row{display:flex;align-items:center;gap:10px}
+.between{justify-content:space-between}
+.wrap{flex-wrap:wrap}
 .post-content{white-space:pre-wrap;line-height:1.65;margin:15px 0;overflow-wrap:anywhere}
-.actions{display:flex;gap:7px;flex-wrap:wrap}.actions button{background:#1a2940;color:var(--muted);border:1px solid var(--line);border-radius:9px;padding:8px 10px;font-size:11px}
-.userline{display:flex;align-items:center;gap:10px;min-width:0}.userline strong{font-size:12px}
-.pill{font-size:10px;border:1px solid var(--line);border-radius:30px;padding:5px 8px;color:var(--gold);white-space:nowrap}
+.actions{display:flex;gap:7px;flex-wrap:wrap}
+.actions button{background:#1a2940;color:var(--muted);border:1px solid var(--line);border-radius:9px;padding:8px 10px;font-size:11px}
+.userline{display:flex;align-items:center;gap:10px;min-width:0}
+.userline strong{font-size:12px}
+.pill{font-size:10px;border:1px solid var(--line);border-radius:30px;padding:5px 8px;color:#b9b4ff;white-space:nowrap}
 .notice{background:#1a2a40;color:#cbd9ea;padding:12px;border-radius:10px;font-size:12px;margin:10px 0}
 .empty{text-align:center;padding:30px 10px;color:var(--muted);font-size:12px}
-.chatlistitem{padding:13px;border-bottom:1px solid var(--line);cursor:pointer}.chatlistitem:hover{background:#17243a}
-.chatwindow{border:1px solid var(--line);border-radius:16px;overflow:hidden;background:#0b1321}
-.chathead{padding:13px 15px;background:#121e30;border-bottom:1px solid var(--line)}
-.messages{height:52vh;min-height:300px;overflow:auto;padding:15px;background:radial-gradient(ellipse at top,#111d30,#09111e)}
-.bubble{background:#1b2b42;padding:11px 13px;border-radius:15px 15px 15px 4px;margin:9px 0;max-width:min(86%,570px);width:max-content;white-space:pre-wrap;overflow-wrap:anywhere;box-shadow:0 4px 14px #0002}
-.bubble.mine{margin-left:auto;background:#514222;color:#fff4d5;border-radius:15px 15px 4px 15px}
-.bubble small{display:block;font-size:9px;color:#b5c0d0;margin-top:6px}
-.sendbar{display:flex;gap:8px;padding:11px;background:#111c2c;border-top:1px solid var(--line);align-items:center}
-.sendbar input{margin:0;min-width:0}.sendbar button{flex-shrink:0}
-.comment{border-top:1px solid var(--line);padding:12px 0;font-size:12px}
+.chatlistitem{padding:13px;border-bottom:1px solid var(--line);cursor:pointer}
+.chatlistitem:hover{background:#17243a}
+.chatwindow{border:1px solid #39375f;border-radius:18px;overflow:hidden;background:#0b1321;box-shadow:0 12px 35px #0004}
+.chathead{padding:14px 15px;background:linear-gradient(120deg,#171c39,#251b3b);border-bottom:1px solid #39375f}
+.messages{height:52vh;min-height:300px;overflow:auto;padding:15px;background:radial-gradient(ellipse at top,#171a35,#09111e)}
+.messages::-webkit-scrollbar{width:6px}
+.messages::-webkit-scrollbar-track{background:#10182a}
+.messages::-webkit-scrollbar-thumb{background:#514b85;border-radius:10px}
+.messages::-webkit-scrollbar-thumb:hover{background:#8c7cf0}
+.bubble{background:#202943;padding:12px 14px;border:1px solid #353d60;border-radius:17px 17px 17px 5px;margin:10px 0;max-width:min(86%,570px);width:max-content;white-space:pre-wrap;overflow-wrap:anywhere;box-shadow:0 5px 18px #0003;animation:slideUp .22s ease}
+.bubble.mine{margin-left:auto;background:linear-gradient(135deg,#514a94,#65418b);border-color:#8171d0;color:#fff;border-radius:17px 17px 5px 17px}
+.bubble small{display:block;font-size:9px;color:#c0c6dc;margin-top:7px}
+@keyframes slideUp{from{opacity:0;transform:translateY(9px)}to{opacity:1;transform:translateY(0)}}
+@keyframes popIn{from{opacity:0;transform:scale(.88)}to{opacity:1;transform:scale(1)}}
+.sendbar{display:flex;gap:8px;padding:12px;background:#11182b;border-top:1px solid #34365a;align-items:center}
+.sendbar input{margin:0;min-width:0;border-radius:25px;border-color:#48436e}
+.sendbar input:focus{border-color:#9888ff;box-shadow:0 0 0 3px #8068ed35}
+.sendbar button{flex-shrink:0;border-radius:25px}
 .stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
-.stat{background:#142238;border:1px solid var(--line);padding:15px;border-radius:13px}.stat b{display:block;color:var(--gold);font-size:22px;margin-top:7px}
+.stat{background:#142238;border:1px solid var(--line);padding:15px;border-radius:13px}
+.stat b{display:block;color:#a99aff;font-size:22px;margin-top:7px}
 .admin-layout{display:grid;grid-template-columns:190px minmax(0,1fr);gap:14px}
 .adminnav{background:#0c1524;border:1px solid var(--line);padding:9px;border-radius:13px;height:max-content;position:sticky;top:82px}
 .adminnav button{width:100%;text-align:left;background:transparent;border:0;color:var(--muted);padding:11px;border-radius:9px;font-size:11px;font-weight:700}
-.adminnav button.active,.adminnav button:hover{background:#1c2b41;color:var(--gold)}
-.useritem{padding:13px 0;border-bottom:1px solid var(--line)}.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-#toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:#26364b;border:1px solid var(--gold);padding:12px 18px;border-radius:12px;z-index:100;max-width:90%;font-size:12px}
-.chat-tools{display:flex;gap:6px;flex-wrap:wrap;padding:9px;background:#101a2a;border-top:1px solid var(--line)}
-.chat-tools button{background:#202e43;color:#e6d39e;border:1px solid var(--line);border-radius:8px;padding:7px 9px;font-size:11px}
-.replybox{background:#26364b;border-left:3px solid var(--gold);padding:8px 10px;border-radius:8px;margin-bottom:8px;font-size:11px;color:#e8d9b6}
-.attachment{display:block;max-width:250px;max-height:260px;border-radius:10px;margin-top:7px}
-.filelink{color:#f4dc9b;text-decoration:underline;overflow-wrap:anywhere}
-.recording{color:#ff9292;font-size:11px;padding:5px}
+.adminnav button.active,.adminnav button:hover{background:#29254a;color:#b9b4ff}
+.useritem{padding:13px 0;border-bottom:1px solid var(--line)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+#toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:#26364b;border:1px solid #8876ef;padding:12px 18px;border-radius:12px;z-index:100;max-width:90%;font-size:12px}
+.chat-tools{display:flex;gap:7px;flex-wrap:wrap;padding:10px;background:#11182b;border-top:1px solid #34365a}
+.chat-tools button{background:#242544;color:#d4ccff;border:1px solid #49456f;border-radius:10px;padding:8px 10px;font-size:12px}
+.chat-tools button:hover{background:#38315e}
+.replybox{background:#282b49;border-left:3px solid #9987ff;padding:8px 10px;border-radius:8px;margin-bottom:8px;font-size:11px;color:#e0d9ff}
+.attachment{display:block;max-width:250px;max-height:260px;border-radius:12px;margin-top:7px}
+.filelink{color:#c3b6ff;text-decoration:underline;overflow-wrap:anywhere}
+.recording{color:#ff9292;font-size:11px;padding:7px}
 .message-reactions{display:flex;gap:5px;flex-wrap:wrap;margin-top:7px}
-.message-reactions button{border:1px solid #536078;background:#25344a;color:white;border-radius:20px;padding:4px 8px;font-size:11px}
-@media(max-width:850px){.layout{grid-template-columns:205px minmax(0,1fr)}main{padding:18px 14px}.stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:650px){header{height:59px;padding:0 12px}.layout{display:block}aside{position:fixed;z-index:50;top:59px;bottom:0;left:0;width:min(290px,84vw);height:auto;transform:translateX(-105%);transition:transform .22s ease;box-shadow:15px 0 40px #0008}.layout.menu-open aside{transform:translateX(0)}main{padding:18px 12px 35px}.menu-toggle{display:inline-flex!important}.admin-layout{grid-template-columns:1fr}.adminnav{position:static;display:flex;flex-direction:column}.messages{height:48vh}.headname{display:none}.grid2{grid-template-columns:1fr}.sendbar{flex-wrap:wrap}.sendbar input{flex:1 1 100%}}
+.message-reactions button{border:1px solid #655b98;background:#29284b;color:white;border-radius:20px;padding:4px 8px;font-size:11px}
+.composer-wrap{position:relative}
+.pop-panel{background:#141c32;border:1px solid #514b85;border-radius:15px;padding:12px;margin:8px 10px;box-shadow:0 12px 35px #0007;animation:popIn .16s ease}
+.panel-tabs{display:flex;gap:6px;overflow-x:auto;padding-bottom:8px}
+.panel-tabs button{border:1px solid #45436c;background:#202642;color:#c9c4ed;border-radius:20px;padding:7px 10px;font-size:11px;white-space:nowrap}
+.panel-tabs button.active{background:linear-gradient(120deg,var(--purple),var(--purple2));color:white}
+.emoji-grid{display:grid;grid-template-columns:repeat(9,1fr);gap:3px;max-height:190px;overflow:auto}
+.emoji-grid button{font-size:23px;background:transparent;border:0;border-radius:8px;padding:5px}
+.emoji-grid button:hover{background:#38345e}
+.sticker-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.sticker-grid button{font-size:38px;min-height:75px;border:1px solid #39395f;border-radius:13px;background:#202642;transition:.18s}
+.sticker-grid button:hover{transform:scale(1.07);background:#39315f}
+.menu-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.menu-option{background:#202642;border:1px solid #41416c;border-radius:12px;padding:12px 5px;color:#e8e7ff;display:flex;flex-direction:column;align-items:center;gap:6px;font-size:11px}
+.menu-option span:first-child{font-size:23px}
+.menu-option:hover{background:#37315f;transform:translateY(-2px)}
+.message-spoiler{background:#514b72;color:transparent;border-radius:5px;cursor:pointer;padding:0 4px}
+.message-spoiler.revealed{color:white}
+@media(max-width:850px){
+ .layout{grid-template-columns:205px minmax(0,1fr)}
+ main{padding:18px 14px}
+ .stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:650px){
+ header{height:59px;padding:0 12px}
+ .layout{display:block}
+ aside{position:fixed;z-index:50;top:59px;bottom:0;left:0;width:min(290px,84vw);height:auto;transform:translateX(-105%);transition:transform .22s ease;box-shadow:15px 0 40px #0008}
+ .layout.menu-open aside{transform:translateX(0)}
+ main{padding:18px 12px 35px}
+ .menu-toggle{display:inline-flex!important}
+ .admin-layout{grid-template-columns:1fr}
+ .adminnav{position:static;display:flex;flex-direction:column}
+ .messages{height:48vh}
+ .headname{display:none}
+ .grid2{grid-template-columns:1fr}
+ .sendbar{flex-wrap:nowrap}
+ .sendbar input{flex:1;min-width:0}
+ .emoji-grid{grid-template-columns:repeat(8,1fr)}
+ .menu-grid{grid-template-columns:repeat(3,1fr)}
+}
 .menu-toggle{display:none}
 </style>
 </head>
@@ -176,6 +251,7 @@ h2{font-size:21px;margin:0 0 17px}h3{font-size:14px;margin:0 0 12px}
 <div class="card">
 <h3>Funciones no disponibles</h3>
 <p class="muted">Las llamadas de voz, videollamadas, vídeos y videomensajes no están habilitados en esta versión.</p>
+<p class="muted">Los mensajes utilizan las políticas de acceso de Supabase. Esta versión no ofrece cifrado de extremo a extremo.</p>
 </div>
 </section>
 
@@ -209,7 +285,7 @@ h2{font-size:21px;margin:0 0 17px}h3{font-size:14px;margin:0 0 12px}
 <div id="admin-posts" class="hidden"><div class="card"><h3>Moderación del muro</h3><div id="adminPosts">Cargando...</div></div></div>
 <div id="admin-history" class="hidden">
 <div class="card"><h3>Buscar en mensajes</h3>
-<p class="muted">La búsqueda solo muestra mensajes a los que tu cuenta tiene permiso de acceso según las políticas de Supabase.</p>
+<p class="muted">La búsqueda muestra mensajes permitidos por las políticas de Supabase.</p>
 <input id="messageSearch" placeholder="Palabra clave..." onkeydown="if(event.key==='Enter')searchMessageHistory()">
 <button class="btn" onclick="searchMessageHistory()">BUSCAR</button><div id="messageHistory"></div>
 </div>
@@ -223,7 +299,7 @@ h2{font-size:21px;margin:0 0 17px}h3{font-size:14px;margin:0 0 12px}
 <div id="admin-security" class="hidden">
 <div class="card"><h3>Seguridad de la plataforma</h3>
 <p class="muted">Bloqueo, suspensión y baneo de perfiles se gestionan desde la ficha de usuario.</p>
-<div class="notice">El cierre remoto de sesiones, restablecimiento de contraseñas, 2FA obligatoria y listas negras de IP requieren una Edge Function o backend seguro. No se pueden ejecutar de forma segura con una clave pública desde este archivo.</div>
+<div class="notice">El cierre remoto de sesiones, restablecimiento de contraseñas, 2FA obligatoria y listas negras de IP requieren una Edge Function o backend seguro.</div>
 </div>
 </div>
 <div id="admin-messages" class="hidden">
@@ -255,6 +331,7 @@ const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 
 let currentUser=null,myProfile=null,isAdmin=false,activeChat=null,chatRefresh=null,toastTimer=null,startingUserId=null,selectedAdminUser=null;
 let replyTarget=null,recording=null,recordingStream=null,mediaParts=[],chatLoadToken=0;
+let silentNext=false,emojiCategory='Caras',stickerPanelOpen=false;
 const $=id=>document.getElementById(id);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const usernameEmail=u=>u.toLowerCase()+'@bridgechat.invalid';
@@ -508,13 +585,15 @@ async function openChat(id){
    <button onclick="formatMessage('italic')"><i>I</i></button>
    <button onclick="formatMessage('strike')"><s>S</s></button>
    <button onclick="formatMessage('code')">Código</button>
-   <button onclick="chooseAttachment()">＋ Archivo</button>
-   <button onclick="startRecording()">🎙 Nota de voz</button>
-   <button onclick="toggleSilent()">Envío silencioso</button>
+   <button onclick="formatMessage('spoiler')">Spoiler</button>
+   <button onclick="toggleComposerPanel('menu')">＋ Opciones</button>
+   <button onclick="toggleComposerPanel('emoji')">😀 Emojis</button>
+   <button onclick="toggleComposerPanel('stickers')">🎭 Stickers</button>
   </div>
+  <div id="composerPanel" class="hidden"></div>
   <div class="sendbar">
    <input id="messageInput" maxlength="5000" placeholder="Escribe un mensaje..." onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();sendMessage()}">
-   <button class="btn" onclick="sendMessage()">Enviar</button>
+   <button class="btn" onclick="sendMessage()">➤</button>
   </div>
   <div id="recordingStatus" class="recording hidden"></div>
   <div class="muted" style="padding:7px 12px">Fotos máx. 5 MB · Audio máx. 5 MB · Documentos máx. 10 MB. Vídeos y llamadas no disponibles.</div>
@@ -527,13 +606,14 @@ async function openChat(id){
  }catch(e){area.innerHTML=`<div class="notice">${esc(e.message)}</div>`}
 }
 function closeChat(){activeChat=null;replyTarget=null;chatLoadToken++;if(chatRefresh)clearInterval(chatRefresh);stopRecording(false);$('chatArea').classList.add('hidden')}
-let silentNext=false;
 function toggleSilent(){silentNext=!silentNext;notify(silentNext?'El próximo mensaje será silencioso.':'Envío silencioso desactivado.')}
+
+/* FORMATO DE TEXTO */
 function formatMessage(type){
  let i=$('messageInput');if(!i)return;
  let a=i.selectionStart,b=i.selectionEnd,selected=i.value.slice(a,b);
  if(!selected)return notify('Selecciona primero el texto que quieres formatear.');
- let marks={bold:['**','**'],italic:['_','_'],strike:['~~','~~'],code:['`','`']},m=marks[type];
+ let marks={bold:['**','**'],italic:['_','_'],strike:['~~','~~'],code:['`','`'],spoiler:['||','||']},m=marks[type];
  i.value=i.value.slice(0,a)+m[0]+selected+m[1]+i.value.slice(b);
  i.focus();i.setSelectionRange(a+m[0].length,b+m[0].length);
 }
@@ -543,9 +623,10 @@ function renderText(v){
  safe=safe.replace(/~~(.+?)~~/gs,'<del>$1</del>');
  safe=safe.replace(/_(.+?)_/gs,'<em>$1</em>');
  safe=safe.replace(/`(.+?)`/gs,'<code>$1</code>');
+ safe=safe.replace(/\|\|(.+?)\|\|/gs,'<span class="message-spoiler" onclick="this.classList.toggle(\'revealed\')">$1</span>');
  return safe;
 }
-function chooseAttachment(){ $('attachmentInput')?.click() }
+function chooseAttachment(){$('attachmentInput')?.click()}
 function setReply(id,content){
  replyTarget={id,content};
  let p=$('replyPreview');p.classList.remove('hidden');
@@ -554,13 +635,103 @@ function setReply(id,content){
 }
 function cancelReply(){replyTarget=null;$('replyPreview')?.classList.add('hidden')}
 
+/* MENÚ DE NUEVE OPCIONES */
+function toggleComposerPanel(type){
+ let p=$('composerPanel');if(!p)return;
+ if(!p.classList.contains('hidden')&&p.dataset.type===type){p.classList.add('hidden');return}
+ p.classList.remove('hidden');p.dataset.type=type;
+ if(type==='menu')renderComposerMenu();
+ if(type==='emoji')renderEmojiPanel();
+ if(type==='stickers')renderStickerPanel();
+}
+function renderComposerMenu(){
+ let p=$('composerPanel');
+ p.innerHTML=`<div class="pop-panel"><div class="menu-grid">
+ <button class="menu-option" onclick="toggleComposerPanel('emoji')"><span>😀</span>Emoji</button>
+ <button class="menu-option" onclick="toggleComposerPanel('stickers')"><span>🎭</span>Sticker</button>
+ <button class="menu-option" onclick="chooseAttachment()"><span>🖼️</span>Imagen</button>
+ <button class="menu-option" onclick="chooseAttachment()"><span>📎</span>Archivo</button>
+ <button class="menu-option" onclick="createPoll()"><span>📊</span>Encuesta</button>
+ <button class="menu-option" onclick="scheduleMessage()"><span>🕒</span>Programar</button>
+ <button class="menu-option" onclick="startRecording()"><span>🎙️</span>Nota de voz</button>
+ <button class="menu-option" onclick="shareLocation()"><span>📍</span>Ubicación</button>
+ <button class="menu-option" onclick="shareContact()"><span>👤</span>Contacto</button>
+ </div></div>`;
+}
+function createPoll(){
+ let question=prompt('Escribe la pregunta de la encuesta:');if(!question?.trim())return;
+ let opts=prompt('Escribe dos o más opciones separadas por punto y coma:');if(!opts)return;
+ let list=opts.split(';').map(x=>x.trim()).filter(Boolean);
+ if(list.length<2)return notify('Necesitas al menos dos opciones.');
+ let content='📊 ENCUESTA\n'+question.trim()+'\n'+list.map((x,i)=>(i+1)+'. '+x).join('\n')+'\n\n(Encuesta informativa: las votaciones guardadas se habilitarán en una próxima versión.)';
+ $('messageInput').value=content;toggleComposerPanel('menu');
+ notify('Encuesta preparada. Pulsa enviar para compartirla.');
+}
+function scheduleMessage(){
+ notify('La programación automática requiere un servidor programador. No se ha guardado ni programado ningún mensaje.');
+}
+async function shareLocation(){
+ if(!navigator.geolocation)return notify('Este dispositivo no permite compartir ubicación.');
+ if(!confirm('¿Deseas compartir tu ubicación actual en este chat?'))return;
+ navigator.geolocation.getCurrentPosition(async pos=>{
+  let lat=pos.coords.latitude,lon=pos.coords.longitude;
+  let content=`📍 Ubicación compartida\nhttps://maps.google.com/?q=${lat},${lon}`;
+  try{
+   let{error}=await db.from('bridge2_messages').insert({chat_id:activeChat,sender_id:currentUser.id,content,message_type:'location'});
+   if(error)throw error;await loadMessages();notify('Ubicación compartida.');
+  }catch(e){notify('No se pudo compartir: '+e.message)}
+ },e=>notify('No se pudo obtener ubicación: '+e.message),{enableHighAccuracy:false,timeout:12000});
+}
+async function shareContact(){
+ let name=prompt('Nombre del contacto:');if(!name?.trim())return;
+ let phone=prompt('Teléfono o dato de contacto:');if(!phone?.trim())return;
+ let content=`👤 CONTACTO\nNombre: ${name.trim()}\nContacto: ${phone.trim()}`;
+ try{
+  let{error}=await db.from('bridge2_messages').insert({chat_id:activeChat,sender_id:currentUser.id,content,message_type:'contact'});
+  if(error)throw error;await loadMessages();notify('Contacto compartido.');
+ }catch(e){notify('No se pudo compartir: '+e.message)}
+}
+
+/* EMOJIS: MÁS DE 150, ORGANIZADOS POR CATEGORÍAS */
+const EMOJIS={
+ 'Caras':'😀 😃 😄 😁 😆 😅 😂 🤣 😊 😇 🙂 🙃 😉 😌 😍 🥰 😘 😗 😙 😚 😋 😛 😝 😜 🤪 🤨 🧐 🤓 😎 🥸 🤩 🥳 😏 😒 😞 😔 😟 😕 🙁 ☹️ 😣 😖 😫 😩 🥺 😢 😭 😤 😠 😡 🤬 🤯 😳 🥵 🥶 😱 😨 😰 😥 😓 🤗 🤔 🫣 🤭 🫢 🤫 🤥 😶 😐 😑 😬 🫠 🙄 😯 😦 😧 😮 😲 🥱 😴 🤤 😪 😵 🤐 🥴 🤢 🤮 🤧 😷 🤒 🤕'.split(' '),
+ 'Gestos':'👋 🤚 🖐️ ✋ 🖖 👌 🤌 🤏 ✌️ 🤞 🫰 🤟 🤘 🤙 👈 👉 👆 🖕 👇 ☝️ 👍 👎 ✊ 👊 🤛 🤜 👏 🙌 👐 🤲 🤝 🙏 ✍️ 💅 🤳 💪 🦾 🦿 🦵 🦶 👂 🦻 👃 🧠 🫀 🫁 🦷 🦴 👀 👁️ 👅 👄'.split(' '),
+ 'Corazones':'❤️ 🧡 💛 💚 💙 💜 🖤 🤍 🤎 💔 ❤️‍🔥 ❤️‍🩹 ❣️ 💕 💞 💓 💗 💖 💘 💝 💟'.split(' '),
+ 'Animales':'🐶 🐱 🐭 🐹 🐰 🦊 🐻 🐼 🐻‍❄️ 🐨 🐯 🦁 🐮 🐷 🐸 🐵 🙈 🙉 🙊 🐒 🐔 🐧 🐦 🐤 🦆 🦅 🦉 🦇 🐺 🐗 🐴 🦄 🐝 🪱 🦋 🐌 🐞 🐜 🪰 🪲 🪳 🦟 🦗 🕷️ 🦂 🐢 🐍 🦎 🦖 🦕 🐙 🦑 🦐 🦀 🐡 🐠 🐟 🐬 🐳 🦈 🐊'.split(' '),
+ 'Comida':'🍏 🍎 🍐 🍊 🍋 🍌 🍉 🍇 🍓 🫐 🍈 🍒 🍑 🥭 🍍 🥥 🥝 🍅 🥑 🍆 🥔 🥕 🌽 🌶️ 🫑 🥒 🥬 🥦 🧄 🧅 🍄 🥜 🌰 🍞 🥐 🥖 🫓 🥨 🥯 🥞 🧇 🧀 🍖 🍗 🥩 🥓 🍔 🍟 🍕 🌭 🥪 🌮 🌯 🫔 🥙 🧆 🍳 🥚 🥘 🍲 🥣 🥗 🍿 🧈 🧂 🥫 🍱 🍘 🍙 🍚 🍛 🍜 🍝 🍠 🍢 🍣 🍤 🍥 🥮 🍡 🥟 🥠 🥡 🍦 🍧 🍨 🍩 🍪 🎂 🍰 🧁 🍫 🍬 🍭 🍮 🍯'.split(' '),
+ 'Objetos':'⌚ 📱 💻 ⌨️ 🖥️ 🖨️ 🖱️ 💽 💾 💿 📷 📸 📹 🎥 📞 ☎️ 📺 📻 🎙️ 🎚️ 🎛️ 🧭 ⏱️ ⏰ ⌛ 📡 🔋 🪫 💡 🔦 🕯️ 🧯 🛠️ 🔧 🔨 ⚙️ 🧰 🪛 🔩 ⚖️ 🪜 🧲 🪝 🧪 🧫 🧬 🔬 🔭 📚 📖 📝 ✏️ 🖊️ 📎 🔒 🔑 🗝️'.split(' '),
+ 'Símbolos':'⭐ 🌟 ✨ ⚡ 🔥 💥 💫 🌈 ☀️ 🌤️ ⛅ 🌧️ ⛈️ ❄️ ☃️ 🌊 💧 🌸 🌹 🌻 🌼 🍀 🌺 🌷 🎉 🎊 🎈 🎁 🏆 🥇 🥈 🥉 💯 ✔️ ❌ ❗ ❓ 💬 💭 ♻️ 🚀 🛸 🎯 🎵 🎶'.split(' ')
+};
+function renderEmojiPanel(){
+ let p=$('composerPanel');
+ let cats=Object.keys(EMOJIS);
+ p.innerHTML=`<div class="pop-panel"><div class="panel-tabs">${cats.map(c=>`<button class="${c===emojiCategory?'active':''}" onclick="setEmojiCategory('${c}')">${c}</button>`).join('')}</div><div id="emojiGrid" class="emoji-grid"></div></div>`;
+ fillEmojiGrid();
+}
+function setEmojiCategory(c){emojiCategory=c;renderEmojiPanel()}
+function fillEmojiGrid(){
+ let g=$('emojiGrid');if(!g)return;
+ g.innerHTML=(EMOJIS[emojiCategory]||[]).map(e=>`<button onclick="insertEmoji('${e}')">${e}</button>`).join('');
+}
+function insertEmoji(e){
+ let i=$('messageInput');if(!i)return;
+ let a=i.selectionStart,b=i.selectionEnd;
+ i.value=i.value.slice(0,a)+e+i.value.slice(b);i.focus();i.setSelectionRange(a+e.length,a+e.length);
+}
+const STICKERS=['😀','😂','🤣','🥰','😍','😘','😎','🤩','🥳','😭','😡','🤔','🤗','😴','🤯','🙄','👍','👎','👏','🙏','💪','🤝','❤️','💜','💙','💖','🔥','✨','🎉','🎊','🚀','🌹','🌟','🐱','🐶','🦄','🍀','☕','🎁','🏆'];
+function renderStickerPanel(){
+ let p=$('composerPanel');
+ p.innerHTML=`<div class="pop-panel"><div class="muted" style="margin-bottom:10px">Selecciona un sticker para enviarlo como mensaje.</div><div class="sticker-grid">${STICKERS.map(s=>`<button onclick="sendSticker('${s}')">${s}</button>`).join('')}</div></div>`;
+}
+async function sendSticker(s){
+ let{error}=await db.from('bridge2_messages').insert({chat_id:activeChat,sender_id:currentUser.id,content:s,message_type:'text'});
+ if(error)return notify('No se pudo enviar el sticker: '+error.message);
+ $('composerPanel').classList.add('hidden');await loadMessages();
+}
+
 /* ARCHIVOS PRIVADOS DE STORAGE */
-function safeFileName(name){
- return String(name||'archivo').replace(/[^a-zA-Z0-9._-]/g,'_').slice(-90)||'archivo';
-}
-function extension(name){
- let m=String(name||'').toLowerCase().match(/\.([a-z0-9]{1,8})$/);return m?m[1]:'bin';
-}
+function safeFileName(name){return String(name||'archivo').replace(/[^a-zA-Z0-9._-]/g,'_').slice(-90)||'archivo'}
+function extension(name){let m=String(name||'').toLowerCase().match(/\.([a-z0-9]{1,8})$/);return m?m[1]:'bin'}
 function fileCategory(file){
  if(file.type.startsWith('image/'))return'image';
  if(file.type.startsWith('audio/'))return'audio';
@@ -599,8 +770,9 @@ async function uploadChatFile(file,forcedType){
 async function handleAttachment(ev){
  let file=ev.target.files?.[0];ev.target.value='';if(!file)return;
  try{
+  if(file.type.startsWith('video/'))return notify('Los vídeos no están disponibles.');
   let type=fileCategory(file);
-  if(type==='audio')return notify('Selecciona un archivo de imagen o documento. Para audio utiliza Nota de voz.');
+  if(type==='audio')return notify('Para enviar audio utiliza Nota de voz.');
   if(type==='image'){
    let compressed=await compressImage(file);
    if(compressed.size>MAX_PHOTO)return notify('La imagen supera 5 MB incluso después de comprimirla.');
@@ -608,6 +780,8 @@ async function handleAttachment(ev){
   }else await uploadChatFile(file,'file');
  }catch(e){notify('No se pudo enviar el archivo: '+e.message)}
 }
+
+/* ENVÍO DE MENSAJES */
 async function sendMessage(){
  let i=$('messageInput'),content=i?.value.trim();if(!content||!activeChat)return;
  i.disabled=true;
@@ -692,7 +866,7 @@ async function loadMessages(){
    let reply=m.reply_to_message_id?`<div class="replybox">↪ ${esc(replyMap[m.reply_to_message_id]||'Mensaje citado')}</div>`:'';
    let reacts=(reactions[m.id]||[]).reduce((a,r)=>{a[r.reaction]=(a[r.reaction]||0)+1;return a},{});
    let reactionHtml=Object.entries(reacts).map(([k,v])=>`<button onclick="toggleMessageReaction('${m.id}','${k}')">${esc(k)} ${v}</button>`).join('');
-   let body=m.message_type==='text'?renderText(m.content):`<div>${esc(m.content)}</div>${attachment}`;
+   let body=m.message_type==='text'?renderText(m.content):`<div>${renderText(m.content)}</div>${attachment}`;
    return `<div class="bubble ${mine?'mine':''}">
     ${reply}<div>${body}</div>
     <small>${dateText(m.created_at)} ${m.edited_at?'· editado':''} ${m.is_silent?'· silencioso':''} ${m.pinned?'· Fijado':''}</small>
