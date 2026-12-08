@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="es">
 <head>
@@ -117,6 +116,9 @@ h3{font-size:14px;margin:0 0 12px}
 .menu-option:hover{background:#37315f;transform:translateY(-2px)}
 .message-spoiler{background:#514b72;color:transparent;border-radius:5px;cursor:pointer;padding:0 4px}
 .message-spoiler.revealed{color:white}
+.translation-result{margin-top:10px;padding:10px 12px;border-left:3px solid #9b8cff;background:#171d35;border-radius:8px;color:#e4ddff;font-size:12px;line-height:1.6;white-space:pre-wrap;overflow-wrap:anywhere}
+.translation-label{display:block;color:#a99aff;font-size:9px;font-weight:800;letter-spacing:1px;margin-bottom:5px}
+.translation-result button{display:block;margin-top:7px;background:transparent;border:0;color:#b9b4ff;font-size:10px;padding:3px 0}
 @media(max-width:850px){
  .layout{grid-template-columns:205px minmax(0,1fr)}
  main{padding:18px 14px}
@@ -249,6 +251,28 @@ h3{font-size:14px;margin:0 0 12px}
 <button class="btn secondary" onclick="logout()">Cerrar sesión</button>
 </div>
 <div class="card">
+<h3>🌐 Idioma y traducción automática</h3>
+<label class="muted">Traducir los mensajes recibidos a:</label>
+<select id="translationLanguage" onchange="saveTranslationSettings()">
+<option value="es">Español</option>
+<option value="ru">Русский — Ruso</option>
+<option value="en">English — Inglés</option>
+<option value="de">Deutsch — Alemán</option>
+<option value="fr">Français — Francés</option>
+<option value="pt">Português — Portugués</option>
+<option value="it">Italiano — Italiano</option>
+<option value="zh-CN">中文 — Chino</option>
+<option value="tr">Türkçe — Turco</option>
+<option value="ar">العربية — Árabe</option>
+</select>
+<label class="row" style="margin-top:12px">
+<input id="autoTranslation" type="checkbox" style="width:auto;margin-right:8px" onchange="saveTranslationSettings()">
+<span>Traducir automáticamente los mensajes recibidos</span>
+</label>
+<p class="muted">La traducción aparece debajo del mensaje original. Tus mensajes enviados no se traducen. Puedes traducir manualmente cada mensaje recibido.</p>
+<button class="btn secondary small" onclick="saveTranslationSettings()">GUARDAR PREFERENCIAS</button>
+</div>
+<div class="card">
 <h3>Funciones no disponibles</h3>
 <p class="muted">Las llamadas de voz, videollamadas, vídeos y videomensajes no están habilitados en esta versión.</p>
 <p class="muted">Los mensajes utilizan las políticas de acceso de Supabase. Esta versión no ofrece cifrado de extremo a extremo.</p>
@@ -317,7 +341,6 @@ h3{font-size:14px;margin:0 0 12px}
 </div>
 
 <div id="toast" class="hidden"></div>
-
 <script>
 'use strict';
 
@@ -332,15 +355,108 @@ const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 let currentUser=null,myProfile=null,isAdmin=false,activeChat=null,chatRefresh=null,toastTimer=null,startingUserId=null,selectedAdminUser=null;
 let replyTarget=null,recording=null,recordingStream=null,mediaParts=[],chatLoadToken=0;
 let silentNext=false,emojiCategory='Caras',stickerPanelOpen=false;
+let messageLoadBusy=false,messageLoadAgain=false;
 
-/* CONTROL DE ACTUALIZACIONES DEL CHAT */
-let messageLoadBusy=false;
-let messageLoadAgain=false;
+/* TRADUCCIÓN AUTOMÁTICA */
+let translationTarget='es';
+let autoTranslation=true;
+const translationCache=new Map();
+const translationPending=new Map();
 
 const $=id=>document.getElementById(id);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const usernameEmail=u=>u.toLowerCase()+'@bridgechat.invalid';
 const MAX_PHOTO=5*1024*1024,MAX_AUDIO=5*1024*1024,MAX_DOC=10*1024*1024;
+
+function loadTranslationSettings(){
+ try{
+  translationTarget=localStorage.getItem('bridge_translation_language')||'es';
+  autoTranslation=localStorage.getItem('bridge_auto_translation')!=='false';
+  if($('translationLanguage'))$('translationLanguage').value=translationTarget;
+  if($('autoTranslation'))$('autoTranslation').checked=autoTranslation;
+ }catch(e){console.warn('Preferencias de traducción:',e)}
+}
+function saveTranslationSettings(){
+ translationTarget=$('translationLanguage')?.value||'es';
+ autoTranslation=!!$('autoTranslation')?.checked;
+ try{
+  localStorage.setItem('bridge_translation_language',translationTarget);
+  localStorage.setItem('bridge_auto_translation',String(autoTranslation));
+ }catch(e){}
+ translationCache.clear();
+ translationPending.clear();
+ notify(autoTranslation?'Traducción automática activada.':'Traducción automática desactivada.');
+ if(activeChat)loadMessages();
+}
+async function translateText(text,target){
+ const key=target+'|'+text;
+ if(translationCache.has(key))return translationCache.get(key);
+ if(translationPending.has(key))return translationPending.get(key);
+
+ const task=(async()=>{
+  const url='https://translate.googleapis.com/translate_a/single?client=gtx&sl=auto&tl='
+   +encodeURIComponent(target)+'&dt=t&q='+encodeURIComponent(text);
+  const response=await fetch(url);
+  if(!response.ok)throw new Error('El servicio de traducción no está disponible.');
+  const data=await response.json();
+  if(!Array.isArray(data)||!Array.isArray(data[0]))throw new Error('Respuesta de traducción no válida.');
+  const translated=data[0].map(part=>part?.[0]||'').join('').trim();
+  if(!translated)throw new Error('No se pudo traducir este mensaje.');
+  if(translationCache.size>300)translationCache.clear();
+  translationCache.set(key,translated);
+  return translated;
+ })();
+
+ translationPending.set(key,task);
+ try{return await task}
+ finally{translationPending.delete(key)}
+}
+async function translateMessage(id){
+ const bubble=document.querySelector(`[data-message-id="${id}"]`);
+ if(!bubble)return;
+ const original=bubble.querySelector('[data-original-content]');
+ const result=bubble.querySelector('.translation-result');
+ if(!original||!result)return;
+
+ const text=original.dataset.originalContent;
+ if(!text?.trim())return;
+
+ result.classList.remove('hidden');
+ result.innerHTML='<span class="translation-label">TRADUCIENDO...</span>';
+
+ try{
+  const translated=await translateText(text,translationTarget);
+  if(!bubble.isConnected)return;
+
+  result.innerHTML='<span class="translation-label">TRADUCCIÓN · '
+   +esc(translationTarget.toUpperCase())
+   +'</span><span class="translated-content"></span>'
+   +'<button type="button" onclick="this.parentElement.classList.add(\'hidden\')">Ocultar traducción</button>';
+
+  result.querySelector('.translated-content').textContent=translated;
+  result.dataset.translated='done';
+  result.dataset.target=translationTarget;
+ }catch(e){
+  if(!result.isConnected)return;
+  result.innerHTML='<span class="translation-label">TRADUCCIÓN NO DISPONIBLE</span><span class="translation-error"></span><button type="button" onclick="translateMessage(\''+id+'\')">Intentar de nuevo</button>';
+  result.querySelector('.translation-error').textContent=e.message;
+  result.dataset.translated='error';
+ }
+}
+async function applyAutomaticTranslations(rows){
+ if(!autoTranslation||!activeChat)return;
+ for(const message of rows){
+  if(message.sender_id===currentUser.id||message.message_type!=='text'||!message.content?.trim())continue;
+  const bubble=document.querySelector(`[data-message-id="${message.id}"]`);
+  if(!bubble)continue;
+  const result=bubble.querySelector('.translation-result');
+  if(!result)continue;
+  if(result.dataset.translated==='done'&&result.dataset.target===translationTarget)continue;
+  if(result.dataset.translated==='pending')continue;
+  result.dataset.translated='pending';
+  translateMessage(message.id);
+ }
+}
 
 function notify(m){
  const t=$('toast');t.textContent=m;t.classList.remove('hidden');
@@ -366,8 +482,11 @@ async function login(){
  clearAuthError();let f=$('loginName').value.trim(),p=$('loginPassword').value;
  if(!f||!p)return showAuthError('Escribe tu usuario y contraseña.');
  let b=$('loginForm').querySelector('.btn');b.disabled=true;b.textContent='CONECTANDO...';
- try{let{data,error}=await db.auth.signInWithPassword({email:loginEmail(f),password:p});if(error)throw error;await startApp(data.user)}
- catch(e){showAuthError(authErrorText(e))}
+ try{
+  let{data,error}=await db.auth.signInWithPassword({email:loginEmail(f),password:p});
+  if(error)throw error;
+  await startApp(data.user);
+ }catch(e){showAuthError(authErrorText(e))}
  finally{b.disabled=false;b.textContent='ENTRAR'}
 }
 async function register(){
@@ -387,8 +506,7 @@ async function register(){
 }
 async function logout(){
  if(chatRefresh)clearInterval(chatRefresh);
- chatRefresh=null;
- stopRecording(false);
+ chatRefresh=null;stopRecording(false);
  await db.auth.signOut();
  currentUser=null;myProfile=null;activeChat=null;
  messageLoadBusy=false;messageLoadAgain=false;
@@ -416,6 +534,7 @@ async function startApp(user){
   $('headerName').textContent=profile.display_name||profile.username;
   $('headerAvatar').innerHTML=profile.avatar_url?'<img src="'+esc(profile.avatar_url)+'">':esc((profile.display_name||'B')[0].toUpperCase());
   document.querySelectorAll('.admin-only').forEach(x=>x.classList.toggle('hidden',!isAdmin));
+  loadTranslationSettings();
   await loadFeed();await loadChats();await loadProfile();go('feed');
  }catch(e){
   $('auth').classList.remove('hidden');$('app').classList.add('hidden');
@@ -619,8 +738,7 @@ async function openChat(id){
 function closeChat(){
  activeChat=null;replyTarget=null;chatLoadToken++;
  if(chatRefresh)clearInterval(chatRefresh);
- chatRefresh=null;
- messageLoadBusy=false;messageLoadAgain=false;
+ chatRefresh=null;messageLoadBusy=false;messageLoadAgain=false;
  stopRecording(false);
  $('chatArea').classList.add('hidden');
 }
@@ -847,7 +965,6 @@ function stopRecording(send){
  $('recordingStatus')?.classList.add('hidden');
  if(!send)mediaParts=[];
 }
-
 /* CARGA DE MENSAJES: ACTUALIZACIÓN SIN PARPADEO */
 async function getHiddenMessageIds(){
  let{data,error}=await db.from('bridge2_message_hidden').select('message_id').eq('user_id',currentUser.id);
@@ -862,24 +979,14 @@ async function getMessageReactions(ids){
 
 async function loadMessages(){
  if(!activeChat)return;
-
- // Evita actualizaciones simultáneas.
- if(messageLoadBusy){
-  messageLoadAgain=true;
-  return;
- }
-
+ if(messageLoadBusy){messageLoadAgain=true;return}
  messageLoadBusy=true;
 
  const thisChat=activeChat;
  const box=$('messageList');
 
- if(!box){
-  messageLoadBusy=false;
-  return;
- }
+ if(!box){messageLoadBusy=false;return}
 
- // Guardar posición de lectura.
  const oldScrollTop=box.scrollTop;
  const oldScrollHeight=box.scrollHeight;
  const wasAtBottom=(oldScrollHeight-box.scrollTop-box.clientHeight)<90;
@@ -896,7 +1003,6 @@ async function loadMessages(){
   if(activeChat!==thisChat)return;
 
   let hidden=await getHiddenMessageIds();
-
   let rows=(data||[]).filter(m=>
    !hidden.has(m.id)&&
    (!m.expires_at||new Date(m.expires_at)>new Date())
@@ -906,20 +1012,13 @@ async function loadMessages(){
   let replyMap={};
 
   if(replies.length){
-   let rr=await db.from('bridge2_messages')
-    .select('id,content')
-    .in('id',replies);
-
-   if(!rr.error){
-    (rr.data||[]).forEach(x=>replyMap[x.id]=x.content);
-   }
+   let rr=await db.from('bridge2_messages').select('id,content').in('id',replies);
+   if(!rr.error)(rr.data||[]).forEach(x=>replyMap[x.id]=x.content);
   }
 
   let reactions=await getMessageReactions(rows.map(m=>m.id));
-
   if(activeChat!==thisChat||!$('messageList'))return;
 
-  // Construir los elementos fuera del chat visible.
   let temp=document.createElement('div');
 
   temp.innerHTML=rows.map(m=>{
@@ -928,11 +1027,9 @@ async function loadMessages(){
 
    if(m.message_type==='image'&&m.file_url){
     attachment=`<a href="${esc(m.file_url)}" target="_blank" rel="noopener"><img class="attachment" src="${esc(m.file_url)}" alt="Foto compartida"></a>`;
-   }
-   else if(m.message_type==='audio'&&m.file_url){
+   }else if(m.message_type==='audio'&&m.file_url){
     attachment=`<audio controls preload="none" style="max-width:240px;margin-top:8px" src="${esc(m.file_url)}"></audio>`;
-   }
-   else if(m.message_type==='file'&&m.file_url){
+   }else if(m.message_type==='file'&&m.file_url){
     attachment=`<a class="filelink" href="${esc(m.file_url)}" target="_blank" rel="noopener">📎 Abrir o descargar documento</a>`;
    }
 
@@ -941,8 +1038,7 @@ async function loadMessages(){
     :'';
 
    let reacts=(reactions[m.id]||[]).reduce((a,r)=>{
-    a[r.reaction]=(a[r.reaction]||0)+1;
-    return a;
+    a[r.reaction]=(a[r.reaction]||0)+1;return a;
    },{});
 
    let reactionHtml=Object.entries(reacts).map(([k,v])=>
@@ -950,7 +1046,7 @@ async function loadMessages(){
    ).join('');
 
    let body=m.message_type==='text'
-    ?renderText(m.content)
+    ?`<div data-original-content="${esc(m.content)}">${renderText(m.content)}</div>${!mine?'<div class="translation-result hidden"></div>':''}`
     :`<div>${renderText(m.content)}</div>${attachment}`;
 
    return `<div class="bubble ${mine?'mine':''}" data-message-id="${m.id}">
@@ -960,6 +1056,7 @@ async function loadMessages(){
     <div class="message-reactions">${reactionHtml}</div>
     <div class="actions" style="margin-top:6px">
      <button onclick="setReply('${m.id}',${JSON.stringify(m.content).replace(/</g,'\\u003c')})">↩ Responder</button>
+     ${!mine&&m.message_type==='text'?`<button onclick="translateMessage('${m.id}')">🌐 Traducir</button>`:''}
      <button onclick="toggleMessageReaction('${m.id}','👍')">👍</button>
      <button onclick="toggleMessageReaction('${m.id}','❤️')">❤️</button>
      <button onclick="toggleMessageReaction('${m.id}','😂')">😂</button>
@@ -980,7 +1077,6 @@ async function loadMessages(){
 
   box.querySelector('[data-empty-state="true"]')?.remove();
 
-  // Guardar los nodos actuales por ID.
   const existing=new Map();
   box.querySelectorAll('[data-message-id]').forEach(node=>{
    existing.set(node.dataset.messageId,node);
@@ -989,7 +1085,6 @@ async function loadMessages(){
   const wanted=new Set();
   let cursor=box.firstElementChild;
 
-  // Insertar, conservar o actualizar cada mensaje.
   Array.from(temp.children).forEach(fresh=>{
    const id=fresh.dataset.messageId;
    wanted.add(id);
@@ -997,49 +1092,44 @@ async function loadMessages(){
    const old=existing.get(id);
    let node;
 
-   if(old&&old.outerHTML===fresh.outerHTML){
-    node=old;
-   }
-   else if(old){
-    old.replaceWith(fresh);
-    node=fresh;
-   }
-   else{
+   if(old){
+    const oldCompare=old.cloneNode(true);
+    const freshCompare=fresh.cloneNode(true);
+    oldCompare.querySelector('.translation-result')?.remove();
+    freshCompare.querySelector('.translation-result')?.remove();
+
+    if(oldCompare.outerHTML===freshCompare.outerHTML){
+     node=old;
+    }else{
+     old.replaceWith(fresh);
+     node=fresh;
+    }
+   }else{
     node=fresh;
    }
 
-   if(node!==cursor){
-    box.insertBefore(node,cursor);
-   }
-
+   if(node!==cursor)box.insertBefore(node,cursor);
    cursor=node.nextElementSibling;
   });
 
-  // Retirar solamente los mensajes que ya no deben mostrarse.
   box.querySelectorAll('[data-message-id]').forEach(node=>{
-   if(!wanted.has(node.dataset.messageId)){
-    node.remove();
-   }
+   if(!wanted.has(node.dataset.messageId))node.remove();
   });
 
-  // No desplazar al usuario si está leyendo mensajes anteriores.
-  if(wasAtBottom){
-   box.scrollTop=box.scrollHeight;
-  }else{
-   box.scrollTop=oldScrollTop;
-  }
+  if(wasAtBottom)box.scrollTop=box.scrollHeight;
+  else box.scrollTop=oldScrollTop;
+
+  // Traduce los mensajes recibidos después de mostrarlos.
+  applyAutomaticTranslations(rows);
 
  }catch(e){
   console.error('Error actualizando mensajes:',e);
   notify('No se pudieron actualizar los mensajes: '+e.message);
  }finally{
   messageLoadBusy=false;
-
   if(messageLoadAgain){
    messageLoadAgain=false;
-   if(activeChat===thisChat){
-    setTimeout(()=>loadMessages(),100);
-   }
+   if(activeChat===thisChat)setTimeout(()=>loadMessages(),100);
   }
  }
 }
@@ -1048,8 +1138,13 @@ async function toggleMessageReaction(id,reaction){
  try{
   let{data,error}=await db.from('bridge2_message_reactions').select('id').eq('message_id',id).eq('user_id',currentUser.id).eq('reaction',reaction).maybeSingle();
   if(error)throw error;
-  if(data){let r=await db.from('bridge2_message_reactions').delete().eq('id',data.id);if(r.error)throw r.error}
-  else{let r=await db.from('bridge2_message_reactions').insert({message_id:id,user_id:currentUser.id,reaction});if(r.error)throw r.error}
+  if(data){
+   let r=await db.from('bridge2_message_reactions').delete().eq('id',data.id);
+   if(r.error)throw r.error;
+  }else{
+   let r=await db.from('bridge2_message_reactions').insert({message_id:id,user_id:currentUser.id,reaction});
+   if(r.error)throw r.error;
+  }
   await loadMessages();
  }catch(e){notify('No se pudo actualizar la reacción: '+e.message)}
 }
@@ -1231,6 +1326,8 @@ async function publishAnnouncement(){
 }
 
 /* INICIO */
+loadTranslationSettings();
+
 (async()=>{
  try{
   let{data,error}=await db.auth.getSession();if(error)throw error;
