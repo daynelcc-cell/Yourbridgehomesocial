@@ -43,6 +43,7 @@ input:focus,textarea:focus{border-color:var(--gold)}
 .btn.secondary{background:#202d42;color:var(--text);border:1px solid var(--line)}
 .btn.danger{background:#54242b;color:#ffd9dc}
 .btn.small{padding:7px 10px;font-size:11px}
+.btn:disabled{opacity:.55;cursor:not-allowed}
 .row{display:flex;align-items:center;gap:10px}
 .between{justify-content:space-between}
 .post-content{white-space:pre-wrap;line-height:1.6;margin:15px 0}
@@ -84,11 +85,13 @@ input:focus,textarea:focus{border-color:var(--gold)}
 </style>
 </head>
 <body>
+
 <div id="auth">
  <div class="authbox">
   <div class="logo">YOUR BRIDGE HOME<small>BRIDGE CHAT PRO SOCIAL</small></div>
   <h1 style="margin-top:28px">Bienvenido</h1>
   <p class="muted">Conecta, conversa y comparte con la comunidad.</p>
+
   <div id="loginForm">
    <label class="muted">Correo electrónico o nombre de usuario</label>
    <input id="loginName" autocomplete="username" placeholder="Tu usuario o correo electrónico">
@@ -98,13 +101,14 @@ input:focus,textarea:focus{border-color:var(--gold)}
    <p class="muted" style="text-align:center;margin-top:18px">¿Todavía no tienes cuenta?</p>
    <button class="btn secondary" style="width:100%" onclick="showRegister()">CREAR CUENTA</button>
   </div>
+
   <div id="registerForm" class="hidden">
    <label class="muted">Nombre de usuario (sin espacios)</label>
-   <input id="regUsername" placeholder="Ejemplo: usuario123">
+   <input id="regUsername" maxlength="30" autocomplete="username" placeholder="Ejemplo: usuario123">
    <label class="muted">Nombre visible</label>
-   <input id="regDisplay" placeholder="Tu nombre">
+   <input id="regDisplay" maxlength="60" placeholder="Tu nombre">
    <label class="muted">Contraseña (mínimo 6 caracteres)</label>
-   <input id="regPassword" type="password" placeholder="Crea tu contraseña">
+   <input id="regPassword" type="password" autocomplete="new-password" placeholder="Crea tu contraseña">
    <button class="btn" onclick="register()">REGISTRARME</button>
    <button class="btn secondary" style="width:100%;margin-top:8px" onclick="showLogin()">VOLVER</button>
   </div>
@@ -121,6 +125,7 @@ input:focus,textarea:focus{border-color:var(--gold)}
    <button class="btn secondary small" onclick="logout()">Salir</button>
   </div>
  </header>
+
  <div class="layout">
   <aside>
    <button class="navbtn active" data-page="feed" onclick="go('feed')">⌂ Muro</button>
@@ -130,6 +135,7 @@ input:focus,textarea:focus{border-color:var(--gold)}
    <button class="navbtn" data-page="profile" onclick="go('profile')">◉ Perfil</button>
    <button class="navbtn hidden" id="adminNav" data-page="admin" onclick="go('admin')">⚙ Administración</button>
   </aside>
+
   <main>
    <section id="page-feed">
     <h2>Comunidad <span class="gold">BRIDGE</span></h2>
@@ -193,6 +199,7 @@ input:focus,textarea:focus{border-color:var(--gold)}
   </main>
  </div>
 </div>
+
 <div id="toast" class="hidden"></div>
 
 <script>
@@ -212,11 +219,14 @@ let isAdmin = false;
 let activeChat = null;
 let chatRefresh = null;
 let toastTimer = null;
+let startingUserId = null;
 
 const $ = id => document.getElementById(id);
+
 const esc = value => String(value ?? "").replace(/[&<>"']/g, c => ({
  "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
 }[c]));
+
 const usernameEmail = username => username.toLowerCase() + "@bridgechat.invalid";
 
 function notify(message){
@@ -226,131 +236,284 @@ function notify(message){
  clearTimeout(toastTimer);
  toastTimer=setTimeout(()=>t.classList.add("hidden"),3500);
 }
+
 function showAuthError(message){
  $("authError").textContent=message;
  $("authError").classList.remove("hidden");
 }
+
 function clearAuthError(){
  $("authError").textContent="";
  $("authError").classList.add("hidden");
 }
+
 function showLogin(){
  $("loginForm").classList.remove("hidden");
  $("registerForm").classList.add("hidden");
  clearAuthError();
 }
+
 function showRegister(){
  $("loginForm").classList.add("hidden");
  $("registerForm").classList.remove("hidden");
  clearAuthError();
 }
+
 function loginEmail(value){
  const v=value.trim().toLowerCase();
  return v.includes("@") ? v : usernameEmail(v);
 }
+
 function setBusy(button,text){
- if(button){button.disabled=true;button.textContent=text;}
+ if(button){
+  button.disabled=true;
+  button.textContent=text;
+ }
 }
+
+function authErrorText(e){
+ const m=String(e?.message||e);
+ const low=m.toLowerCase();
+
+ if(low.includes("invalid login"))
+  return "Credenciales no válidas. Comprueba el usuario y la contraseña.";
+
+ if(low.includes("email not confirmed"))
+  return "La cuenta requiere confirmación. Revisa la configuración de confirmación de correo en Supabase.";
+
+ if(low.includes("already registered")||low.includes("user already registered"))
+  return "Ese usuario ya está registrado. Intenta iniciar sesión.";
+
+ if(low.includes("duplicate key")||low.includes("unique constraint"))
+  return "Ese nombre de usuario ya está ocupado. Prueba con otro.";
+
+ if(low.includes("permission denied"))
+  return "Supabase ha denegado un permiso de base de datos. Comprueba los permisos y las políticas RLS de la tabla indicada.";
+
+ if(low.includes("fetch"))
+  return "No se pudo conectar con Supabase. Comprueba tu conexión.";
+
+ return m;
+}
+
+/* INICIO DE SESIÓN */
 async function login(){
  clearAuthError();
+
  const field=$("loginName").value.trim();
  const password=$("loginPassword").value;
- if(!field||!password){showAuthError("Escribe tu usuario o correo y tu contraseña.");return;}
+
+ if(!field||!password){
+  showAuthError("Escribe tu usuario o correo y tu contraseña.");
+  return;
+ }
+
  const button=$("loginForm").querySelector(".btn");
  setBusy(button,"CONECTANDO...");
+
  try{
   const {data,error}=await db.auth.signInWithPassword({
-   email:loginEmail(field),password
+   email:loginEmail(field),
+   password
   });
-  if(error) throw error;
-  if(!data.user) throw new Error("No se pudo identificar la cuenta.");
+
+  if(error)throw error;
+  if(!data.user)throw new Error("No se pudo identificar la cuenta.");
+
   await startApp(data.user);
  }catch(e){
   showAuthError(authErrorText(e));
  }finally{
-  button.disabled=false;button.textContent="ENTRAR";
+  button.disabled=false;
+  button.textContent="ENTRAR";
  }
 }
-function authErrorText(e){
- const m=String(e?.message||e);
- if(m.toLowerCase().includes("invalid login"))return "Credenciales no válidas. Comprueba el correo/usuario y la contraseña.";
- if(m.toLowerCase().includes("email not confirmed"))return "La cuenta requiere confirmación de correo. Revisa la configuración de confirmación de Supabase.";
- if(m.toLowerCase().includes("fetch"))return "No se pudo conectar con Supabase. Comprueba tu conexión y la configuración.";
- return m;
-}
+
+/* REGISTRO CORREGIDO */
 async function register(){
  clearAuthError();
+
  const username=$("regUsername").value.trim().toLowerCase();
  const display=$("regDisplay").value.trim();
  const password=$("regPassword").value;
+
  if(!/^[a-z0-9_.-]{3,30}$/.test(username)){
-  showAuthError("El usuario debe tener entre 3 y 30 caracteres: letras, números, punto, guion o guion bajo.");return;
+  showAuthError("El usuario debe tener entre 3 y 30 caracteres: letras, números, punto, guion o guion bajo.");
+  return;
  }
- if(!display){showAuthError("Escribe tu nombre visible.");return;}
- if(password.length<6){showAuthError("La contraseña debe tener al menos 6 caracteres.");return;}
+
+ if(!display){
+  showAuthError("Escribe tu nombre visible.");
+  return;
+ }
+
+ if(display.length>60){
+  showAuthError("El nombre visible no puede superar 60 caracteres.");
+  return;
+ }
+
+ if(password.length<6){
+  showAuthError("La contraseña debe tener al menos 6 caracteres.");
+  return;
+ }
+
+ const button=$("registerForm").querySelector(".btn");
+ setBusy(button,"REGISTRANDO...");
+
  try{
-  const {data:existing,error:checkError}=await db.from("bridge2_profiles").select("id").eq("username",username).maybeSingle();
-  if(checkError)throw checkError;
-  if(existing)throw new Error("Ese nombre de usuario ya está ocupado.");
+  /*
+   * No consultamos bridge2_profiles antes del registro.
+   * El usuario todavía es anon en este punto.
+   * El trigger bridge2_auth_user_created crea el perfil.
+   */
   const {data,error}=await db.auth.signUp({
    email:usernameEmail(username),
    password,
-   options:{data:{username,display_name:display}}
+   options:{
+    data:{
+     username:username,
+     display_name:display
+    }
+   }
   });
+
   if(error)throw error;
+
   if(data.user && data.session){
+   $("regPassword").value="";
    await startApp(data.user);
+  }else if(data.user){
+   showAuthError(
+    "La cuenta fue creada, pero Supabase no inició sesión automáticamente. Para usar nombres de usuario sin correo real, desactiva la confirmación de correo en Supabase Auth. Después podrás entrar con tu usuario y contraseña."
+   );
   }else{
-   showAuthError("Registro enviado. Si Supabase exige confirmación de correo, debes desactivarla para cuentas con usuario @bridgechat.invalid.");
+   showAuthError("Supabase no devolvió una cuenta. Inténtalo nuevamente.");
   }
- }catch(e){showAuthError(e.message||"No se pudo completar el registro.");}
+
+ }catch(e){
+  showAuthError(authErrorText(e));
+ }finally{
+  button.disabled=false;
+  button.textContent="REGISTRARME";
+ }
 }
+
+/* CERRAR SESIÓN */
 async function logout(){
  if(chatRefresh)clearInterval(chatRefresh);
+
  await db.auth.signOut();
- currentUser=null;myProfile=null;activeChat=null;
+
+ currentUser=null;
+ myProfile=null;
+ activeChat=null;
+ startingUserId=null;
+
  $("app").classList.add("hidden");
  $("auth").classList.remove("hidden");
+
  showLogin();
 }
+
+/* CARGAR APLICACIÓN Y PERFIL */
 async function startApp(user){
+ if(!user)return;
+
+ if(startingUserId===user.id)return;
+ if(currentUser?.id===user.id && myProfile)return;
+
+ startingUserId=user.id;
  currentUser=user;
  isAdmin=user.id===ADMIN_UID;
+
  try{
-  let {data:profile,error}=await db.from("bridge2_profiles").select("*").eq("id",user.id).maybeSingle();
-  if(error)throw error;
+  /*
+   * El trigger de auth.users debe haber creado el perfil.
+   * Si todavía no aparece, esperamos brevemente y volvemos a consultar.
+   */
+  let profile=null;
+  let lastError=null;
+
+  for(let attempt=0;attempt<3;attempt++){
+   const result=await db
+    .from("bridge2_profiles")
+    .select("*")
+    .eq("id",user.id)
+    .maybeSingle();
+
+   if(result.error){
+    lastError=result.error;
+    throw result.error;
+   }
+
+   profile=result.data;
+   if(profile)break;
+
+   await new Promise(resolve=>setTimeout(resolve,700));
+  }
+
   if(!profile){
    const meta=user.user_metadata||{};
    const username=meta.username||(user.email||"usuario").split("@")[0];
    const display=meta.display_name||username;
-   const {data:newProfile,error:insertError}=await db.from("bridge2_profiles").insert({
-    id:user.id,username,display_name:display,role:isAdmin?"super_admin":"user",
-    verified:isAdmin,is_blocked:false
-   }).select().single();
+
+   /*
+    * Respaldo: solo intenta crear el perfil si el trigger no lo creó.
+    * La política RLS debe permitir al usuario insertar su propio perfil.
+    */
+   const {data:newProfile,error:insertError}=await db
+    .from("bridge2_profiles")
+    .insert({
+     id:user.id,
+     username,
+     display_name:display,
+     role:isAdmin?"super_admin":"user",
+     verified:isAdmin,
+     is_blocked:false
+    })
+    .select()
+    .single();
+
    if(insertError)throw insertError;
    profile=newProfile;
   }
-  if(profile.is_blocked||profile.is_banned)throw new Error("Esta cuenta está bloqueada. Contacta con el administrador.");
-  if(profile.is_suspended && (!profile.suspended_until||new Date(profile.suspended_until)>new Date())){
+
+  if(profile.is_blocked||profile.is_banned)
+   throw new Error("Esta cuenta está bloqueada. Contacta con el administrador.");
+
+  if(profile.is_suspended && (!profile.suspended_until||new Date(profile.suspended_until)>new Date()))
    throw new Error("Tu cuenta está suspendida temporalmente.");
-  }
+
   myProfile=profile;
   isAdmin=user.id===ADMIN_UID;
+
   $("auth").classList.add("hidden");
   $("app").classList.remove("hidden");
+
   $("headerName").textContent=profile.display_name||profile.username;
-  $("headerAvatar").innerHTML=profile.avatar_url?'<img src="'+esc(profile.avatar_url)+'" alt="">':esc((profile.display_name||"B").charAt(0).toUpperCase());
+
+  $("headerAvatar").innerHTML=profile.avatar_url
+   ?'<img src="'+esc(profile.avatar_url)+'" alt="">'
+   :esc((profile.display_name||"B").charAt(0).toUpperCase());
+
   $("adminNav").classList.toggle("hidden",!isAdmin);
+
   await loadFeed();
   await loadChats();
   await loadProfile();
+
   go("feed");
+
  }catch(e){
   $("auth").classList.remove("hidden");
   $("app").classList.add("hidden");
-  showAuthError("No se pudo cargar tu perfil: "+e.message);
+  showAuthError("No se pudo cargar tu perfil: "+authErrorText(e));
+ }finally{
+  startingUserId=null;
  }
 }
+
+/* EVENTOS DE AUTENTICACIÓN */
 db.auth.onAuthStateChange((event,session)=>{
  if(event==="SIGNED_IN"&&session?.user&&!currentUser){
   setTimeout(()=>startApp(session.user),0);
@@ -361,50 +524,97 @@ db.auth.onAuthStateChange((event,session)=>{
 function go(page){
  document.querySelectorAll("main section").forEach(s=>s.classList.add("hidden"));
  $("page-"+page)?.classList.remove("hidden");
- document.querySelectorAll(".navbtn").forEach(b=>b.classList.toggle("active",b.dataset.page===page));
+
+ document.querySelectorAll(".navbtn").forEach(b=>
+  b.classList.toggle("active",b.dataset.page===page)
+ );
+
  if(page==="feed")loadFeed();
  if(page==="chats")loadChats();
  if(page==="people")searchPeople();
  if(page==="saved")loadSaved();
  if(page==="profile")loadProfile();
- if(page==="admin"&&isAdmin){loadAdminPosts();loadAdminUsers();}
+
+ if(page==="admin"&&isAdmin){
+  loadAdminPosts();
+  loadAdminUsers();
+ }
 }
 
 /* MURO SOCIAL */
 async function createPost(){
  const content=$("postText").value.trim();
- if(!content){notify("Escribe algo antes de publicar.");return;}
+
+ if(!content){
+  notify("Escribe algo antes de publicar.");
+  return;
+ }
+
  try{
   const {error}=await db.from("bridge2_posts").insert({
-   user_id:currentUser.id,content,status:"published"
+   user_id:currentUser.id,
+   content,
+   status:"published"
   });
+
   if(error)throw error;
+
   $("postText").value="";
   notify("Publicación compartida.");
   await loadFeed();
- }catch(e){notify("Error al publicar: "+e.message);}
+
+ }catch(e){
+  notify("Error al publicar: "+e.message);
+ }
 }
+
 async function getProfiles(ids){
  if(!ids.length)return {};
- const {data,error}=await db.from("bridge2_profiles").select("id,username,display_name,avatar_url,verified").in("id",[...new Set(ids)]);
+
+ const {data,error}=await db
+  .from("bridge2_profiles")
+  .select("id,username,display_name,avatar_url,verified")
+  .in("id",[...new Set(ids)]);
+
  if(error)throw error;
+
  return Object.fromEntries((data||[]).map(p=>[p.id,p]));
 }
+
 async function loadFeed(){
  const box=$("feedList");
  if(!box)return;
+
  box.innerHTML='<div class="empty">Cargando muro...</div>';
+
  try{
-  const {data:posts,error}=await db.from("bridge2_posts").select("*").eq("status","published").order("created_at",{ascending:false}).limit(60);
+  const {data:posts,error}=await db
+   .from("bridge2_posts")
+   .select("*")
+   .eq("status","published")
+   .order("created_at",{ascending:false})
+   .limit(60);
+
   if(error)throw error;
-  if(!posts?.length){box.innerHTML='<div class="empty">Todavía no hay publicaciones. ¡Sé el primero en compartir!</div>';return;}
+
+  if(!posts?.length){
+   box.innerHTML='<div class="empty">Todavía no hay publicaciones. ¡Sé el primero en compartir!</div>';
+   return;
+  }
+
   const profiles=await getProfiles(posts.map(p=>p.user_id));
+
   box.innerHTML=posts.map(p=>{
    const u=profiles[p.user_id]||{display_name:"Usuario",username:"usuario"};
+
    return `<article class="card">
     <div class="row between">
-     <div class="userline"><div class="avatar">${u.avatar_url?`<img src="${esc(u.avatar_url)}">`:esc((u.display_name||"U")[0].toUpperCase())}</div>
-      <div><strong>${esc(u.display_name||u.username)}</strong>${u.verified?'<span class="gold"> ✓</span>':''}<div class="muted">@${esc(u.username)} · ${dateText(p.created_at)}</div></div>
+     <div class="userline">
+      <div class="avatar">${u.avatar_url?`<img src="${esc(u.avatar_url)}">`:esc((u.display_name||"U")[0].toUpperCase())}</div>
+      <div>
+       <strong>${esc(u.display_name||u.username)}</strong>${u.verified?'<span class="gold"> ✓</span>':''}
+       <div class="muted">@${esc(u.username)} · ${dateText(p.created_at)}</div>
+      </div>
      </div>
      ${isAdmin?`<button class="btn danger small" onclick="hidePost('${p.id}')">Ocultar</button>`:""}
     </div>
@@ -417,186 +627,420 @@ async function loadFeed(){
     <div id="comments-${p.id}" class="hidden"></div>
    </article>`;
   }).join("");
- }catch(e){box.innerHTML=`<div class="notice">No se pudo cargar el muro: ${esc(e.message)}</div>`;}
+
+ }catch(e){
+  box.innerHTML=`<div class="notice">No se pudo cargar el muro: ${esc(e.message)}</div>`;
+ }
 }
+
 function dateText(date){
- try{return new Date(date).toLocaleString();}catch{return "";}
+ try{return new Date(date).toLocaleString();}
+ catch{return "";}
 }
+
 async function reactPost(postId){
  try{
-  const {data:old,error:findError}=await db.from("bridge2_post_reactions").select("id").eq("post_id",postId).eq("user_id",currentUser.id).maybeSingle();
+  const {data:old,error:findError}=await db
+   .from("bridge2_post_reactions")
+   .select("id")
+   .eq("post_id",postId)
+   .eq("user_id",currentUser.id)
+   .maybeSingle();
+
   if(findError)throw findError;
+
   if(old){
    const {error}=await db.from("bridge2_post_reactions").delete().eq("id",old.id);
    if(error)throw error;
   }else{
-   const {error}=await db.from("bridge2_post_reactions").insert({post_id:postId,user_id:currentUser.id,reaction:"like"});
+   const {error}=await db.from("bridge2_post_reactions").insert({
+    post_id:postId,
+    user_id:currentUser.id,
+    reaction:"like"
+   });
    if(error)throw error;
   }
+
   notify("Reacción actualizada.");
- }catch(e){notify("No se pudo reaccionar: "+e.message);}
+
+ }catch(e){
+  notify("No se pudo reaccionar: "+e.message);
+ }
 }
+
 async function toggleComments(postId){
  const box=$("comments-"+postId);
+
  if(box.classList.contains("hidden")){
   box.classList.remove("hidden");
   await loadComments(postId);
- }else box.classList.add("hidden");
+ }else{
+  box.classList.add("hidden");
+ }
 }
+
 async function loadComments(postId){
  const box=$("comments-"+postId);
  box.innerHTML='<div class="muted">Cargando comentarios...</div>';
+
  try{
-  const {data,error}=await db.from("bridge2_post_comments").select("*").eq("post_id",postId).order("created_at",{ascending:true}).limit(100);
+  const {data,error}=await db
+   .from("bridge2_post_comments")
+   .select("*")
+   .eq("post_id",postId)
+   .order("created_at",{ascending:true})
+   .limit(100);
+
   if(error)throw error;
+
   const profiles=await getProfiles((data||[]).map(c=>c.user_id));
+
   box.innerHTML=(data||[]).map(c=>{
    const p=profiles[c.user_id]||{display_name:"Usuario"};
-   return `<div class="comment"><strong>${esc(p.display_name||p.username)}</strong><div>${esc(c.content)}</div></div>`;
+
+   return `<div class="comment">
+    <strong>${esc(p.display_name||p.username)}</strong>
+    <div>${esc(c.content)}</div>
+   </div>`;
   }).join("")+`
    <div class="row" style="margin-top:8px">
     <input id="commentInput-${postId}" placeholder="Escribe un comentario...">
     <button class="btn small" onclick="addComment('${postId}')">Enviar</button>
    </div>`;
- }catch(e){box.innerHTML=`<div class="notice">${esc(e.message)}</div>`;}
+
+ }catch(e){
+  box.innerHTML=`<div class="notice">${esc(e.message)}</div>`;
+ }
 }
+
 async function addComment(postId){
  const input=$("commentInput-"+postId);
  const content=input.value.trim();
+
  if(!content)return;
+
  try{
-  const {error}=await db.from("bridge2_post_comments").insert({post_id:postId,user_id:currentUser.id,content});
+  const {error}=await db.from("bridge2_post_comments").insert({
+   post_id:postId,
+   user_id:currentUser.id,
+   content
+  });
+
   if(error)throw error;
+
   await loadComments(postId);
- }catch(e){notify("Error: "+e.message);}
+
+ }catch(e){
+  notify("Error: "+e.message);
+ }
 }
+
 async function deletePost(id){
  if(!confirm("¿Eliminar esta publicación?"))return;
+
  const {error}=await db.from("bridge2_posts").delete().eq("id",id);
- if(error)notify(error.message);else{notify("Publicación eliminada.");loadFeed();}
+
+ if(error)notify(error.message);
+ else{
+  notify("Publicación eliminada.");
+  loadFeed();
+ }
 }
+
 async function hidePost(id){
- const {error}=await db.from("bridge2_posts").update({status:"hidden"}).eq("id",id);
- if(error)notify(error.message);else{notify("Publicación ocultada.");loadFeed();loadAdminPosts();}
+ const {error}=await db
+  .from("bridge2_posts")
+  .update({status:"hidden"})
+  .eq("id",id);
+
+ if(error)notify(error.message);
+ else{
+  notify("Publicación ocultada.");
+  loadFeed();
+  loadAdminPosts();
+ }
 }
 
 /* PERSONAS */
 async function searchPeople(){
  const box=$("peopleList");
  if(!box||!currentUser)return;
+
  box.innerHTML='<div class="empty">Buscando...</div>';
+
  try{
-  let query=db.from("bridge2_profiles").select("id,username,display_name,bio,avatar_url,verified,is_blocked").neq("id",currentUser.id).eq("is_blocked",false).limit(60);
+  let query=db
+   .from("bridge2_profiles")
+   .select("id,username,display_name,bio,avatar_url,verified,is_blocked")
+   .neq("id",currentUser.id)
+   .eq("is_blocked",false)
+   .limit(60);
+
   const term=($("peopleSearch")?.value||"").trim();
-  if(term)query=query.or(`username.ilike.%${term}%,display_name.ilike.%${term}%`);
+
+  if(term)
+   query=query.or(`username.ilike.%${term}%,display_name.ilike.%${term}%`);
+
   const {data,error}=await query;
+
   if(error)throw error;
-  if(!data?.length){box.innerHTML='<div class="empty">No se encontraron personas.</div>';return;}
+
+  if(!data?.length){
+   box.innerHTML='<div class="empty">No se encontraron personas.</div>';
+   return;
+  }
+
   box.innerHTML=data.map(p=>`<div class="card row between">
-   <div class="userline"><div class="avatar">${p.avatar_url?`<img src="${esc(p.avatar_url)}">`:esc((p.display_name||"U")[0])}</div>
-    <div><strong>${esc(p.display_name||p.username)}</strong><div class="muted">@${esc(p.username)}</div><div class="muted">${esc(p.bio||"")}</div></div>
+   <div class="userline">
+    <div class="avatar">${p.avatar_url?`<img src="${esc(p.avatar_url)}">`:esc((p.display_name||"U")[0])}</div>
+    <div>
+     <strong>${esc(p.display_name||p.username)}</strong>
+     <div class="muted">@${esc(p.username)}</div>
+     <div class="muted">${esc(p.bio||"")}</div>
+    </div>
    </div>
    <button class="btn small" onclick="startPrivateChat('${p.id}')">Mensaje</button>
   </div>`).join("");
- }catch(e){box.innerHTML=`<div class="notice">${esc(e.message)}</div>`;}
+
+ }catch(e){
+  box.innerHTML=`<div class="notice">${esc(e.message)}</div>`;
+ }
 }
 
 /* CHATS */
 async function loadChats(){
  const box=$("chatList");
  if(!box||!currentUser)return;
+
  try{
-  const {data:members,error}=await db.from("bridge2_chat_members").select("chat_id").eq("user_id",currentUser.id);
+  const {data:members,error}=await db
+   .from("bridge2_chat_members")
+   .select("chat_id")
+   .eq("user_id",currentUser.id);
+
   if(error)throw error;
+
   const ids=[...new Set((members||[]).map(m=>m.chat_id))];
-  if(!ids.length){box.innerHTML='<div class="empty">Todavía no tienes conversaciones.</div>';return;}
-  const {data:chats,error:chatError}=await db.from("bridge2_chats").select("*").in("id",ids).order("updated_at",{ascending:false});
+
+  if(!ids.length){
+   box.innerHTML='<div class="empty">Todavía no tienes conversaciones.</div>';
+   return;
+  }
+
+  const {data:chats,error:chatError}=await db
+   .from("bridge2_chats")
+   .select("*")
+   .in("id",ids)
+   .order("updated_at",{ascending:false});
+
   if(chatError)throw chatError;
+
   box.innerHTML=(chats||[]).map(c=>`<div class="chatrow" onclick="openChat('${c.id}')">
    <strong>${esc(c.title|| (c.chat_type==="private"?"Chat privado":"Grupo"))}</strong>
    <div class="muted">${c.chat_type==="group"?"Grupo":"Conversación privada"}</div>
   </div>`).join("")||'<div class="empty">No hay conversaciones.</div>';
- }catch(e){box.innerHTML=`<div class="notice">Error cargando chats: ${esc(e.message)}</div>`;}
+
+ }catch(e){
+  box.innerHTML=`<div class="notice">Error cargando chats: ${esc(e.message)}</div>`;
+ }
 }
+
 async function newPrivateChat(){
  const username=prompt("Escribe el nombre de usuario de la persona:");
  if(!username)return;
- const {data:user,error}=await db.from("bridge2_profiles").select("id,display_name,username").eq("username",username.trim().toLowerCase()).maybeSingle();
- if(error){notify(error.message);return;}
- if(!user){notify("No encontramos ese usuario.");return;}
+
+ const {data:user,error}=await db
+  .from("bridge2_profiles")
+  .select("id,display_name,username")
+  .eq("username",username.trim().toLowerCase())
+  .maybeSingle();
+
+ if(error){
+  notify(error.message);
+  return;
+ }
+
+ if(!user){
+  notify("No encontramos ese usuario.");
+  return;
+ }
+
  await startPrivateChat(user.id);
 }
+
 async function startPrivateChat(otherId){
- if(otherId===currentUser.id){notify("No puedes iniciar un chat contigo mismo.");return;}
+ if(otherId===currentUser.id){
+  notify("No puedes iniciar un chat contigo mismo.");
+  return;
+ }
+
  try{
-  const {data:mine,error:e1}=await db.from("bridge2_chat_members").select("chat_id").eq("user_id",currentUser.id);
+  const {data:mine,error:e1}=await db
+   .from("bridge2_chat_members")
+   .select("chat_id")
+   .eq("user_id",currentUser.id);
+
   if(e1)throw e1;
-  const {data:theirs,error:e2}=await db.from("bridge2_chat_members").select("chat_id").eq("user_id",otherId);
+
+  const {data:theirs,error:e2}=await db
+   .from("bridge2_chat_members")
+   .select("chat_id")
+   .eq("user_id",otherId);
+
   if(e2)throw e2;
+
   const theirIds=new Set((theirs||[]).map(x=>x.chat_id));
   const common=(mine||[]).map(x=>x.chat_id).filter(id=>theirIds.has(id));
+
   if(common.length){
-   const {data:existing}=await db.from("bridge2_chats").select("id").in("id",common).eq("chat_type","private").limit(1).maybeSingle();
-   if(existing){go("chats");await openChat(existing.id);return;}
+   const {data:existing}=await db
+    .from("bridge2_chats")
+    .select("id")
+    .in("id",common)
+    .eq("chat_type","private")
+    .limit(1)
+    .maybeSingle();
+
+   if(existing){
+    go("chats");
+    await openChat(existing.id);
+    return;
+   }
   }
-  const {data:chat,error:createError}=await db.from("bridge2_chats").insert({
-   owner_id:currentUser.id,chat_type:"private",title:"Chat privado"
-  }).select().single();
+
+  const {data:chat,error:createError}=await db
+   .from("bridge2_chats")
+   .insert({
+    owner_id:currentUser.id,
+    chat_type:"private",
+    title:"Chat privado"
+   })
+   .select()
+   .single();
+
   if(createError)throw createError;
-  const {error:memberError}=await db.from("bridge2_chat_members").insert([
-   {chat_id:chat.id,user_id:currentUser.id,member_role:"owner"},
-   {chat_id:chat.id,user_id:otherId,member_role:"member"}
-  ]);
+
+  const {error:memberError}=await db
+   .from("bridge2_chat_members")
+   .insert([
+    {chat_id:chat.id,user_id:currentUser.id,member_role:"owner"},
+    {chat_id:chat.id,user_id:otherId,member_role:"member"}
+   ]);
+
   if(memberError)throw memberError;
-  go("chats");await loadChats();await openChat(chat.id);
- }catch(e){notify("No se pudo crear el chat: "+e.message);}
+
+  go("chats");
+  await loadChats();
+  await openChat(chat.id);
+
+ }catch(e){
+  notify("No se pudo crear el chat: "+e.message);
+ }
 }
+
 async function newGroupChat(){
  const title=prompt("Nombre del grupo:");
  if(!title?.trim())return;
+
  try{
-  const {data:chat,error}=await db.from("bridge2_chats").insert({
-   owner_id:currentUser.id,chat_type:"group",title:title.trim(),description:""
-  }).select().single();
+  const {data:chat,error}=await db
+   .from("bridge2_chats")
+   .insert({
+    owner_id:currentUser.id,
+    chat_type:"group",
+    title:title.trim(),
+    description:""
+   })
+   .select()
+   .single();
+
   if(error)throw error;
-  const {error:memberError}=await db.from("bridge2_chat_members").insert({
-   chat_id:chat.id,user_id:currentUser.id,member_role:"owner"
-  });
+
+  const {error:memberError}=await db
+   .from("bridge2_chat_members")
+   .insert({
+    chat_id:chat.id,
+    user_id:currentUser.id,
+    member_role:"owner"
+   });
+
   if(memberError)throw memberError;
+
   notify("Grupo creado. Puedes agregar participantes cuando esté disponible la gestión de miembros.");
-  await loadChats();await openChat(chat.id);
- }catch(e){notify("No se pudo crear el grupo: "+e.message);}
+  await loadChats();
+  await openChat(chat.id);
+
+ }catch(e){
+  notify("No se pudo crear el grupo: "+e.message);
+ }
 }
+
 async function openChat(chatId){
  activeChat=chatId;
+
  const area=$("chatArea");
  area.classList.remove("hidden");
  area.innerHTML='<div class="card">Abriendo conversación...</div>';
+
  try{
-  const {data:chat,error}=await db.from("bridge2_chats").select("*").eq("id",chatId).single();
+  const {data:chat,error}=await db
+   .from("bridge2_chats")
+   .select("*")
+   .eq("id",chatId)
+   .single();
+
   if(error)throw error;
+
   area.innerHTML=`<div class="chatwindow">
-   <div class="chathead row between"><span>${esc(chat.title||"Conversación")}</span><button class="btn secondary small" onclick="closeChat()">Cerrar</button></div>
+   <div class="chathead row between">
+    <span>${esc(chat.title||"Conversación")}</span>
+    <button class="btn secondary small" onclick="closeChat()">Cerrar</button>
+   </div>
    <div id="messageList" class="messages"></div>
-   <div class="sendbar"><input id="messageInput" maxlength="5000" placeholder="Escribe un mensaje..." onkeydown="if(event.key==='Enter')sendMessage()"><button class="btn" onclick="sendMessage()">Enviar</button></div>
+   <div class="sendbar">
+    <input id="messageInput" maxlength="5000" placeholder="Escribe un mensaje..." onkeydown="if(event.key==='Enter')sendMessage()">
+    <button class="btn" onclick="sendMessage()">Enviar</button>
+   </div>
   </div>`;
+
   await loadMessages();
+
   if(chatRefresh)clearInterval(chatRefresh);
-  chatRefresh=setInterval(()=>{if(activeChat===chatId)loadMessages();},7000);
- }catch(e){area.innerHTML=`<div class="notice">${esc(e.message)}</div>`;}
+
+  chatRefresh=setInterval(()=>{
+   if(activeChat===chatId)loadMessages();
+  },7000);
+
+ }catch(e){
+  area.innerHTML=`<div class="notice">${esc(e.message)}</div>`;
+ }
 }
+
 function closeChat(){
  activeChat=null;
+
  if(chatRefresh)clearInterval(chatRefresh);
+
  $("chatArea").classList.add("hidden");
 }
+
 async function loadMessages(){
  if(!activeChat)return;
+
  const box=$("messageList");
  if(!box)return;
+
  try{
-  const {data,error}=await db.from("bridge2_messages").select("*").eq("chat_id",activeChat).eq("deleted_for_everyone",false).order("created_at",{ascending:true}).limit(200);
+  const {data,error}=await db
+   .from("bridge2_messages")
+   .select("*")
+   .eq("chat_id",activeChat)
+   .eq("deleted_for_everyone",false)
+   .order("created_at",{ascending:true})
+   .limit(200);
+
   if(error)throw error;
+
   box.innerHTML=(data||[]).map(m=>`<div class="bubble ${m.sender_id===currentUser.id?"mine":""}">
    ${esc(m.content)}
    <small>${dateText(m.created_at)} ${m.pinned?" · Fijado":""}</small>
@@ -605,158 +1049,331 @@ async function loadMessages(){
     ${m.sender_id===currentUser.id?`<button onclick="deleteMessage('${m.id}')">Eliminar</button>`:""}
    </div>
   </div>`).join("")||'<div class="empty">Envía el primer mensaje.</div>';
+
   box.scrollTop=box.scrollHeight;
- }catch(e){box.innerHTML=`<div class="notice">${esc(e.message)}</div>`;}
+
+ }catch(e){
+  box.innerHTML=`<div class="notice">${esc(e.message)}</div>`;
+ }
 }
+
 async function sendMessage(){
  const input=$("messageInput");
  const content=input?.value.trim();
+
  if(!content||!activeChat)return;
+
  input.disabled=true;
+
  try{
   const {error}=await db.from("bridge2_messages").insert({
-   chat_id:activeChat,sender_id:currentUser.id,content,message_type:"text"
+   chat_id:activeChat,
+   sender_id:currentUser.id,
+   content,
+   message_type:"text"
   });
+
   if(error)throw error;
+
   input.value="";
   await loadMessages();
- }catch(e){notify("No se pudo enviar: "+e.message);}
- finally{input.disabled=false;input.focus();}
+
+ }catch(e){
+  notify("No se pudo enviar: "+e.message);
+ }finally{
+  input.disabled=false;
+  input.focus();
+ }
 }
+
 async function deleteMessage(id){
  if(!confirm("¿Eliminar este mensaje para todos?"))return;
- const {error}=await db.from("bridge2_messages").update({deleted_for_everyone:true}).eq("id",id).eq("sender_id",currentUser.id);
- if(error)notify(error.message);else loadMessages();
+
+ const {error}=await db
+  .from("bridge2_messages")
+  .update({deleted_for_everyone:true})
+  .eq("id",id)
+  .eq("sender_id",currentUser.id);
+
+ if(error)notify(error.message);
+ else loadMessages();
 }
+
 async function saveMessage(messageId){
  try{
-  const {error}=await db.from("bridge2_message_saves").insert({user_id:currentUser.id,message_id:messageId});
-  if(error&& !String(error.message).toLowerCase().includes("duplicate"))throw error;
+  const {error}=await db.from("bridge2_message_saves").insert({
+   user_id:currentUser.id,
+   message_id:messageId
+  });
+
+  if(error&&!String(error.message).toLowerCase().includes("duplicate"))
+   throw error;
+
   notify("Mensaje guardado.");
- }catch(e){notify("No se pudo guardar: "+e.message);}
+
+ }catch(e){
+  notify("No se pudo guardar: "+e.message);
+ }
 }
+
 async function loadSaved(){
  const box=$("savedList");
  box.innerHTML='<div class="empty">Cargando...</div>';
+
  try{
-  const {data:saves,error}=await db.from("bridge2_message_saves").select("message_id,created_at").eq("user_id",currentUser.id).order("created_at",{ascending:false});
+  const {data:saves,error}=await db
+   .from("bridge2_message_saves")
+   .select("message_id,created_at")
+   .eq("user_id",currentUser.id)
+   .order("created_at",{ascending:false});
+
   if(error)throw error;
-  if(!saves?.length){box.innerHTML='<div class="empty">No tienes mensajes guardados.</div>';return;}
+
+  if(!saves?.length){
+   box.innerHTML='<div class="empty">No tienes mensajes guardados.</div>';
+   return;
+  }
+
   const ids=saves.map(s=>s.message_id);
-  const {data:messages,error:msgError}=await db.from("bridge2_messages").select("*").in("id",ids);
+
+  const {data:messages,error:msgError}=await db
+   .from("bridge2_messages")
+   .select("*")
+   .in("id",ids);
+
   if(msgError)throw msgError;
-  box.innerHTML=(messages||[]).map(m=>`<div class="card"><div class="post-content">${esc(m.content)}</div><div class="muted">${dateText(m.created_at)}</div></div>`).join("");
- }catch(e){box.innerHTML=`<div class="notice">${esc(e.message)}</div>`;}
+
+  box.innerHTML=(messages||[]).map(m=>`<div class="card">
+   <div class="post-content">${esc(m.content)}</div>
+   <div class="muted">${dateText(m.created_at)}</div>
+  </div>`).join("");
+
+ }catch(e){
+  box.innerHTML=`<div class="notice">${esc(e.message)}</div>`;
+ }
 }
 
 /* PERFIL */
 async function loadProfile(){
  if(!myProfile)return;
+
  $("profileDisplay").value=myProfile.display_name||"";
  $("profileBio").value=myProfile.bio||"";
  $("profileAvatar").value=myProfile.avatar_url||"";
 }
+
 async function saveProfile(){
  const display=$("profileDisplay").value.trim();
  const bio=$("profileBio").value.trim();
  const avatar=$("profileAvatar").value.trim();
- if(!display){notify("El nombre visible es obligatorio.");return;}
+
+ if(!display){
+  notify("El nombre visible es obligatorio.");
+  return;
+ }
+
  try{
-  const {data,error}=await db.from("bridge2_profiles").update({
-   display_name:display,bio,avatar_url:avatar,updated_at:new Date().toISOString()
-  }).eq("id",currentUser.id).select().single();
+  const {data,error}=await db
+   .from("bridge2_profiles")
+   .update({
+    display_name:display,
+    bio,
+    avatar_url:avatar,
+    updated_at:new Date().toISOString()
+   })
+   .eq("id",currentUser.id)
+   .select()
+   .single();
+
   if(error)throw error;
+
   myProfile=data;
   $("headerName").textContent=display;
-  $("headerAvatar").innerHTML=avatar?'<img src="'+esc(avatar)+'">':esc(display[0].toUpperCase());
+
+  $("headerAvatar").innerHTML=avatar
+   ?'<img src="'+esc(avatar)+'">'
+   :esc(display[0].toUpperCase());
+
   notify("Perfil actualizado.");
- }catch(e){notify("No se pudo guardar: "+e.message);}
+
+ }catch(e){
+  notify("No se pudo guardar: "+e.message);
+ }
 }
 
 /* ADMINISTRACIÓN */
 async function loadAdminPosts(){
  if(!isAdmin)return;
+
  const box=$("adminPosts");
+
  try{
-  const {data,error}=await db.from("bridge2_posts").select("*").order("created_at",{ascending:false}).limit(50);
+  const {data,error}=await db
+   .from("bridge2_posts")
+   .select("*")
+   .order("created_at",{ascending:false})
+   .limit(50);
+
   if(error)throw error;
-  if(!data?.length){box.innerHTML='<div class="empty">No hay publicaciones.</div>';return;}
+
+  if(!data?.length){
+   box.innerHTML='<div class="empty">No hay publicaciones.</div>';
+   return;
+  }
+
   const profiles=await getProfiles(data.map(p=>p.user_id));
+
   box.innerHTML=data.map(p=>{
    const u=profiles[p.user_id]||{username:"usuario",display_name:"Usuario"};
+
    return `<div class="comment">
     <strong>${esc(u.display_name||u.username)} · @${esc(u.username)}</strong>
     <div style="white-space:pre-wrap;margin:8px 0">${esc(p.content)}</div>
-    <div class="row between"><span class="pill">${esc(p.status)}</span>
-    <div>
-    ${p.status==="published"?`<button class="btn danger small" onclick="hidePost('${p.id}')">Ocultar</button>`:`<button class="btn small" onclick="publishPost('${p.id}')">Publicar</button>`}
-    <button class="btn secondary small" onclick="adminDeletePost('${p.id}')">Eliminar</button>
-    </div></div></div>`;
+    <div class="row between">
+     <span class="pill">${esc(p.status)}</span>
+     <div>
+      ${p.status==="published"
+       ?`<button class="btn danger small" onclick="hidePost('${p.id}')">Ocultar</button>`
+       :`<button class="btn small" onclick="publishPost('${p.id}')">Publicar</button>`}
+      <button class="btn secondary small" onclick="adminDeletePost('${p.id}')">Eliminar</button>
+     </div>
+    </div>
+   </div>`;
   }).join("");
- }catch(e){box.innerHTML=`<div class="notice">${esc(e.message)}</div>`;}
+
+ }catch(e){
+  box.innerHTML=`<div class="notice">${esc(e.message)}</div>`;
+ }
 }
+
 async function publishPost(id){
- const {error}=await db.from("bridge2_posts").update({status:"published"}).eq("id",id);
- if(error)notify(error.message);else{notify("Publicación visible.");loadAdminPosts();loadFeed();}
+ const {error}=await db
+  .from("bridge2_posts")
+  .update({status:"published"})
+  .eq("id",id);
+
+ if(error)notify(error.message);
+ else{
+  notify("Publicación visible.");
+  loadAdminPosts();
+  loadFeed();
+ }
 }
+
 async function adminDeletePost(id){
  if(!confirm("¿Eliminar definitivamente esta publicación?"))return;
+
  const {error}=await db.from("bridge2_posts").delete().eq("id",id);
- if(error)notify(error.message);else{loadAdminPosts();loadFeed();}
+
+ if(error)notify(error.message);
+ else{
+  loadAdminPosts();
+  loadFeed();
+ }
 }
+
 async function loadAdminUsers(){
  if(!isAdmin)return;
+
  const box=$("adminUsers");
+
  try{
-  let q=db.from("bridge2_profiles").select("*").order("created_at",{ascending:false}).limit(100);
+  let q=db
+   .from("bridge2_profiles")
+   .select("*")
+   .order("created_at",{ascending:false})
+   .limit(100);
+
   const term=($("adminSearch")?.value||"").trim();
-  if(term)q=q.or(`username.ilike.%${term}%,display_name.ilike.%${term}%`);
+
+  if(term)
+   q=q.or(`username.ilike.%${term}%,display_name.ilike.%${term}%`);
+
   const {data,error}=await q;
+
   if(error)throw error;
+
   box.innerHTML=(data||[]).map(p=>`<div class="comment">
    <div class="row between">
-    <div><strong>${esc(p.display_name||p.username)}</strong><div class="muted">@${esc(p.username)} · ${esc(p.role||"user")}</div></div>
+    <div>
+     <strong>${esc(p.display_name||p.username)}</strong>
+     <div class="muted">@${esc(p.username)} · ${esc(p.role||"user")}</div>
+    </div>
     <span class="pill">${p.is_banned?"BANEADO":p.is_suspended?"SUSPENDIDO":p.is_blocked?"BLOQUEADO":"ACTIVO"}</span>
    </div>
-   ${p.id===ADMIN_UID?'<div class="muted">Administrador principal protegido</div>':`
+   ${p.id===ADMIN_UID
+    ?'<div class="muted">Administrador principal protegido</div>'
+    :`
     <div class="post-actions" style="margin-top:9px">
      <button onclick="setUserFlag('${p.id}','is_blocked',${!p.is_blocked})">${p.is_blocked?"Desbloquear":"Bloquear"}</button>
      <button onclick="setUserFlag('${p.id}','is_suspended',${!p.is_suspended})">${p.is_suspended?"Quitar suspensión":"Suspender"}</button>
      <button onclick="banUser('${p.id}',${!p.is_banned})">${p.is_banned?"Quitar baneo":"Banear"}</button>
     </div>`}
   </div>`).join("")||'<div class="empty">No hay usuarios.</div>';
- }catch(e){box.innerHTML=`<div class="notice">${esc(e.message)}</div>`;}
+
+ }catch(e){
+  box.innerHTML=`<div class="notice">${esc(e.message)}</div>`;
+ }
 }
+
 async function setUserFlag(id,field,value){
  if(!isAdmin||id===ADMIN_UID)return;
+
  try{
-  const {error}=await db.from("bridge2_profiles").update({[field]:value,updated_at:new Date().toISOString()}).eq("id",id);
+  const {error}=await db
+   .from("bridge2_profiles")
+   .update({[field]:value,updated_at:new Date().toISOString()})
+   .eq("id",id);
+
   if(error)throw error;
+
   notify("Estado del usuario actualizado.");
   loadAdminUsers();
- }catch(e){notify("No se pudo actualizar: "+e.message);}
+
+ }catch(e){
+  notify("No se pudo actualizar: "+e.message);
+ }
 }
+
 async function banUser(id,value){
  if(!isAdmin||id===ADMIN_UID)return;
- const reason=value?(prompt("Motivo del baneo:")||"Incumplimiento de las normas"):"";
+
+ const reason=value
+  ?(prompt("Motivo del baneo:")||"Incumplimiento de las normas")
+  :"";
+
  try{
-  const {error}=await db.from("bridge2_profiles").update({
-   is_banned:value,ban_reason:reason,updated_at:new Date().toISOString()
-  }).eq("id",id);
+  const {error}=await db
+   .from("bridge2_profiles")
+   .update({
+    is_banned:value,
+    ban_reason:reason,
+    updated_at:new Date().toISOString()
+   })
+   .eq("id",id);
+
   if(error)throw error;
+
   notify("Estado de baneo actualizado.");
   loadAdminUsers();
- }catch(e){notify(e.message);}
+
+ }catch(e){
+  notify(e.message);
+ }
 }
 
 /* RECUPERAR SESIÓN */
 (async function init(){
  try{
   const {data,error}=await db.auth.getSession();
+
   if(error)throw error;
-  if(data.session?.user)await startApp(data.session.user);
+
+  if(data.session?.user)
+   await startApp(data.session.user);
+
  }catch(e){
-  showAuthError("Error al iniciar: "+e.message);
+  showAuthError("Error al iniciar: "+authErrorText(e));
  }
 })();
 </script>
