@@ -4,21 +4,32 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#080d17">
-<title>BRIDGE CHAT PRO SOCIAL</title>
+<title>BRIDGE CHAT</title>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
 :root{
- --bg:#080d17;--panel:#101a2a;--panel2:#17243a;
- --purple:#667eea;--purple2:#764ba2;--purple3:#9b8cff;
- --text:#f4f6fa;--muted:#91a0b5;--line:#27364d;
- --red:#e45c65;--green:#42c99a;
+ --bg:#080d17;
+ --panel:#101a2a;
+ --panel2:#17243a;
+ --purple:#667eea;
+ --purple2:#764ba2;
+ --purple3:#9b8cff;
+ --text:#f4f6fa;
+ --muted:#91a0b5;
+ --line:#27364d;
+ --red:#e45c65;
+ --green:#42c99a;
 }
-*{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--text);font-family:Montserrat,Arial,sans-serif}
+
+*{box-sizing:border-box;margin:0;padding:0}
+body{margin:0;background:var(--bg);color:var(--text);font-family:Montserrat,Arial,sans-serif;min-height:100vh}
 button,input,textarea,select{font:inherit}
 button{cursor:pointer}
 .hidden{display:none!important}
+
+/* LOGIN */
 #auth{max-width:440px;margin:7vh auto;padding:16px}
 .authbox,.card{background:var(--panel);border:1px solid var(--line);border-radius:17px;padding:18px}
 .authbox{padding:26px}
@@ -38,10 +49,14 @@ input:focus,textarea:focus,select:focus{border-color:var(--purple);box-shadow:0 
 .btn.small{padding:7px 10px;font-size:11px}
 .btn:disabled{opacity:.5}
 .authbox>.btn{width:100%;margin-top:10px}
+
+/* HEADER */
 header{height:66px;background:#0c1422;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 20px;position:sticky;top:0;z-index:40}
 .headright{display:flex;align-items:center;gap:10px}
 .avatar{width:39px;height:39px;flex:0 0 39px;border-radius:50%;display:grid;place-items:center;overflow:hidden;background:linear-gradient(135deg,#a7b5ff,var(--purple2));color:white;font-weight:800}
 .avatar img{width:100%;height:100%;object-fit:cover}
+
+/* LAYOUT */
 .layout{display:grid;grid-template-columns:245px minmax(0,1fr);max-width:1450px;margin:auto;min-height:calc(100vh - 66px)}
 aside{border-right:1px solid var(--line);padding:17px 12px;background:#0b1320;position:sticky;top:66px;height:calc(100vh - 66px);overflow-y:auto}
 .navlabel{font-size:9px;color:#687991;font-weight:800;letter-spacing:2px;padding:15px 12px 6px}
@@ -62,11 +77,13 @@ h3{font-size:14px;margin:0 0 12px}
 .pill{font-size:10px;border:1px solid var(--line);border-radius:30px;padding:5px 8px;color:#b9b4ff;white-space:nowrap}
 .notice{background:#1a2a40;color:#cbd9ea;padding:12px;border-radius:10px;font-size:12px;margin:10px 0}
 .empty{text-align:center;padding:30px 10px;color:var(--muted);font-size:12px}
+
+/* CHAT */
 .chatlistitem{padding:13px;border-bottom:1px solid var(--line);cursor:pointer}
 .chatlistitem:hover{background:#17243a}
 .chatwindow{border:1px solid #39375f;border-radius:18px;overflow:hidden;background:#0b1321;box-shadow:0 12px 35px #0004}
 .chathead{padding:14px 15px;background:linear-gradient(120deg,#171c39,#251b3b);border-bottom:1px solid #39375f}
-.messages{height:52vh;min-height:300px;overflow:auto;padding:15px;background:radial-gradient(ellipse at top,#171a35,#09111e);overflow-anchor:auto;overscroll-behavior:contain}
+.messages{height:52vh;min-height:300px;overflow:auto;padding:15px;background:radial-gradient(ellipse at top,#171a35,#09111e)}
 .messages::-webkit-scrollbar{width:6px}
 .messages::-webkit-scrollbar-track{background:#10182a}
 .messages::-webkit-scrollbar-thumb{background:#514b85;border-radius:10px}
@@ -74,12 +91,12 @@ h3{font-size:14px;margin:0 0 12px}
 .bubble{background:#202943;padding:12px 14px;border:1px solid #353d60;border-radius:17px 17px 17px 5px;margin:10px 0;max-width:min(86%,570px);width:max-content;white-space:pre-wrap;overflow-wrap:anywhere;box-shadow:0 5px 18px #0003}
 .bubble.mine{margin-left:auto;background:linear-gradient(135deg,#514a94,#65418b);border-color:#8171d0;color:#fff;border-radius:17px 17px 5px 17px}
 .bubble small{display:block;font-size:9px;color:#c0c6dc;margin-top:7px}
-@keyframes slideUp{from{opacity:0;transform:translateY(9px)}to{opacity:1;transform:translateY(0)}}
-@keyframes popIn{from{opacity:0;transform:scale(.88)}to{opacity:1;transform:scale(1)}}
 .sendbar{display:flex;gap:8px;padding:12px;background:#11182b;border-top:1px solid #34365a;align-items:center}
 .sendbar input{margin:0;min-width:0;border-radius:25px;border-color:#48436e}
 .sendbar input:focus{border-color:#9888ff;box-shadow:0 0 0 3px #8068ed35}
 .sendbar button{flex-shrink:0;border-radius:25px}
+
+/* ADMIN */
 .stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
 .stat{background:#142238;border:1px solid var(--line);padding:15px;border-radius:13px}
 .stat b{display:block;color:#a99aff;font-size:22px;margin-top:7px}
@@ -89,7 +106,9 @@ h3{font-size:14px;margin:0 0 12px}
 .adminnav button.active,.adminnav button:hover{background:#29254a;color:#b9b4ff}
 .useritem{padding:13px 0;border-bottom:1px solid var(--line)}
 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+
 #toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:#26364b;border:1px solid #8876ef;padding:12px 18px;border-radius:12px;z-index:100;max-width:90%;font-size:12px}
+
 .chat-tools{display:flex;gap:7px;flex-wrap:wrap;padding:10px;background:#11182b;border-top:1px solid #34365a}
 .chat-tools button{background:#242544;color:#d4ccff;border:1px solid #49456f;border-radius:10px;padding:8px 10px;font-size:12px}
 .chat-tools button:hover{background:#38315e}
@@ -99,8 +118,7 @@ h3{font-size:14px;margin:0 0 12px}
 .recording{color:#ff9292;font-size:11px;padding:7px}
 .message-reactions{display:flex;gap:5px;flex-wrap:wrap;margin-top:7px}
 .message-reactions button{border:1px solid #655b98;background:#29284b;color:white;border-radius:20px;padding:4px 8px;font-size:11px}
-.composer-wrap{position:relative}
-.pop-panel{background:#141c32;border:1px solid #514b85;border-radius:15px;padding:12px;margin:8px 10px;box-shadow:0 12px 35px #0007;animation:popIn .16s ease}
+.pop-panel{background:#141c32;border:1px solid #514b85;border-radius:15px;padding:12px;margin:8px 10px;box-shadow:0 12px 35px #0007}
 .panel-tabs{display:flex;gap:6px;overflow-x:auto;padding-bottom:8px}
 .panel-tabs button{border:1px solid #45436c;background:#202642;color:#c9c4ed;border-radius:20px;padding:7px 10px;font-size:11px;white-space:nowrap}
 .panel-tabs button.active{background:linear-gradient(120deg,var(--purple),var(--purple2));color:white}
@@ -108,7 +126,7 @@ h3{font-size:14px;margin:0 0 12px}
 .emoji-grid button{font-size:23px;background:transparent;border:0;border-radius:8px;padding:5px}
 .emoji-grid button:hover{background:#38345e}
 .sticker-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
-.sticker-grid button{font-size:38px;min-height:75px;border:1px solid #39395f;border-radius:13px;background:#202642;transition:.18s}
+.sticker-grid button{font-size:38px;min-height:75px;border:1px solid #39395f;border-radius:13px;background:#202642}
 .sticker-grid button:hover{transform:scale(1.07);background:#39315f}
 .menu-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
 .menu-option{background:#202642;border:1px solid #41416c;border-radius:12px;padding:12px 5px;color:#e8e7ff;display:flex;flex-direction:column;align-items:center;gap:6px;font-size:11px}
@@ -118,7 +136,7 @@ h3{font-size:14px;margin:0 0 12px}
 .message-spoiler.revealed{color:white}
 .translation-result{margin-top:10px;padding:10px 12px;border-left:3px solid #9b8cff;background:#171d35;border-radius:8px;color:#e4ddff;font-size:12px;line-height:1.6;white-space:pre-wrap;overflow-wrap:anywhere}
 .translation-label{display:block;color:#a99aff;font-size:9px;font-weight:800;letter-spacing:1px;margin-bottom:5px}
-.translation-result button{display:block;margin-top:7px;background:transparent;border:0;color:#b9b4ff;font-size:10px;padding:3px 0}
+
 @media(max-width:850px){
  .layout{grid-template-columns:205px minmax(0,1fr)}
  main{padding:18px 14px}
@@ -250,33 +268,6 @@ h3{font-size:14px;margin:0 0 12px}
 <p class="muted">Mantén tu contraseña segura. El cierre de sesión termina la sesión en este dispositivo.</p>
 <button class="btn secondary" onclick="logout()">Cerrar sesión</button>
 </div>
-<div class="card">
-<h3>🌐 Idioma y traducción automática</h3>
-<label class="muted">Traducir los mensajes recibidos a:</label>
-<select id="translationLanguage" onchange="saveTranslationSettings()">
-<option value="es">Español</option>
-<option value="ru">Русский — Ruso</option>
-<option value="en">English — Inglés</option>
-<option value="de">Deutsch — Alemán</option>
-<option value="fr">Français — Francés</option>
-<option value="pt">Português — Portugués</option>
-<option value="it">Italiano — Italiano</option>
-<option value="zh-CN">中文 — Chino</option>
-<option value="tr">Türkçe — Turco</option>
-<option value="ar">العربية — Árabe</option>
-</select>
-<label class="row" style="margin-top:12px">
-<input id="autoTranslation" type="checkbox" style="width:auto;margin-right:8px" onchange="saveTranslationSettings()">
-<span>Traducir automáticamente los mensajes recibidos</span>
-</label>
-<p class="muted">La traducción aparece debajo del mensaje original. Tus mensajes enviados no se traducen. Puedes traducir manualmente cada mensaje recibido.</p>
-<button class="btn secondary small" onclick="saveTranslationSettings()">GUARDAR PREFERENCIAS</button>
-</div>
-<div class="card">
-<h3>Funciones no disponibles</h3>
-<p class="muted">Las llamadas de voz, videollamadas, vídeos y videomensajes no están habilitados en esta versión.</p>
-<p class="muted">Los mensajes utilizan las políticas de acceso de Supabase. Esta versión no ofrece cifrado de extremo a extremo.</p>
-</div>
 </section>
 
 <section id="page-admin" class="hidden">
@@ -343,7 +334,6 @@ h3{font-size:14px;margin:0 0 12px}
 <div id="toast" class="hidden"></div>
 <script>
 'use strict';
-
 const SUPABASE_URL='https://uypowqvwaiaifrbpbhzi.supabase.co';
 const SUPABASE_KEY='sb_publishable_Q66GEjrlqemGaaeRuQd6XQ_Ik6T_3CW';
 const ADMIN_UID='2825ea45-75d3-4d71-b58e-50ff52b59f54';
@@ -1215,275 +1205,6 @@ async function publishAnnouncement(){
 }
 
 loadTranslationSettings();
-
-(function bridgeInstallStyles(){
- const css=`
- .bridge-md-preview{padding:10px 13px;margin:8px 0;border:1px solid rgba(180,150,255,.25);border-radius:13px;background:rgba(100,75,160,.10);font-size:13px}
- .bridge-md-preview-head{font-size:10px;font-weight:800;letter-spacing:1.5px;color:#b9a1ff;margin-bottom:7px}
- .bridge-md-preview-body{white-space:pre-wrap;overflow-wrap:anywhere}
- .bridge-md-preview-body blockquote{margin:5px 0;padding:7px 10px;border-left:3px solid #a78bfa;background:rgba(167,139,250,.08);border-radius:5px}
- .bridge-clean-copy{font-size:11px!important;padding:5px 8px!important;border-radius:8px!important}
- .bridge-shortcuts{display:flex;flex-wrap:wrap;gap:7px;padding:9px 10px;border-top:1px solid rgba(150,150,180,.15);border-bottom:1px solid rgba(150,150,180,.15)}
- .bridge-shortcuts button{border:1px solid rgba(160,150,190,.25);background:rgba(100,85,140,.13);color:inherit;border-radius:10px;padding:8px 10px;font-size:12px;cursor:pointer}
- .bridge-shortcuts button:active{transform:scale(.97)}
- .bridge-ai-launch{position:fixed;right:17px;bottom:20px;z-index:9998;border:0;border-radius:30px;padding:13px 17px;background:linear-gradient(135deg,#8065d9,#4932a0);color:white;font-weight:800;box-shadow:0 8px 30px #0005;cursor:pointer}
- .bridge-ai-panel{position:fixed;right:14px;bottom:78px;width:min(360px,calc(100vw - 28px));height:min(480px,65vh);z-index:9999;background:#111827;color:#f8fafc;border:1px solid #8065d9;border-radius:18px;box-shadow:0 15px 50px #0009;display:flex;flex-direction:column;overflow:hidden}
- .bridge-ai-head{padding:14px;background:linear-gradient(120deg,#45318f,#171c35);display:flex;justify-content:space-between;align-items:center;font-weight:800}
- .bridge-ai-head button{background:transparent;color:white;border:0;font-size:20px}
- .bridge-ai-log{padding:12px;overflow:auto;flex:1;font-size:13px}
- .bridge-ai-msg{padding:10px 12px;border-radius:12px;margin:7px 0;white-space:pre-wrap;line-height:1.5;background:#20283b}
- .bridge-ai-msg.user{background:#45318f;margin-left:24px}
- .bridge-ai-input{display:flex;gap:7px;padding:10px;border-top:1px solid #343b50}
- .bridge-ai-input input{min-width:0;flex:1;background:#20283b;color:white;border:1px solid #48506a;border-radius:10px;padding:11px}
- .bridge-ai-input button,.bridge-ai-go{border:0;border-radius:10px;padding:10px 12px;background:#8065d9;color:white;font-weight:700}
- .bridge-ai-go{margin-top:8px}
- .bridge-clean-copy:hover,.bridge-shortcuts button:hover{border-color:#a78bfa}
- `;
- const style=document.createElement('style');style.id='bridgeEnhancementStyles';style.textContent=css;document.head.appendChild(style);
-})();
-
-function bridgeMarkdownToHtml(source){
- const lines=String(source||'').split('\n');
- return lines.map(line=>{
-  if(line.startsWith('>')){
-   let quote=esc(line.replace(/^>\s?/,''));
-   quote=quote.replace(/\*\*(.+?)\*\*/g,'<strong>$1</strong>');
-   quote=quote.replace(/~~(.+?)~~/g,'<del>$1</del>');
-   quote=quote.replace(/`(.+?)`/g,'<code>$1</code>');
-   return '<blockquote>'+quote+'</blockquote>';
-  }
-  let safe=esc(line);
-  safe=safe.replace(/\*\*(.+?)\*\*/g,'<strong>$1</strong>');
-  safe=safe.replace(/~~(.+?)~~/g,'<del>$1</del>');
-  safe=safe.replace(/_(.+?)_/g,'<em>$1</em>');
-  safe=safe.replace(/`(.+?)`/g,'<code>$1</code>');
-  return safe||' ';
- }).join('\n');
-}
-function bridgeUpdateMarkdownPreview(){
- const input=$('messageInput'),preview=$('bridgeMarkdownPreview'),body=$('bridgeMarkdownPreviewBody');
- if(!input||!preview||!body)return;
- const value=input.value.trim();
- if(!value){preview.classList.add('hidden');body.innerHTML='';return}
- preview.classList.remove('hidden');
- body.innerHTML=bridgeMarkdownToHtml(value);
-}
-function bridgeInstallMarkdownPreview(){
- const input=$('messageInput'),sendbar=input?.closest('.sendbar');
- if(!input||!sendbar)return;
- if(!$('bridgeMarkdownPreview')){
-  const preview=document.createElement('div');
-  preview.id='bridgeMarkdownPreview';
-  preview.className='bridge-md-preview hidden';
-  preview.innerHTML='<div class="bridge-md-preview-head">VISTA PREVIA · MARKDOWN</div><div id="bridgeMarkdownPreviewBody" class="bridge-md-preview-body"></div>';
-  sendbar.parentNode.insertBefore(preview,sendbar);
- }
- if(input.dataset.bridgePreview!=='yes'){
-  input.dataset.bridgePreview='yes';
-  input.addEventListener('input',bridgeUpdateMarkdownPreview);
- }
- bridgeUpdateMarkdownPreview();
-}
-
-async function bridgeCopyText(text){
- try{
-  if(navigator.clipboard&&window.isSecureContext){
-   await navigator.clipboard.writeText(text);
-  }else{
-   const area=document.createElement('textarea');
-   area.value=text;area.style.position='fixed';area.style.opacity='0';
-   document.body.appendChild(area);area.select();
-   const ok=document.execCommand('copy');area.remove();
-   if(!ok)throw new Error('El navegador no permitió copiar.');
-  }
-  notify('Texto limpio copiado.');
- }catch(e){notify('No se pudo copiar: '+e.message)}
-}
-function bridgeAddCleanCopyButtons(){
- const list=$('messageList');if(!list)return;
- list.querySelectorAll('.bubble[data-message-id]').forEach(bubble=>{
-  const actions=bubble.querySelector('.actions');
-  const original=bubble.querySelector('[data-original-content]');
-  if(!actions||!original||actions.querySelector('.bridge-clean-copy'))return;
-  const btn=document.createElement('button');
-  btn.type='button';btn.className='bridge-clean-copy';
-  btn.textContent='Copiar limpio';
-  btn.addEventListener('click',()=>bridgeCopyText(original.dataset.originalContent||original.textContent||''));
-  actions.appendChild(btn);
- });
-}
-
-function bridgeInstallChatShortcuts(){
- const windowChat=document.querySelector('#chatArea .chatwindow');
- if(!windowChat)return;
- let bar=$('bridgeChatShortcuts');
- if(!bar){
-  bar=document.createElement('div');
-  bar.id='bridgeChatShortcuts';
-  bar.className='bridge-shortcuts';
-  bar.innerHTML=`
-   <button type="button" onclick="chooseAttachment()">🖼️ Imagen</button>
-   <button type="button" onclick="chooseAttachment()">📎 Archivo</button>
-   <button type="button" onclick="createPoll()">📊 Encuesta</button>
-   <button type="button" onclick="startRecording()">🎙️ Nota de voz</button>
-   <button type="button" onclick="shareLocation()">📍 Ubicación</button>
-   <button type="button" onclick="shareContact()">👤 Contacto</button>
-   <button type="button" onclick="scheduleMessage()">🕒 Programar</button>
-   <button type="button" onclick="toggleSilent()">🔕 Silencio</button>`;
-  const tools=windowChat.querySelector('.chat-tools');
-  if(tools)tools.insertAdjacentElement('afterend',bar);
-  else windowChat.insertBefore(bar,windowChat.querySelector('.sendbar'));
- }
-}
-
-const BRIDGE_AI_KNOWLEDGE=[
- {keys:['foto','imagen','fotografia','picture','photo'],answer:'Para enviar una foto, abre una conversación y pulsa 🖼️ Imagen en la barra visible de herramientas. También puedes usar el botón Imagen dentro de Opciones.',page:'chats'},
- {keys:['archivo','documento','pdf','adjuntar','file'],answer:'Para adjuntar un documento, abre un chat y pulsa 📎 Archivo. Se admiten documentos dentro del límite indicado en la conversación.',page:'chats'},
- {keys:['grupo','crear grupo','nuevo grupo','group'],answer:'Para crear un grupo, entra en Mensajes y chats y pulsa Crear grupo. Después escribe el nombre del grupo.',page:'chats'},
- {keys:['traduc','idioma','translation','language'],answer:'Puedes traducir un mensaje recibido con el botón 🌐 Traducir que aparece debajo del mensaje. El idioma y la traducción automática se configuran en Configuración.',page:'settings'},
- {keys:['emoji','emojis','carita'],answer:'En una conversación pulsa 😀 Emojis para abrir el panel de emojis y seleccionar una categoría.',page:'chats'},
- {keys:['sticker','stickers'],answer:'En la conversación pulsa 🎭 Stickers para abrir el panel y elegir uno.',page:'chats'},
- {keys:['encuesta','votacion','votar','poll'],answer:'Pulsa 📊 Encuesta en la barra de herramientas del chat. En esta versión se prepara como mensaje informativo; los votos no se almacenan todavía.',page:'chats'},
- {keys:['voz','audio','microfono','nota de voz','grabar'],answer:'Pulsa 🎙️ Nota de voz y concede permiso al micrófono. Pulsa de nuevo para detener y enviar la grabación.',page:'chats'},
- {keys:['ubicacion','localizacion','mapa','location'],answer:'Pulsa 📍 Ubicación dentro del chat y acepta compartir tu ubicación cuando el navegador lo solicite.',page:'chats'},
- {keys:['contacto','telefono','numero'],answer:'Pulsa 👤 Contacto en la barra del chat e introduce el nombre y el dato de contacto que deseas compartir.',page:'chats'},
- {keys:['copiar','copiar limpio','texto limpio'],answer:'Debajo de los mensajes de texto tienes el botón Copiar limpio. Copia solamente el contenido del mensaje, sin nombre ni hora.',page:'chats'},
- {keys:['markdown','negrita','cita','formato','vista previa'],answer:'Escribe en el campo del mensaje. La vista previa aparece encima del botón de envío. Puedes usar **negrita**, _cursiva_, ~~tachado~~, `código` y > cita.',page:'chats'},
- {keys:['responder','respuesta'],answer:'Debajo de cada mensaje pulsa ↩ Responder. El mensaje citado aparecerá encima del campo de escritura.',page:'chats'},
- {keys:['guardar','guardado','favorito'],answer:'Pulsa ☆ Guardar debajo del mensaje. Después podrás encontrarlo en la sección Guardados.',page:'saved'},
- {keys:['muro','publicacion','publicar','feed'],answer:'Entra en Muro social desde la navegación principal. Allí puedes publicar y consultar las publicaciones de la comunidad.',page:'feed'},
- {keys:['personas','buscar usuario','buscar persona','contactar'],answer:'Entra en Personas para buscar perfiles y abrir una conversación con otra persona.',page:'people'},
- {keys:['perfil','biografia','avatar','foto de perfil'],answer:'Entra en Mi perfil para editar tu nombre visible, biografía y dirección de imagen de perfil.',page:'profile'},
- {keys:['administracion','administrador','admin','usuarios','moderacion'],answer:'El panel de administración está disponible únicamente para la cuenta administradora autorizada.',page:'admin'},
- {keys:['programar','programado','mensaje programado'],answer:'El botón Programar está visible, pero el envío automático requiere un servicio de servidor que ejecute los mensajes a la hora indicada. No está activo todavía.',page:'chats'},
- {keys:['editar mensaje','modificar mensaje'],answer:'Debajo de tus propios mensajes pulsa Editar para cambiar el texto.',page:'chats'},
- {keys:['eliminar mensaje','borrar mensaje'],answer:'Debajo de tus propios mensajes pulsa Eliminar para todos. La aplicación pedirá confirmación.',page:'chats'}
-];
-
-let bridgeAiLastPage='chats';
-
-function bridgeAiFindAnswer(question){
- const q=String(question||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
- let best=null,bestScore=0;
- BRIDGE_AI_KNOWLEDGE.forEach(item=>{
-  let score=0;
-  item.keys.forEach(key=>{
-   const k=key.normalize('NFD').replace(/[\u0300-\u036f]/g,'');
-   if(q.includes(k))score=Math.max(score,k.length);
-  });
-  if(score>bestScore){bestScore=score;best=item}
- });
- return best;
-}
-function bridgeAiAddMessage(message,who){
- const log=$('bridgeAiLog');if(!log)return;
- const div=document.createElement('div');
- div.className='bridge-ai-msg '+(who==='user'?'user':'');
- div.textContent=message;
- log.appendChild(div);log.scrollTop=log.scrollHeight;
-}
-function bridgeAiAsk(){
- const input=$('bridgeAiInput');if(!input)return;
- const question=input.value.trim();if(!question)return;
- bridgeAiAddMessage(question,'user');input.value='';
- const match=bridgeAiFindAnswer(question);
- if(match){
-  bridgeAiLastPage=match.page;
-  bridgeAiAddMessage(match.answer,'bot');
-  const log=$('bridgeAiLog');
-  const button=document.createElement('button');
-  button.className='bridge-ai-go';
-  button.textContent='Llévame allí';
-  button.addEventListener('click',()=>{
-   if(match.page==='chats'&&!activeChat){
-    go('chats');
-    notify('Abre una conversación para utilizar las herramientas del chat.');
-   }else{
-    go(match.page);
-    if(match.page==='chats')notify('Ya estás en Mensajes y chats.');
-   }
-   $('bridgeAiPanel')?.classList.add('hidden');
-  });
-  log.appendChild(button);log.scrollTop=log.scrollHeight;
- }else{
-  bridgeAiAddMessage('Todavía no tengo una respuesta específica para esa pregunta. Puedo orientarte sobre chats, grupos, fotos, archivos, traducciones, encuestas, notas de voz, ubicación, contactos, publicaciones, perfiles y administración.','bot');
- }
-}
-function bridgeAiToggle(){
- const panel=$('bridgeAiPanel');
- if(panel)panel.classList.toggle('hidden');
-}
-function bridgeInstallAI(){
- if(!$('bridgeAiLauncher')){
-  const launch=document.createElement('button');
-  launch.id='bridgeAiLauncher';
-  launch.className='bridge-ai-launch';
-  launch.type='button';
-  launch.textContent='✦ BRIDGE AI';
-  launch.addEventListener('click',bridgeAiToggle);
-  document.body.appendChild(launch);
- }
- if(!$('bridgeAiPanel')){
-  const panel=document.createElement('div');
-  panel.id='bridgeAiPanel';
-  panel.className='bridge-ai-panel hidden';
-  panel.innerHTML=`
-   <div class="bridge-ai-head">
-    <span>✦ BRIDGE AI · AYUDA</span>
-    <button type="button" aria-label="Cerrar" onclick="bridgeAiToggle()">×</button>
-   </div>
-   <div id="bridgeAiLog" class="bridge-ai-log">
-    <div class="bridge-ai-msg">¡Hola! Soy la guía de BRIDGE CHAT. Pregúntame dónde está una función o cómo utilizarla.</div>
-   </div>
-   <div class="bridge-ai-input">
-    <input id="bridgeAiInput" maxlength="300" placeholder="¿Cómo envío una foto?" onkeydown="if(event.key==='Enter')bridgeAiAsk()">
-    <button type="button" onclick="bridgeAiAsk()">Enviar</button>
-   </div>`;
-  document.body.appendChild(panel);
- }
-}
-
-function bridgeInstallEnhancements(){
- bridgeInstallAI();
- if($('chatArea')&&!$('chatArea').classList.contains('hidden')){
-  bridgeInstallChatShortcuts();
-  bridgeInstallMarkdownPreview();
-  bridgeAddCleanCopyButtons();
- }
-}
-
-const bridgeOriginalLoadMessages=loadMessages;
-loadMessages=async function(){
- await bridgeOriginalLoadMessages();
- bridgeAddCleanCopyButtons();
- bridgeInstallMarkdownPreview();
- bridgeInstallChatShortcuts();
-};
-
-const bridgeOriginalOpenChat=openChat;
-openChat=async function(id){
- await bridgeOriginalOpenChat(id);
- bridgeInstallChatShortcuts();
- bridgeInstallMarkdownPreview();
- bridgeAddCleanCopyButtons();
-};
-
-const bridgeOriginalGo=go;
-go=function(page){
- bridgeOriginalGo(page);
- bridgeInstallAI();
-};
-
-document.addEventListener('DOMContentLoaded',()=>{
- bridgeInstallAI();
- bridgeInstallEnhancements();
-});
-
-const bridgeOriginalStartApp=startApp;
-startApp=async function(user){
- await bridgeOriginalStartApp(user);
- bridgeInstallEnhancements();
-};
 
 (async()=>{
  try{
