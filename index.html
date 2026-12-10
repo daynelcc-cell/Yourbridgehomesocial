@@ -2,12 +2,16 @@
 <html lang="es">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<meta name="viewport"
+content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#100d1c">
 <title>BRIDGE CHAT PRO SOCIAL</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+<link href="
+https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap"
+rel="stylesheet">
+<link rel="stylesheet" href="
+https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
 :root{--bg:#0c0a14;--panel:#151222;--panel2:#1d1930;--line:#302944;--gold:#e8c477;--purple:#8e6ce8;--text:#f7f3ff;--muted:#a9a2bb;--danger:#ed6479;--green:#57c99b;--radius:17px}
@@ -17,47 +21,67 @@ button,input,textarea,select{font:inherit}
 button{cursor:pointer}
 .hidden{display:none!important}
 .app{min-height:100vh}
-.topbar{height:66px;position:sticky;top:0;z-index:20;background:#100d1cf2;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 20px;backdrop-filter:blur(16px)}
+.topbar{height:66px;position:sticky;top:0;z-index:20;background:#100d1cf2;border-bottom:1px
+solid
+var(--line);display:flex;align-items:center;justify-content:space-between;padding:0
+20px;backdrop-filter:blur(16px)}
 .brand{font-size:19px;font-weight:800;letter-spacing:1px;color:var(--gold)}
 .brand span{color:white}
 .top-actions{display:flex;align-items:center;gap:10px}
-.iconbtn{background:var(--panel2);border:1px solid var(--line);color:white;width:40px;height:40px;border-radius:12px}
-.layout{display:grid;grid-template-columns:235px minmax(0,1fr);max-width:1450px;margin:auto}
-.sidebar{padding:20px 14px;border-right:1px solid var(--line);min-height:calc(100vh - 66px)}
-.user-mini{display:flex;align-items:center;gap:10px;padding:12px;margin-bottom:20px;background:var(--panel);border:1px solid var(--line);border-radius:15px;overflow:hidden}
+.iconbtn{background:var(--panel2);border:1px solid
+var(--line);color:white;width:40px;height:40px;border-radius:12px}
+.layout{display:grid;grid-template-columns:235px
+minmax(0,1fr);max-width:1450px;margin:auto}
+.sidebar{padding:20px 14px;border-right:1px solid
+var(--line);min-height:calc(100vh - 66px)}
+.user-mini{display:flex;align-items:center;gap:10px;padding:12px;margin-bottom:20px;background:var(--panel);border:1px
+solid var(--line);border-radius:15px;overflow:hidden}
 .avatar{width:42px;height:42px;flex-shrink:0;border-radius:50%;object-fit:cover;background:linear-gradient(135deg,#7954bd,#d7a85d);display:grid;place-items:center;color:white;font-weight:800}
 .avatar.small{width:34px;height:34px}
 .avatar.large{width:76px;height:76px}
-.user-mini strong{font-size:13px;display:block;overflow:hidden;text-overflow:ellipsis}
+.user-mini
+strong{font-size:13px;display:block;overflow:hidden;text-overflow:ellipsis}
 .user-mini small{color:var(--muted)}
 .nav,.admin-nav{display:grid;gap:6px}
-.nav button,.admin-nav button{background:transparent;border:0;color:var(--muted);padding:13px 14px;text-align:left;border-radius:12px;font-weight:600}
+.nav button,.admin-nav
+button{background:transparent;border:0;color:var(--muted);padding:13px
+14px;text-align:left;border-radius:12px;font-weight:600}
 .nav button i,.admin-nav button i{width:25px;color:var(--gold)}
-.nav button.active,.nav button:hover,.admin-nav button.active{background:linear-gradient(90deg,#33264e,#211a32);color:white}
-.admin-label{margin:25px 12px 8px;color:var(--gold);font-size:10px;letter-spacing:1.6px;font-weight:800}
+.nav button.active,.nav button:hover,.admin-nav
+button.active{background:linear-gradient(90deg,#33264e,#211a32);color:white}
+.admin-label{margin:25px 12px
+8px;color:var(--gold);font-size:10px;letter-spacing:1.6px;font-weight:800}
 .main{padding:25px;min-width:0;max-width:1000px;width:100%;margin:auto}
 .page-title{font-size:25px;font-weight:800;margin:0 0 6px}
 .subtitle{color:var(--muted);font-size:13px;margin-bottom:22px}
-.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:18px;margin-bottom:15px}
+.card{background:var(--panel);border:1px solid
+var(--line);border-radius:var(--radius);padding:18px;margin-bottom:15px}
 .card h3{margin:0 0 13px;font-size:16px}
-.btn{border:0;border-radius:11px;padding:11px 16px;font-weight:700;background:linear-gradient(135deg,var(--gold),#c99b4e);color:#21182a}
-.btn.secondary{background:var(--panel2);border:1px solid var(--line);color:white}
+.btn{border:0;border-radius:11px;padding:11px
+16px;font-weight:700;background:linear-gradient(135deg,var(--gold),#c99b4e);color:#21182a}
+.btn.secondary{background:var(--panel2);border:1px solid
+var(--line);color:white}
 .btn.danger{background:#562536;color:#ffdce3}
 .btn.small{padding:7px 10px;font-size:12px}
 .btn:disabled{opacity:.55;cursor:wait}
-.field{width:100%;background:#0e0b17;color:white;border:1px solid var(--line);border-radius:11px;padding:13px;outline:none;margin:6px 0 12px}
+.field{width:100%;background:#0e0b17;color:white;border:1px solid
+var(--line);border-radius:11px;padding:13px;outline:none;margin:6px 0 12px}
 .field:focus{border-color:var(--gold)}
 textarea.field{resize:vertical;min-height:90px}
 .row{display:flex;align-items:center;gap:10px}
 .between{justify-content:space-between}
 .muted{color:var(--muted)}
 .smalltext{font-size:12px}
-.auth-wrap{min-height:100vh;display:grid;place-items:center;padding:20px;background:radial-gradient(ellipse at top,#2b2042 0,transparent 55%),var(--bg)}
-.auth-card{width:min(430px,100%);background:var(--panel);border:1px solid var(--line);border-radius:23px;padding:28px;box-shadow:0 25px 80px #0008}
+.auth-wrap{min-height:100vh;display:grid;place-items:center;padding:20px;background:radial-gradient(ellipse
+at top,#2b2042 0,transparent 55%),var(--bg)}
+.auth-card{width:min(430px,100%);background:var(--panel);border:1px solid
+var(--line);border-radius:23px;padding:28px;box-shadow:0 25px 80px #0008}
 .auth-logo{text-align:center;font-size:25px;font-weight:800;color:var(--gold);margin-bottom:8px}
 .auth-card h2{text-align:center;margin:10px 0}
-.auth-tabs{display:flex;background:#0e0b17;padding:5px;border-radius:12px;margin:20px 0}
-.auth-tabs button{flex:1;background:none;border:0;color:var(--muted);padding:10px;border-radius:9px}
+.auth-tabs{display:flex;background:#0e0b17;padding:5px;border-radius:12px;margin:20px
+0}
+.auth-tabs
+button{flex:1;background:none;border:0;color:var(--muted);padding:10px;border-radius:9px}
 .auth-tabs button.active{background:var(--panel2);color:white}
 .full{width:100%}
 .auth-status{min-height:22px;margin-top:12px;line-height:1.5;overflow-wrap:anywhere}
@@ -65,51 +89,71 @@ textarea.field{resize:vertical;min-height:90px}
 .post{padding:18px}
 .post-head{display:flex;align-items:center;gap:10px;margin-bottom:12px}
 .post-content{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.55}
-.post-actions{display:flex;gap:8px;border-top:1px solid var(--line);padding-top:12px;margin-top:14px}
-.post-actions button{background:transparent;border:0;color:var(--muted);padding:8px}
+.post-actions{display:flex;gap:8px;border-top:1px solid
+var(--line);padding-top:12px;margin-top:14px}
+.post-actions
+button{background:transparent;border:0;color:var(--muted);padding:8px}
 .post-actions button:hover{color:var(--gold)}
-.chat-layout{display:grid;grid-template-columns:280px minmax(0,1fr);height:min(75vh,760px);min-height:500px;background:var(--panel);border:1px solid var(--line);border-radius:17px;overflow:hidden}
+.chat-layout{display:grid;grid-template-columns:280px
+minmax(0,1fr);height:min(75vh,760px);min-height:500px;background:var(--panel);border:1px
+solid var(--line);border-radius:17px;overflow:hidden}
 .chat-list{border-right:1px solid var(--line);overflow:auto}
 .chat-list-head{padding:15px;border-bottom:1px solid var(--line)}
-.chat-item{display:flex;gap:10px;padding:13px;border-bottom:1px solid #ffffff0a;cursor:pointer;align-items:center}
+.chat-item{display:flex;gap:10px;padding:13px;border-bottom:1px solid
+#ffffff0a;cursor:pointer;align-items:center}
 .chat-item:hover,.chat-item.active{background:var(--panel2)}
 .chat-item strong{font-size:13px}
 .chat-item small{display:block;color:var(--muted);margin-top:4px}
 .chat-window{display:flex;flex-direction:column;min-width:0;min-height:0}
-.chat-head{padding:13px 16px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:10px}
-.messages{flex:1;overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:10px;background:radial-gradient(ellipse at center,#171126 0,transparent 80%)}
-.msg{max-width:82%;align-self:flex-start;background:#272139;border:1px solid #ffffff0b;border-radius:15px 15px 15px 4px;padding:10px 12px;overflow-wrap:anywhere}
-.msg.mine{align-self:flex-end;background:#49366c;border-radius:15px 15px 4px 15px}
+.chat-head{padding:13px 16px;border-bottom:1px solid
+var(--line);display:flex;align-items:center;gap:10px}
+.messages{flex:1;overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:10px;background:radial-gradient(ellipse
+at center,#171126 0,transparent 80%)}
+.msg{max-width:82%;align-self:flex-start;background:#272139;border:1px
+solid #ffffff0b;border-radius:15px 15px 15px 4px;padding:10px
+12px;overflow-wrap:anywhere}
+.msg.mine{align-self:flex-end;background:#49366c;border-radius:15px 15px
+4px 15px}
 .msg-author{font-size:11px;color:var(--gold);margin-bottom:5px}
 .msg-time{font-size:10px;color:#c1b9d1;text-align:right;margin-top:6px}
 .msg-tools{display:flex;gap:8px;margin-top:6px;flex-wrap:wrap}
-.msg-tools button{border:0;background:transparent;color:#d8c9f5;font-size:11px;padding:2px}
+.msg-tools
+button{border:0;background:transparent;color:#d8c9f5;font-size:11px;padding:2px}
 .composer{padding:12px;border-top:1px solid var(--line);background:#151222}
 .composer-tools{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:8px}
-.composer-tools button{background:var(--panel2);border:1px solid var(--line);color:var(--gold);border-radius:8px;padding:7px 10px}
+.composer-tools button{background:var(--panel2);border:1px solid
+var(--line);color:var(--gold);border-radius:8px;padding:7px 10px}
 .compose-row{display:flex;gap:8px;align-items:flex-end}
 .compose-row textarea{min-height:44px;max-height:120px;margin:0}
-.preview{font-size:12px;color:var(--muted);padding:7px 2px;white-space:pre-wrap}
+.preview{font-size:12px;color:var(--muted);padding:7px
+2px;white-space:pre-wrap}
 .empty{text-align:center;padding:45px 15px;color:var(--muted)}
 .empty i{font-size:30px;color:var(--gold);margin-bottom:12px}
 .profile-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .stat-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
 .stat{background:var(--panel2);padding:16px;border-radius:13px}
 .stat strong{display:block;font-size:24px;color:var(--gold)}
-.user-row{display:flex;align-items:center;gap:10px;padding:12px 0;border-bottom:1px solid var(--line)}
+.user-row{display:flex;align-items:center;gap:10px;padding:12px
+0;border-bottom:1px solid var(--line)}
 .user-row .grow{flex:1;min-width:0}
 .notice{padding:12px;border-radius:11px;background:#30243f;color:#e8d9ff;margin-bottom:12px}
-.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);z-index:90;background:#302744;border:1px solid var(--gold);padding:12px 18px;border-radius:12px;box-shadow:0 10px 35px #0009;max-width:90%;font-size:13px}
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);z-index:90;background:#302744;border:1px
+solid var(--gold);padding:12px 18px;border-radius:12px;box-shadow:0 10px
+35px #0009;max-width:90%;font-size:13px}
 .mobile-nav{display:none}
 @media(max-width:800px){
  .layout{display:block}
  .sidebar{display:none}
  .main{padding:17px 12px 90px}
- .mobile-nav{display:flex;position:fixed;bottom:0;left:0;right:0;z-index:30;background:#130f20;border-top:1px solid var(--line);justify-content:space-around;padding:8px 3px calc(8px + env(safe-area-inset-bottom))}
- .mobile-nav button{border:0;background:none;color:var(--muted);font-size:10px;padding:5px}
+ .mobile-nav{display:flex;position:fixed;bottom:0;left:0;right:0;z-index:30;background:#130f20;border-top:1px
+solid var(--line);justify-content:space-around;padding:8px 3px calc(8px +
+env(safe-area-inset-bottom))}
+ .mobile-nav
+button{border:0;background:none;color:var(--muted);font-size:10px;padding:5px}
  .mobile-nav i{display:block;font-size:18px;margin-bottom:4px}
  .mobile-nav button.active{color:var(--gold)}
- .chat-layout{grid-template-columns:1fr;height:calc(100dvh - 175px);min-height:480px}
+ .chat-layout{grid-template-columns:1fr;height:calc(100dvh -
+175px);min-height:480px}
  .chat-list{display:block}
  .chat-window{display:none}
  .chat-layout.in-chat .chat-list{display:none}
@@ -125,31 +169,45 @@ textarea.field{resize:vertical;min-height:90px}
 <div id="authScreen" class="auth-wrap">
  <div class="auth-card">
   <div class="auth-logo">BRIDGE CHAT</div>
-  <div class="muted smalltext" style="text-align:center">PRO SOCIAL · TU PUENTE AL MUNDO</div>
+  <div class="muted smalltext" style="text-align:center">PRO SOCIAL · TU
+PUENTE AL MUNDO</div>
   <div class="auth-tabs">
-   <button id="loginTab" class="active" type="button" onclick="showAuth('login')">Iniciar sesión</button>
-   <button id="registerTab" type="button" onclick="showAuth('register')">Crear cuenta</button>
+   <button id="loginTab" class="active" type="button"
+onclick="showAuth('login')">Iniciar sesión</button>
+   <button id="registerTab" type="button"
+onclick="showAuth('register')">Crear cuenta</button>
   </div>
   <div id="loginForm">
    <h2>Bienvenido</h2>
    <p class="muted smalltext">Entra a tu comunidad.</p>
-   <form id="loginFormElement" onsubmit="return handleLoginSubmit(event)">
-    <input id="loginUser" class="field" placeholder="Usuario o correo electrónico" autocomplete="username" required>
-    <input id="loginPass" class="field" type="password" placeholder="Contraseña" autocomplete="current-password" required>
-    <button id="loginButton" class="btn full" type="submit">Entrar a Bridge Chat</button>
+   <form id="loginFormElement">
+    <input id="loginUser" class="field" placeholder="Usuario o correo
+electrónico" autocomplete="username" required>
+    <input id="loginPass" class="field" type="password"
+placeholder="Contraseña" autocomplete="current-password" required>
+    <button id="loginButton" class="btn full" type="submit">Entrar a Bridge
+Chat</button>
    </form>
   </div>
   <div id="registerForm" class="hidden">
    <h2>Únete a Bridge</h2>
-   <form id="registerFormElement" onsubmit="return handleRegisterSubmit(event)">
-    <input id="regUser" class="field" placeholder="Nombre de usuario (sin espacios)" autocomplete="username" required>
-    <input id="regPass" class="field" type="password" placeholder="Contraseña (mínimo 8 caracteres)" autocomplete="new-password" required>
-    <input id="regPassConfirm" class="field" type="password" placeholder="Confirmar contraseña" autocomplete="new-password" required>
-    <button id="registerButton" class="btn full" type="submit">Crear mi cuenta</button>
+   <form id="registerFormElement">
+    <input id="regUser" class="field" placeholder="Nombre de usuario (sin
+espacios)" autocomplete="username" required>
+    <input id="regPass" class="field" type="password"
+placeholder="Contraseña (mínimo 8 caracteres)" autocomplete="new-password"
+required>
+    <input id="regPassConfirm" class="field" type="password"
+placeholder="Confirmar contraseña" autocomplete="new-password" required>
+    <button id="registerButton" class="btn full" type="submit">Crear mi
+cuenta</button>
    </form>
-   <p class="muted smalltext">El registro utiliza un correo interno de la aplicación. La confirmación por correo de Supabase debe estar desactivada para este método de registro con nombre de usuario.</p>
+   <p class="muted smalltext">El registro utiliza un correo interno de la
+aplicación. La confirmación por correo de Supabase debe estar desactivada
+para este método de registro con nombre de usuario.</p>
   </div>
-  <p id="authError" class="auth-status smalltext" role="status" aria-live="polite"></p>
+  <p id="authError" class="auth-status smalltext" role="status"
+aria-live="polite"></p>
  </div>
 </div>
 
@@ -157,44 +215,69 @@ textarea.field{resize:vertical;min-height:90px}
  <header class="topbar">
   <div class="brand">BRIDGE <span>CHAT</span></div>
   <div class="top-actions">
-   <button class="iconbtn" title="Notificaciones" onclick="go('notifications')"><i class="fa-regular fa-bell"></i></button>
-   <button class="iconbtn" title="Mi perfil" onclick="go('profile')"><i class="fa-regular fa-user"></i></button>
-   <button class="iconbtn" title="Salir" onclick="logout()"><i class="fa-solid fa-arrow-right-from-bracket"></i></button>
+   <button class="iconbtn" title="Notificaciones"
+onclick="go('notifications')"><i class="fa-regular fa-bell"></i></button>
+   <button class="iconbtn" title="Mi perfil" onclick="go('profile')"><i
+class="fa-regular fa-user"></i></button>
+   <button class="iconbtn" title="Salir" onclick="logout()"><i
+class="fa-solid fa-arrow-right-from-bracket"></i></button>
   </div>
  </header>
  <div class="layout">
   <aside class="sidebar">
    <div class="user-mini">
     <div id="sideAvatar" class="avatar">B</div>
-    <div style="min-width:0"><strong id="sideName">Usuario</strong><small id="sideHandle">@usuario</small></div>
+    <div style="min-width:0"><strong id="sideName">Usuario</strong><small
+id="sideHandle">@usuario</small></div>
    </div>
    <nav class="nav">
-    <button data-page="feed" class="active" onclick="go('feed')"><i class="fa-solid fa-house"></i> Muro social</button>
-    <button data-page="chats" onclick="go('chats')"><i class="fa-regular fa-comments"></i> Mensajes y chats</button>
-    <button data-page="people" onclick="go('people')"><i class="fa-solid fa-users"></i> Personas</button>
-    <button data-page="saved" onclick="go('saved')"><i class="fa-regular fa-bookmark"></i> Guardados</button>
-    <button data-page="notifications" onclick="go('notifications')"><i class="fa-regular fa-bell"></i> Notificaciones</button>
-    <button data-page="profile" onclick="go('profile')"><i class="fa-regular fa-id-card"></i> Mi perfil</button>
-    <button data-page="settings" onclick="go('settings')"><i class="fa-solid fa-gear"></i> Configuración</button>
+    <button data-page="feed" class="active" onclick="go('feed')"><i
+class="fa-solid fa-house"></i> Muro social</button>
+    <button data-page="chats" onclick="go('chats')"><i class="fa-regular
+fa-comments"></i> Mensajes y chats</button>
+    <button data-page="people" onclick="go('people')"><i class="fa-solid
+fa-users"></i> Personas</button>
+    <button data-page="saved" onclick="go('saved')"><i class="fa-regular
+fa-bookmark"></i> Guardados</button>
+    <button data-page="notifications" onclick="go('notifications')"><i
+class="fa-regular fa-bell"></i> Notificaciones</button>
+    <button data-page="profile" onclick="go('profile')"><i
+class="fa-regular fa-id-card"></i> Mi perfil</button>
+    <button data-page="settings" onclick="go('settings')"><i
+class="fa-solid fa-gear"></i> Configuración</button>
+    <button data-page="stories" onclick="go('stories')">Historias</button>
+    <button data-page="discover" onclick="go('discover')">Grupos y canales</button>
+    <button data-page="polls" onclick="go('polls')">Encuestas</button>
+    <button data-page="market" onclick="go('market')">Mercado</button>
    </nav>
    <div id="adminMenu" class="hidden">
     <div class="admin-label">ADMINISTRACIÓN</div>
     <nav class="admin-nav">
-     <button onclick="go('admin')"><i class="fa-solid fa-chart-line"></i> Resumen general</button>
-     <button onclick="go('adminUsers')"><i class="fa-solid fa-users-gear"></i> Usuarios</button>
-     <button onclick="go('adminPosts')"><i class="fa-solid fa-shield-halved"></i> Moderación del muro</button>
-     <button onclick="go('adminReports')"><i class="fa-solid fa-flag"></i> Denuncias</button>
+     <button onclick="go('admin')"><i class="fa-solid fa-chart-line"></i>
+Resumen general</button>
+     <button onclick="go('adminUsers')"><i class="fa-solid
+fa-users-gear"></i> Usuarios</button>
+     <button onclick="go('adminPosts')"><i class="fa-solid
+fa-shield-halved"></i> Moderación del muro</button>
+     <button onclick="go('adminReports')"><i class="fa-solid fa-flag"></i>
+Denuncias</button>
+     <button onclick="go('adminAnnouncements')">Avisos globales</button>
     </nav>
    </div>
   </aside>
   <main id="main" class="main"></main>
  </div>
  <nav class="mobile-nav">
-  <button data-page="feed" class="active" onclick="go('feed')"><i class="fa-solid fa-house"></i>Muro</button>
-  <button data-page="chats" onclick="go('chats')"><i class="fa-regular fa-comments"></i>Chats</button>
-  <button data-page="people" onclick="go('people')"><i class="fa-solid fa-users"></i>Personas</button>
-  <button data-page="notifications" onclick="go('notifications')"><i class="fa-regular fa-bell"></i>Avisos</button>
-  <button data-page="profile" onclick="go('profile')"><i class="fa-regular fa-user"></i>Perfil</button>
+  <button data-page="feed" class="active" onclick="go('feed')"><i
+class="fa-solid fa-house"></i>Muro</button>
+  <button data-page="chats" onclick="go('chats')"><i class="fa-regular
+fa-comments"></i>Chats</button>
+  <button data-page="people" onclick="go('people')"><i class="fa-solid
+fa-users"></i>Personas</button>
+  <button data-page="notifications" onclick="go('notifications')"><i
+class="fa-regular fa-bell"></i>Avisos</button>
+  <button data-page="profile" onclick="go('profile')"><i class="fa-regular
+fa-user"></i>Perfil</button>
  </nav>
 </div>
 <div id="toast" class="toast hidden"></div>
@@ -207,14 +290,20 @@ const SUPABASE_URL="https://uypowqvwaiaifrbpbhzi.supabase.co";
 const SUPABASE_KEY="sb_publishable_Q66GEjrlqemGaaeRuQd6XQ_Ik6T_3CW";
 const ADMIN_UID="2825ea45-75d3-4d71-b58e-50ff52b59f54";
 
-let db=null,session=null,me=null,page="feed",activeChat=null,chatChannel=null,messageChannel=null;
-let currentMessages=[],currentChats=[],peopleCache=[],postCache=[],authBusy=false,bootBusy=false;
+let
+db=null,session=null,me=null,page="feed",activeChat=null,chatChannel=null,messageChannel=null;
+let
+currentMessages=[],currentChats=[],peopleCache=[],postCache=[],authBusy=false,bootBusy=false;
 
 const $=id=>document.getElementById(id);
-const esc=value=>String(value??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const initials=name=>(String(name||"B").trim().slice(0,1)||"B").toUpperCase();
-const dateText=value=>value?new Date(value).toLocaleString("es-ES",{hour:"2-digit",minute:"2-digit",day:"2-digit",month:"short"}):"";
-const isAdmin=()=>!!me&&(me.id===ADMIN_UID||["admin","super_admin"].includes(me.role));
+const
+esc=value=>String(value??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const
+initials=name=>(String(name||"B").trim().slice(0,1)||"B").toUpperCase();
+const dateText=value=>value?new
+Date(value).toLocaleString("es-ES",{hour:"2-digit",minute:"2-digit",day:"2-digit",month:"short"}):"";
+const isAdmin=()=>!!me&&(me.id
+===ADMIN_UID||["admin","super_admin"].includes(me.role));
 
 function toast(message){
  const el=$("toast");if(!el)return;
@@ -231,7 +320,8 @@ function setBusy(button,busy,label){
  if(!button)return;
  button.disabled=!!busy;
  if(busy){button.dataset.originalLabel=button.textContent;button.textContent=label||"Comprobando...";}
- else{button.textContent=button.dataset.originalLabel||label||"Continuar";delete button.dataset.originalLabel;}
+ else{button.textContent=button.dataset.originalLabel||label||"Continuar";delete
+button.dataset.originalLabel;}
 }
 function showAuth(mode){
  $("loginForm").classList.toggle("hidden",mode!=="login");
@@ -277,7 +367,8 @@ async function login(){
  setError("Conectando con Bridge Chat...","var(--gold)");
  setBusy($("loginButton"),true,"Entrando...");
  try{
-  const {data,error}=await db.auth.signInWithPassword({email:authEmail(user),password:pass});
+  const {data,error}=await
+db.auth.signInWithPassword({email:authEmail(user),password:pass});
   if(error)throw error;
   if(!data?.session)throw new Error("Supabase no devolvió una sesión válida.");
   session=data.session;
@@ -318,14 +409,9 @@ async function register(){
    setError("La cuenta fue creada, pero Supabase no inició sesión. Desactiva la confirmación de correo para este método de registro con usuario interno.");
    return;
   }
-  const {error:profileError}=await db.from("bridge_profiles").insert({
-   id:data.user.id,username,display_name:username,role:"user"
-  });
-  if(profileError){
-   console.error("Error creando perfil:",profileError);
-   await db.auth.signOut();
-   throw new Error("La cuenta se creó, pero no se pudo guardar el perfil: "+profileError.message);
-  }
+  /* El trigger bridge2_create_profile crea bridge_profiles al crear auth.users.
+     No insertar el perfil desde el navegador: evita duplicados y no permite
+     que el cliente asigne roles. */
   session=data.session;
   await boot();
  }catch(error){
@@ -340,7 +426,8 @@ async function register(){
 /* CARGA DEL PERFIL */
 async function loadProfile(){
  if(!session?.user?.id)throw new Error("No hay una sesión válida.");
- const {data,error}=await db.from("bridge_profiles").select("*").eq("id",session.user.id).maybeSingle();
+ const {data,error}=await db.from("bridge_profiles").select("*").eq("id",
+session.user.id).maybeSingle();
  if(error)throw error;
  if(!data){
   if(session.user.id===ADMIN_UID){
@@ -379,7 +466,8 @@ async function boot(){
   $("app").classList.add("hidden");
   $("authScreen").classList.remove("hidden");
   setError("No se pudo abrir tu cuenta: "+friendlyAuthError(error));
-  /* IMPORTANTE: NO cerrar una sesión válida por un error de perfil o de carga. */
+  /* IMPORTANTE: NO cerrar una sesión válida por un error de perfil o de
+carga. */
  }finally{
   bootBusy=false;
  }
@@ -388,7 +476,8 @@ async function boot(){
 async function logout(){
  try{
   if(chatChannel){await db.removeChannel(chatChannel);chatChannel=null;}
-  if(messageChannel){await db.removeChannel(messageChannel);messageChannel=null;}
+  if(messageChannel){await
+db.removeChannel(messageChannel);messageChannel=null;}
   if(db){
    const {error}=await db.auth.signOut();
    if(error)console.warn("Error cerrando sesión:",error.message);
@@ -426,29 +515,42 @@ async function go(name){
  if(name==="adminUsers")return renderAdminUsers();
  if(name==="adminPosts")return renderAdminPosts();
  if(name==="adminReports")return renderAdminReports();
+ if(name==="stories")return renderStories();
+ if(name==="discover")return renderDiscover();
+ if(name==="polls")return renderPolls();
+ if(name==="market")return renderMarket();
+ if(name==="adminAnnouncements")return renderAdminAnnouncements();
  $("main").innerHTML='<div class="empty">Sección no encontrada.</div>';
 }
 
 function pageHeader(title,sub){
- return `<h1 class="page-title">${esc(title)}</h1><div class="subtitle">${esc(sub||"")}</div>`;
+ return `<h1 class="page-title">${esc(title)}</h1><div
+class="subtitle">${esc(sub||"")}</div>`;
 }
 
 /* MURO SOCIAL */
 async function renderFeed(){
  const main=$("main");
  main.innerHTML=pageHeader("Muro social","Comparte ideas, noticias y momentos con tu comunidad.")+
- `<div class="card">
- <div class="row"><div class="avatar">${esc(initials(me.display_name))}</div><strong>${esc(me.display_name)}</strong></div>
- <textarea id="postText" class="field" placeholder="¿Qué quieres compartir con la comunidad?"></textarea>
- <div class="row between"><span class="muted smalltext">Tu publicación será visible en el muro público.</span>
- <button class="btn" onclick="createPost()">Publicar <i class="fa-solid fa-paper-plane"></i></button></div></div>
- <div id="feedPosts"><div class="empty"><i class="fa-solid fa-spinner fa-spin"></i><br>Cargando publicaciones...</div></div>`;
+ `<div id="activeAnnouncements"></div><div id="storyStrip" class="card">Cargando historias...</div><div class="card">
+ <div class="row"><div
+class="avatar">${esc(initials(me.display_name))}</div><strong>${esc(me.display_name)}</strong></div>
+ <textarea id="postText" class="field" placeholder="¿Qué quieres compartir
+con la comunidad?"></textarea>
+ <div class="row between"><span class="muted smalltext">Tu publicación será
+visible en el muro público.</span>
+ <button class="btn" onclick="createPost()">Publicar <i class="fa-solid
+fa-paper-plane"></i></button></div></div>
+ <div id="feedPosts"><div class="empty"><i class="fa-solid fa-spinner
+fa-spin"></i><br>Cargando publicaciones...</div></div>`;
+ loadFeedExtras();
  const {data,error}=await db.from("bridge_posts")
  .select("*,bridge_profiles(username,display_name,avatar_url,verified)")
  .eq("visibility","public").eq("is_hidden",false)
  .order("created_at",{ascending:false}).limit(60);
  if(error){
-  $("feedPosts").innerHTML=`<div class="notice">No se pudo cargar el muro: ${esc(error.message)}</div>`;
+  $("feedPosts").innerHTML=`<div class="notice">No se pudo cargar el muro:
+${esc(error.message)}</div>`;
   return;
  }
  postCache=data||[];
@@ -464,16 +566,25 @@ async function renderFeed(){
    <div style="flex:1">
     <strong>${esc(p.display_name||p.username||"Usuario")}</strong>
     ${p.verified?'<i class="fa-solid fa-circle-check" style="color:var(--gold)"></i>':''}
-    <div class="muted smalltext">@${esc(p.username||"usuario")} · ${dateText(post.created_at)}</div>
+    <div class="muted smalltext">@${esc(p.username||"usuario")} ·
+${dateText(post.created_at)}</div>
    </div>
-   ${post.user_id===me.id||isAdmin()?`<button class="iconbtn" onclick="deletePost('${post.id}')"><i class="fa-regular fa-trash-can"></i></button>`:""}
+   ${post.user_id===me.id||isAdmin()?`<button class="iconbtn"
+onclick="deletePost('${post.id}')"><i class="fa-regular
+fa-trash-can"></i></button>`:""}
   </div>
   <div class="post-content">${esc(post.content)}</div>
-  ${post.media_url?`<p><a href="${esc(post.media_url)}" target="_blank" rel="noopener">Abrir archivo adjunto</a></p>`:""}
+  ${post.is_pinned?'<div class="muted smalltext">📌 Publicación fijada</div>':""}
+  ${post.media_url?`<p><a href="${esc(post.media_url)}" target="_blank"
+rel="noopener">Abrir archivo adjunto</a></p>`:""}
   <div class="post-actions">
-   <button onclick="reactPost('${post.id}')"><i class="fa-regular fa-heart"></i> Me gusta</button>
-   <button onclick="commentPost('${post.id}')"><i class="fa-regular fa-comment"></i> Comentar</button>
-   <button onclick="reportItem('post','${post.id}')"><i class="fa-regular fa-flag"></i> Denunciar</button>
+   <button onclick="reactPost('${post.id}')"><i class="fa-regular
+fa-heart"></i> Me gusta</button>
+   <button onclick="commentPost('${post.id}')"><i class="fa-regular
+fa-comment"></i> Comentar</button>
+   <button onclick="reportItem('post','${post.id}')"><i class="fa-regular
+fa-flag"></i> Denunciar</button>
+   ${isAdmin()?`<button onclick="togglePostPin('${post.id}',${!post.is_pinned})">${post.is_pinned?'Desfijar':'Fijar'}</button>`:""}
   </div></article>`;
  }).join("");
 }
@@ -506,7 +617,7 @@ async function reactPost(id){
   if(r.error)return toast(r.error.message);
  }else{
   const r=await db.from("bridge_post_reactions").insert({
-   post_id:id,user_id:me.id,reaction:"like"
+   post_id:id,user_id:me.id
   });
   if(r.error)return toast(r.error.message);
  }
@@ -541,14 +652,17 @@ async function renderChats(){
    <div class="chat-list-head">
     <div class="row between">
      <strong>Conversaciones</strong>
-     <button class="btn small" onclick="newChatPrompt()"><i class="fa-solid fa-plus"></i> Nuevo</button>
+     <button class="btn small" onclick="newChatPrompt()"><i class="fa-solid
+fa-plus"></i> Nuevo</button>
     </div>
-    <input id="chatSearch" class="field" style="margin-bottom:0" placeholder="Buscar chats..." oninput="filterChats()">
+    <input id="chatSearch" class="field" style="margin-bottom:0"
+placeholder="Buscar chats..." oninput="filterChats()">
    </div>
    <div id="chatItems"><div class="empty">Cargando chats...</div></div>
   </div>
   <section class="chat-window" id="chatWindow">
-   <div class="empty"><i class="fa-regular fa-comments"></i><br>Selecciona una conversación.</div>
+   <div class="empty"><i class="fa-regular fa-comments"></i><br>Selecciona
+una conversación.</div>
   </section>
  </div>`;
  await loadChats();
@@ -556,36 +670,42 @@ async function renderChats(){
 
 async function loadChats(){
  const {data:members,error}=await db.from("bridge_chat_members")
- .select("chat_id,is_pinned,is_archived,bridge_chats(id,chat_type,title,description,created_by,updated_at)")
- .eq("user_id",me.id).eq("is_archived",false);
+ .select("chat_id,bridge_chats(id,chat_type,title,created_by)")
+  .eq("user_id",me.id);
  if(error){
-  $("chatItems").innerHTML=`<div class="notice">${esc(error.message)}</div>`;
+  $("chatItems").innerHTML=`<div
+class="notice">${esc(error.message)}</div>`;
   return;
  }
- currentChats=(members||[]).map(x=>({...x.bridge_chats,membership:x})).filter(x=>x.id);
+ currentChats=(members||[]).map(x=>({...x.bridge_chats,membership:x})).filter(x=>
+x.id);
  if(!currentChats.length){
   $("chatItems").innerHTML='<div class="empty">No tienes conversaciones todavía.<br>Usa «Nuevo» para comenzar.</div>';
   return;
  }
  const ids=currentChats.map(c=>c.id);
- const {data:allMembers,error:membersError}=await db.from("bridge_chat_members")
+ const {data:allMembers,error:membersError}=await
+db.from("bridge_chat_members")
  .select("chat_id,user_id,bridge_profiles(username,display_name,avatar_url)")
  .in("chat_id",ids);
  if(membersError)console.warn(membersError.message);
- currentChats.forEach(c=>c.members=(allMembers||[]).filter(m=>m.chat_id===c.id));
+ currentChats.forEach(c=>c.members=(allMembers||[]).filter(m=>m.chat_id===
+c.id));
  paintChatList(currentChats);
 }
 
 function chatTitle(c){
  if(c.chat_type==="group")return c.title||"Grupo sin nombre";
  const other=(c.members||[]).find(m=>m.user_id!==me.id);
- return other?.bridge_profiles?.display_name||other?.bridge_profiles?.username||"Chat privado";
+ return
+other?.bridge_profiles?.display_name||other?.bridge_profiles?.username||"Chat privado";
 }
 
 function paintChatList(list){
  $("chatItems").innerHTML=list.map(c=>`
  <div class="chat-item ${activeChat?.id===c.id?"active":""}"
- data-title="${esc(chatTitle(c).toLowerCase())}" onclick="openChat('${c.id}')">
+ data-title="${esc(chatTitle(c).toLowerCase())}" onclick="openChat('${c.id
+}')">
   <div class="avatar">${esc(initials(chatTitle(c)))}</div>
   <div style="min-width:0"><strong>${esc(chatTitle(c))}</strong>
   <small>${c.chat_type==="group"?"Grupo":"Conversación privada"}</small></div>
@@ -650,8 +770,10 @@ async function createGroupPrompt(){
  if(memberError)return toast(memberError.message);
  const usernames=prompt("Añade usuarios separados por comas (puedes dejarlo vacío):");
  if(usernames){
-  for(const name of usernames.split(",").map(x=>x.trim().replace(/^@/,"").toLowerCase()).filter(Boolean)){
-   const {data:u}=await db.from("bridge_profiles").select("id").eq("username",name).maybeSingle();
+  for(const name of
+usernames.split(",").map(x=>x.trim().replace(/^@/,"").toLowerCase()).filter(Boolean)){
+   const {data:u}=await
+db.from("bridge_profiles").select("id").eq("username",name).maybeSingle();
    if(u){
     const {error:e}=await db.from("bridge_chat_members").insert({
      chat_id:chat.id,user_id:u.id,member_role:"member"
@@ -666,12 +788,14 @@ async function createGroupPrompt(){
 
 /* CONTINUARÁ EN LA PARTE 3 */
 async function openChat(id){
- activeChat=currentChats.find(c=>c.id===id)||{id,chat_type:"private",members:[]};
+ activeChat=currentChats.find(c=>c.id
+===id)||{id,chat_type:"private",members:[]};
  const c=activeChat;
  $("chatLayout").classList.add("in-chat");
  $("chatWindow").innerHTML=`
  <div class="chat-head">
-  <button class="iconbtn" onclick="backToChats()" style="display:none" id="backChat">
+  <button class="iconbtn" onclick="backToChats()" style="display:none"
+id="backChat">
    <i class="fa-solid fa-arrow-left"></i>
   </button>
   <div class="avatar small">${esc(initials(chatTitle(c)))}</div>
@@ -680,17 +804,21 @@ async function openChat(id){
    <div class="muted smalltext">${c.chat_type==="group"?"Grupo":"Chat privado"}</div>
   </div>
  </div>
- <div id="messages" class="messages"><div class="empty">Cargando mensajes...</div></div>
+ <div id="messages" class="messages"><div class="empty">Cargando
+mensajes...</div></div>
  <div class="composer">
   <div class="composer-tools">
-   <button onclick="insertFormat('**','**')" title="Negrita"><b>B</b></button>
+   <button onclick="insertFormat('**','**')"
+title="Negrita"><b>B</b></button>
    <button onclick="insertFormat('_','_')" title="Cursiva"><i>I</i></button>
-   <button onclick="insertFormat('> ','')" title="Cita"><i class="fa-solid fa-quote-left"></i></button>
+   <button onclick="insertFormat('> ','')" title="Cita"><i class="fa-solid
+fa-quote-left"></i></button>
    <button onclick="insertEmoji()">😊</button>
    <button onclick="copyLastMessage()">Copiar último</button>
   </div>
   <div class="compose-row">
-   <textarea id="messageInput" class="field" placeholder="Escribe un mensaje..."
+   <textarea id="messageInput" class="field" placeholder="Escribe un
+mensaje..."
     oninput="updatePreview()" onkeydown="messageKey(event)"></textarea>
    <button class="btn" onclick="sendMessage()" style="height:45px">
     <i class="fa-solid fa-paper-plane"></i>
@@ -743,15 +871,21 @@ function paintMessages(){
  box.innerHTML=currentMessages.map(m=>{
   const mine=m.sender_id===me.id,p=m.bridge_profiles||{};
   return `<div class="msg ${mine?"mine":""}" id="msg-${m.id}">
-   ${!mine?`<div class="msg-author">${esc(p.display_name||p.username||"Usuario")}</div>`:""}
+   ${!mine?`<div
+class="msg-author">${esc(p.display_name||p.username||"Usuario")}</div>`:""}
    <div>${renderMessageText(m.content)}</div>
-   ${m.attachment_url?`<p><a href="${esc(m.attachment_url)}" target="_blank" rel="noopener">${esc(m.attachment_name||"Abrir adjunto")}</a></p>`:""}
+   ${m.attachment_url?`<p><a href="${esc(m.attachment_url)}"
+target="_blank" rel="noopener">${esc(m.attachment_name||"Abrir adjunto")}</a></p>`:""}
    <div class="msg-time">${dateText(m.created_at)} ${m.edited_at?"· editado":""}</div>
    <div class="msg-tools">
     <button onclick="replyMessage('${m.id}')">Responder</button>
     <button onclick="copyClean('${m.id}')">Copiar limpio</button>
+    <button onclick="saveMessage('${m.id}')">Guardar</button>
     <button onclick="reactMessage('${m.id}')">❤️</button>
-    ${mine||isAdmin()?`<button onclick="deleteMessage('${m.id}')">Eliminar</button>`:""}
+    ${isAdmin()?`<button onclick="toggleMessagePin('${m.id}',${!m.is_pinned})">${m.is_pinned?'Desfijar':'Fijar'}</button>`:""}
+    ${m.is_pinned?'<span class="muted smalltext">📌 Fijado</span>':""}
+    ${mine||isAdmin()?`<button onclick="deleteMessage('${m.id
+}')">Eliminar</button>`:""}
    </div>
   </div>`;
  }).join("");
@@ -762,7 +896,8 @@ function subscribeMessages(chatId){
  if(messageChannel)db.removeChannel(messageChannel);
  messageChannel=db.channel("bridge-messages-"+chatId)
  .on("postgres_changes",{
-  event:"*",schema:"public",table:"bridge_messages",filter:"chat_id=eq."+chatId
+
+event:"*",schema:"public",table:"bridge_messages",filter:"chat_id=eq."+chatId
  },async payload=>{
   if(!activeChat||activeChat.id!==chatId)return;
   if(payload.eventType==="INSERT"){
@@ -833,7 +968,9 @@ function insertEmoji(){
 
 function updatePreview(){
  const value=$("messageInput")?.value||"";
- $("markdownPreview").textContent=value?"Vista previa: "+value:"";
+ const preview=$("markdownPreview");
+ if(!preview)return;
+ preview.innerHTML=value?"Vista previa: "+renderMessageText(value):"";
 }
 
 async function copyClean(id){
@@ -884,17 +1021,22 @@ async function deleteMessage(id){
 /* PERSONAS */
 async function renderPeople(){
  $("main").innerHTML=pageHeader("Personas","Encuentra usuarios de Bridge Chat.")+
- `<input id="peopleSearch" class="field" placeholder="Buscar por nombre o usuario..." oninput="filterPeople()">
- <div id="peopleList" class="card"><div class="empty">Cargando personas...</div></div>`;
+ `<input id="peopleSearch" class="field" placeholder="Buscar por nombre o
+usuario..." oninput="filterPeople()">
+ <div id="peopleList" class="card"><div class="empty">Cargando
+personas...</div></div>`;
  const {data,error}=await db.from("bridge_profiles")
  .select("id,username,display_name,bio,avatar_url,verified")
  .neq("id",me.id).order("created_at",{ascending:false}).limit(100);
  if(error){
-  $("peopleList").innerHTML=`<div class="notice">${esc(error.message)}</div>`;
+  $("peopleList").innerHTML=`<div
+class="notice">${esc(error.message)}</div>`;
   return;
  }
  peopleCache=data||[];
- paintPeople(peopleCache);
+ const blocked=await db.from("bridge_user_blocks").select("blocked_id").eq("blocker_id",me.id);
+ window.blockedUserIds=(blocked.data||[]).map(x=>x.blocked_id);
+ paintPeople(peopleCache.filter(u=>!window.blockedUserIds.includes(u.id)));
 }
 
 function paintPeople(list){
@@ -904,9 +1046,12 @@ function paintPeople(list){
   <div class="grow">
    <strong>${esc(u.display_name)}</strong>
    ${u.verified?'<i class="fa-solid fa-circle-check" style="color:var(--gold)"></i>':''}
-   <div class="muted smalltext">@${esc(u.username)} · ${esc(u.bio||"")}</div>
+   <div class="muted smalltext">@${esc(u.username)} ·
+${esc(u.bio||"")}</div>
   </div>
-  <button class="btn small" onclick="startChatWith('${esc(u.username)}')">Mensaje</button>
+  <button class="btn small"
+onclick="startChatWith('${esc(u.username)}')">Mensaje</button>
+  <button class="btn small secondary" onclick="toggleBlockUser('${u.id}')">${(window.blockedUserIds||[]).includes(u.id)?'Desbloquear':'Bloquear'}</button>
  </div>`).join(""):'<div class="empty">No hay otros usuarios disponibles.</div>';
 }
 
@@ -970,7 +1115,8 @@ async function renderSaved(){
   <div class="grow">${esc(x.bridge_messages?.content||"Mensaje no disponible")}
    <div class="muted smalltext">${dateText(x.created_at)}</div>
   </div>
-  <button class="btn small secondary" onclick="unsaveMessage('${x.id}')">Quitar</button>
+  <button class="btn small secondary" onclick="unsaveMessage('${x.id
+}')">Quitar</button>
  </div>`).join(""):'<div class="empty">Todavía no tienes mensajes guardados.</div>';
 }
 
@@ -999,7 +1145,8 @@ async function renderNotifications(){
    <div>${esc(n.content||"")}</div>
    <div class="muted smalltext">${dateText(n.created_at)} ${n.is_read?"· Leída":"· Nueva"}</div>
   </div>
-  ${!n.is_read?`<button class="btn small" onclick="readNotification('${n.id}')">Leída</button>`:""}
+  ${!n.is_read?`<button class="btn small" onclick="readNotification('${n.id
+}')">Leída</button>`:""}
  </div>`).join(""):'<div class="empty">No tienes notificaciones.</div>';
 }
 
@@ -1031,7 +1178,8 @@ async function renderProfile(){
  </div>
  <div class="card">
   <h3>Estado de cuenta</h3>
-  <div class="muted smalltext">Rol: ${esc(me.role)} · Creada: ${dateText(me.created_at)}</div>
+  <div class="muted smalltext">Rol: ${esc(me.role)} · Creada:
+${dateText(me.created_at)}</div>
  </div>`;
 }
 
@@ -1052,12 +1200,14 @@ function renderSettings(){
  `<div class="card">
   <h3>Cuenta</h3>
   <p class="muted smalltext">Usuario: @${esc(me.username)}</p>
-  <p class="muted smalltext">La contraseña se administra mediante el sistema de autenticación de Supabase.</p>
+  <p class="muted smalltext">La contraseña se administra mediante el
+sistema de autenticación de Supabase.</p>
   <button class="btn secondary" onclick="logout()">Cerrar sesión</button>
  </div>
  <div class="card">
   <h3>Privacidad</h3>
-  <p class="muted smalltext">Puedes reportar contenido que incumpla las normas.</p>
+  <p class="muted smalltext">Puedes reportar contenido que incumpla las
+normas.</p>
  </div>
  <div class="card">
   <h3>Acerca de</h3>
@@ -1078,19 +1228,24 @@ async function adminLog(action,type=null,id=null,details={}){
 async function renderAdmin(){
  if(!isAdmin())return go("feed");
  $("main").innerHTML=pageHeader("Resumen general","Panel de administración de Bridge Chat.")+
- `<div id="adminStats" class="stat-grid"><div class="stat">Cargando...</div></div>
+ `<div id="adminStats" class="stat-grid"><div
+class="stat">Cargando...</div></div>
+ <h3>Estadísticas ampliadas</h3><div id="adminActivityStats" class="stat-grid"><div class="stat">Cargando...</div></div>
  <div class="card">
   <h3>Herramientas administrativas</h3>
   <div class="row" style="flex-wrap:wrap">
    <button class="btn" onclick="go('adminUsers')">Usuarios</button>
-   <button class="btn secondary" onclick="go('adminPosts')">Moderación del muro</button>
-   <button class="btn secondary" onclick="go('adminReports')">Denuncias</button>
+   <button class="btn secondary" onclick="go('adminPosts')">Moderación del
+muro</button>
+   <button class="btn secondary"
+onclick="go('adminReports')">Denuncias</button>
   </div>
  </div>`;
  const [u,p,r,m]=await Promise.all([
   db.from("bridge_profiles").select("id",{count:"exact",head:true}),
   db.from("bridge_posts").select("id",{count:"exact",head:true}),
-  db.from("bridge_reports").select("id",{count:"exact",head:true}).eq("status","pending"),
+
+db.from("bridge_reports").select("id",{count:"exact",head:true}).eq("status","pending"),
   db.from("bridge_messages").select("id",{count:"exact",head:true})
  ]);
  $("adminStats").innerHTML=[
@@ -1098,13 +1253,16 @@ async function renderAdmin(){
   ["Publicaciones",p.count],
   ["Denuncias pendientes",r.count],
   ["Mensajes",m.count]
- ].map(x=>`<div class="stat"><strong>${x[1]??"—"}</strong><span class="muted smalltext">${x[0]}</span></div>`).join("");
+ ].map(x=>`<div class="stat"><strong>${x[1]??"—"}</strong><span
+class="muted smalltext">${x[0]}</span></div>`).join("");
+ await loadAdminActivityStats();
 }
 
 async function renderAdminUsers(){
  if(!isAdmin())return go("feed");
  $("main").innerHTML=pageHeader("Usuarios","Consulta y administra las cuentas.")+
- `<input id="adminUserSearch" class="field" placeholder="Buscar usuario..." oninput="filterAdminUsers()">
+ `<input id="adminUserSearch" class="field" placeholder="Buscar usuario..."
+oninput="filterAdminUsers()">
  <div id="adminUsersList" class="card">Cargando usuarios...</div>`;
  const {data,error}=await db.from("bridge_profiles")
  .select("*").order("created_at",{ascending:false}).limit(300);
@@ -1126,7 +1284,8 @@ function paintAdminUsers(list){
   </div>
   <div class="row" style="flex-wrap:wrap;justify-content:flex-end">
    ${u.id!==ADMIN_UID?
-    `<button class="btn small secondary" onclick="toggleUserBlock('${u.id}',${!u.is_blocked})">${u.is_blocked?"Desbloquear":"Bloquear"}</button>`:
+    `<button class="btn small secondary" onclick="toggleUserBlock('${u.id
+}',${!u.is_blocked})">${u.is_blocked?"Desbloquear":"Bloquear"}</button>`:
     "<span class='muted smalltext'>Administrador principal</span>"}
   </div>
  </div>`).join("");
@@ -1163,11 +1322,14 @@ async function renderAdminPosts(){
  $("adminPostsList").innerHTML=data?.length?data.map(p=>`
  <div class="user-row">
   <div class="grow">
-   <strong>${esc(p.bridge_profiles?.display_name||p.bridge_profiles?.username)}</strong>
+
+ <strong>${esc(p.bridge_profiles?.display_name||p.bridge_profiles?.username)}</strong>
    <p>${esc(p.content)}</p>
-   <span class="muted smalltext">${dateText(p.created_at)} · ${p.is_hidden?"Oculta":"Visible"}</span>
+   <span class="muted smalltext">${dateText(p.created_at)} ·
+${p.is_hidden?"Oculta":"Visible"}</span>
   </div>
-  <button class="btn small secondary" onclick="hidePost('${p.id}',${!p.is_hidden})">${p.is_hidden?"Mostrar":"Ocultar"}</button>
+  <button class="btn small secondary" onclick="hidePost('${p.id
+}',${!p.is_hidden})">${p.is_hidden?"Mostrar":"Ocultar"}</button>
  </div>`).join(""):'<div class="empty">No hay publicaciones.</div>';
 }
 
@@ -1193,10 +1355,12 @@ async function renderAdminReports(){
  <div class="user-row">
   <div class="grow">
    <strong>${esc(r.target_type)} · ${esc(r.reason)}</strong>
-   <p class="muted smalltext">${esc(r.details||"Sin detalles")} · ${dateText(r.created_at)}</p>
+   <p class="muted smalltext">${esc(r.details||"Sin detalles")} ·
+${dateText(r.created_at)}</p>
    <span class="muted smalltext">Estado: ${esc(r.status)}</span>
   </div>
-  <button class="btn small" onclick="resolveReport('${r.id}')">Resolver</button>
+  <button class="btn small" onclick="resolveReport('${r.id
+}')">Resolver</button>
  </div>`).join(""):'<div class="empty">No hay denuncias.</div>';
 }
 
@@ -1204,13 +1368,56 @@ async function resolveReport(id){
  const {error}=await db.from("bridge_reports")
  .update({
   status:"resolved",
-  reviewed_by:me.id,
-  reviewed_at:new Date().toISOString()
+  reviewed_by:me.id
  }).eq("id",id);
  if(error)return toast(error.message);
  await adminLog("Resolver denuncia","report",id);
  renderAdminReports();
 }
+
+/* NUEVE MEJORAS: historias, comunidades, encuestas, fijados, bloqueos,
+   avisos, estadísticas, personalización y mercado. */
+async function loadFeedExtras(){
+ const [a,st]=await Promise.all([
+  db.from('bridge_announcements').select('id,title,content,starts_at').eq('is_active',true).lte('starts_at',new Date().toISOString()).order('created_at',{ascending:false}).limit(5),
+  db.from('bridge_stories').select('id,user_id,content,expires_at,created_at,bridge_profiles(username,display_name)').gt('expires_at',new Date().toISOString()).order('created_at',{ascending:false}).limit(30)
+ ]);
+ if($('activeAnnouncements'))$('activeAnnouncements').innerHTML=(a.data||[]).map(x=>`<div class="notice"><strong>${esc(x.title)}</strong><div>${esc(x.content)}</div></div>`).join('');
+ if($('storyStrip'))$('storyStrip').innerHTML=`<div class="row between"><strong>Historias · 24 h</strong><button class="btn small" onclick="createStory()">+ Mi historia</button></div><div class="row" style="overflow:auto;gap:8px;padding-top:10px">${(st.data||[]).map(x=>`<button class="btn secondary" onclick="viewStory('${x.id}')">${esc(x.bridge_profiles?.display_name||x.bridge_profiles?.username||'Usuario')}<br><small>${esc((x.content||'').slice(0,30))}</small></button>`).join('')||'<span class="muted">Aún no hay historias.</span>'}</div>`;
+}
+async function renderStories(){ $('main').innerHTML=pageHeader('Historias','Contenido que caduca después de 24 horas.')+`<div class="card"><button class="btn" onclick="createStory()">Crear historia</button></div><div id="storiesList" class="card">Cargando...</div>`;const {data,error}=await db.from('bridge_stories').select('*,bridge_profiles(username,display_name)').gt('expires_at',new Date().toISOString()).order('created_at',{ascending:false}).limit(100);if(error)return $('storiesList').textContent=error.message;$('storiesList').innerHTML=(data||[]).map(x=>`<div class="user-row"><div class="grow"><b>${esc(x.bridge_profiles?.display_name||x.bridge_profiles?.username||'Usuario')}</b><p>${esc(x.content||'')}</p><small class="muted">Caduca ${dateText(x.expires_at)}</small></div>${x.user_id===me.id||isAdmin()?`<button class="btn small danger" onclick="deleteStory('${x.id}')">Eliminar</button>`:''}</div>`).join('')||'No hay historias activas.';}
+async function createStory(){const content=prompt('Texto de tu historia (máximo 500 caracteres):');if(!content?.trim())return;const {error}=await db.from('bridge_stories').insert({user_id:me.id,content:content.trim().slice(0,500)});if(error)return toast(error.message);toast('Historia publicada por 24 horas.');page==='stories'?renderStories():loadFeedExtras();}
+async function viewStory(id){const {data,error}=await db.from('bridge_stories').select('*,bridge_profiles(username,display_name)').eq('id',id).maybeSingle();if(error||!data)return toast('Historia no disponible.');alert((data.bridge_profiles?.display_name||data.bridge_profiles?.username||'Usuario')+'\n\n'+data.content);}
+async function deleteStory(id){if(!confirm('¿Eliminar historia?'))return;const {error}=await db.from('bridge_stories').delete().eq('id',id);if(error)return toast(error.message);renderStories();}
+
+async function renderDiscover(){ $('main').innerHTML=pageHeader('Grupos, canales y comunidades','Descubre y crea espacios públicos.')+`<div class="card"><button class="btn" onclick="createPublicSpace()">Crear espacio</button></div><div id="publicSpaces" class="card">Cargando...</div>`;const {data,error}=await db.from('bridge_chats').select('id,chat_type,title,is_public,join_approval,rules,created_at').eq('is_public',true).in('chat_type',['group','channel','community']).order('created_at',{ascending:false}).limit(100);if(error)return $('publicSpaces').textContent=error.message;$('publicSpaces').innerHTML=(data||[]).map(c=>`<div class="user-row"><div class="grow"><b>${esc(c.title||'Sin nombre')}</b><div class="muted smalltext">${esc(c.chat_type)} · ${c.join_approval?'Requiere aprobación':'Abierto'}</div><p>${esc(c.rules||'')}</p></div><button class="btn small" onclick="joinPublicSpace('${c.id}',${!!c.join_approval})">${c.join_approval?'Solicitar':'Unirme'}</button></div>`).join('')||'No hay espacios públicos todavía.';}
+async function createPublicSpace(){const title=prompt('Nombre del grupo, canal o comunidad:');if(!title?.trim())return;const t=(prompt('Escribe GRUPO, CANAL o COMUNIDAD','GRUPO')||'GRUPO').toLowerCase();const chat_type=t.startsWith('ca')?'channel':t.startsWith('com')?'community':'group';const rules=prompt('Descripción o reglas (opcional):')||'';const join_approval=confirm('¿Requerir aprobación para unirse?');const {data,error}=await db.from('bridge_chats').insert({chat_type,title:title.trim(),created_by:me.id,is_public:true,join_approval,rules}).select().single();if(error)return toast(error.message);const {error:e}=await db.from('bridge_chat_members').insert({chat_id:data.id,user_id:me.id,member_role:'owner'});if(e)return toast(e.message);toast('Espacio creado.');renderDiscover();}
+async function joinPublicSpace(id,approval){if(approval)return toast('Este espacio requiere aprobación del creador; solicita acceso directamente.');const {data}=await db.from('bridge_chat_members').select('chat_id').eq('chat_id',id).eq('user_id',me.id).maybeSingle();if(data)return toast('Ya formas parte.');const {error}=await db.from('bridge_chat_members').insert({chat_id:id,user_id:me.id,member_role:'member'});if(error)return toast(error.message);toast('Te has unido.');loadChats();}
+
+async function renderPolls(){ $('main').innerHTML=pageHeader('Encuestas','Crea preguntas y vota.')+`<div class="card"><h3>Nueva encuesta</h3><input id="pollQuestion" class="field" placeholder="Pregunta"><input id="pollOpt1" class="field" placeholder="Opción 1"><input id="pollOpt2" class="field" placeholder="Opción 2"><input id="pollOpt3" class="field" placeholder="Opción 3 (opcional)"><input id="pollOpt4" class="field" placeholder="Opción 4 (opcional)"><button class="btn" onclick="createPoll()">Publicar encuesta</button></div><div id="pollList">Cargando...</div>`;const {data,error}=await db.from('bridge_polls').select('*,bridge_poll_options(id,option_text,position),bridge_profiles(username,display_name)').order('created_at',{ascending:false}).limit(50);if(error)return $('pollList').textContent=error.message;const ids=(data||[]).map(x=>x.id);let votes=[];if(ids.length){const v=await db.from('bridge_poll_votes').select('poll_id,option_id,user_id').in('poll_id',ids);votes=v.data||[];}$('pollList').innerHTML=(data||[]).map(p=>{const mine=votes.find(v=>v.poll_id===p.id&&v.user_id===me.id),total=votes.filter(v=>v.poll_id===p.id).length;return `<div class="card"><b>${esc(p.question)}</b><div class="muted smalltext">${esc(p.bridge_profiles?.display_name||p.bridge_profiles?.username||'Usuario')} · ${total} votos</div>${(p.bridge_poll_options||[]).sort((a,b)=>a.position-b.position).map(o=>{const n=votes.filter(v=>v.option_id===o.id).length;return `<div class="row between" style="padding:8px 0"><span>${esc(o.option_text)} · ${total?Math.round(n*100/total):0}%</span>${mine?'<small>Votado</small>':`<button class="btn small" onclick="votePoll('${p.id}','${o.id}')">Votar</button>`}</div>`}).join('')}${p.created_by===me.id||isAdmin()?`<button class="btn small secondary" onclick="closePoll('${p.id}')">Cerrar encuesta</button>`:''}</div>`}).join('')||'No hay encuestas.';}
+async function createPoll(){const question=$('pollQuestion').value.trim(),options=[$('pollOpt1').value,$('pollOpt2').value,$('pollOpt3').value,$('pollOpt4').value].map(x=>x.trim()).filter(Boolean);if(!question||options.length<2)return toast('Escribe una pregunta y dos opciones.');const {data,error}=await db.from('bridge_polls').insert({created_by:me.id,question}).select().single();if(error)return toast(error.message);const {error:e}=await db.from('bridge_poll_options').insert(options.map((option_text,position)=>({poll_id:data.id,option_text,position})));if(e)return toast(e.message);toast('Encuesta publicada.');renderPolls();}
+async function votePoll(poll_id,option_id){const {data:p}=await db.from('bridge_polls').select('is_closed,closes_at').eq('id',poll_id).maybeSingle();if(!p||p.is_closed||(p.closes_at&&new Date(p.closes_at)<new Date()))return toast('Encuesta cerrada.');const {error}=await db.from('bridge_poll_votes').insert({poll_id,option_id,user_id:me.id});if(error)return toast(error.message);toast('Voto registrado.');renderPolls();}
+async function closePoll(id){const {error}=await db.from('bridge_polls').update({is_closed:true}).eq('id',id);if(error)return toast(error.message);renderPolls();}
+
+async function togglePostPin(id,value){if(!isAdmin())return;const {error}=await db.from('bridge_posts').update({is_pinned:value,pinned_at:value?new Date().toISOString():null,pinned_by:value?me.id:null}).eq('id',id);if(error)return toast(error.message);toast(value?'Publicación fijada':'Publicación desfijada');renderFeed();}
+async function toggleMessagePin(id,value){if(!isAdmin())return;const {error}=await db.from('bridge_messages').update({is_pinned:value,pinned_at:value?new Date().toISOString():null,pinned_by:value?me.id:null}).eq('id',id);if(error)return toast(error.message);if(activeChat)loadMessages(activeChat.id);}
+async function saveMessage(id){const {data,error:q}=await db.from('bridge_saved_messages').select('id').eq('user_id',me.id).eq('message_id',id).maybeSingle();if(q)return toast(q.message);if(data)return toast('Ya está guardado.');const {error}=await db.from('bridge_saved_messages').insert({user_id:me.id,message_id:id});if(error)return toast(error.message);toast('Mensaje guardado.');}
+async function toggleBlockUser(id){if(id===me.id)return;const {data,error:q}=await db.from('bridge_user_blocks').select('id').eq('blocker_id',me.id).eq('blocked_id',id).maybeSingle();if(q)return toast(q.message);if(data){const {error}=await db.from('bridge_user_blocks').delete().eq('id',data.id);if(error)return toast(error.message);window.blockedUserIds=(window.blockedUserIds||[]).filter(x=>x!==id);toast('Usuario desbloqueado.');}else{const {error}=await db.from('bridge_user_blocks').insert({blocker_id:me.id,blocked_id:id});if(error)return toast(error.message);window.blockedUserIds=[...(window.blockedUserIds||[]),id];toast('Usuario bloqueado.');}if(page==='people')renderPeople();}
+
+async function renderAdminAnnouncements(){if(!isAdmin())return go('feed');$('main').innerHTML=pageHeader('Avisos globales','Comunicaciones oficiales para la comunidad.')+`<div class="card"><input id="announcementTitle" class="field" placeholder="Título"><textarea id="announcementContent" class="field" placeholder="Contenido"></textarea><button class="btn" onclick="createAnnouncement()">Publicar aviso</button></div><div id="announcementList" class="card">Cargando...</div>`;const {data,error}=await db.from('bridge_announcements').select('*').order('created_at',{ascending:false}).limit(100);if(error)return $('announcementList').textContent=error.message;$('announcementList').innerHTML=(data||[]).map(a=>`<div class="user-row"><div class="grow"><b>${esc(a.title)}</b><p>${esc(a.content)}</p><small>${a.is_active?'Activo':'Inactivo'}</small></div><button class="btn small secondary" onclick="toggleAnnouncement('${a.id}',${!a.is_active})">${a.is_active?'Desactivar':'Activar'}</button><button class="btn small danger" onclick="deleteAnnouncement('${a.id}')">Eliminar</button></div>`).join('')||'No hay avisos.';}
+async function createAnnouncement(){const title=$('announcementTitle').value.trim(),content=$('announcementContent').value.trim();if(!title||!content)return toast('Completa ambos campos.');const {error}=await db.from('bridge_announcements').insert({created_by:me.id,title,content});if(error)return toast(error.message);renderAdminAnnouncements();}
+async function toggleAnnouncement(id,is_active){const {error}=await db.from('bridge_announcements').update({is_active,updated_at:new Date().toISOString()}).eq('id',id);if(error)return toast(error.message);renderAdminAnnouncements();}
+async function deleteAnnouncement(id){if(!confirm('¿Eliminar aviso?'))return;const {error}=await db.from('bridge_announcements').delete().eq('id',id);if(error)return toast(error.message);renderAdminAnnouncements();}
+
+async function renderMarket(){ $('main').innerHTML=pageHeader('Mercado Bridge','Productos, servicios y anuncios de la comunidad.')+`<div class="card"><h3>Publicar</h3><input id="marketTitle" class="field" placeholder="Título"><textarea id="marketDescription" class="field" placeholder="Descripción"></textarea><div class="row"><select id="marketType" class="field"><option value="product">Producto</option><option value="service">Servicio</option><option value="ad">Anuncio</option></select><input id="marketPrice" class="field" type="number" min="0" step="0.01" placeholder="Precio"></div><div class="row"><select id="marketCurrency" class="field"><option>USD</option><option>EUR</option><option>CUP</option><option>RUB</option></select><input id="marketContact" class="field" placeholder="Contacto"></div><button class="btn" onclick="createMarketListing()">Publicar en el mercado</button></div><div id="marketList">Cargando...</div>`;const {data,error}=await db.from('bridge_marketplace').select('*,bridge_profiles(username,display_name)').eq('status','active').order('created_at',{ascending:false}).limit(100);if(error)return $('marketList').textContent=error.message;$('marketList').innerHTML=(data||[]).map(x=>`<div class="card"><b>${esc(x.title)}</b><p>${esc(x.description)}</p><strong>${x.price===null?'Consultar':esc(x.price)+' '+esc(x.currency)}</strong><div class="muted smalltext">${esc(x.bridge_profiles?.display_name||x.bridge_profiles?.username||'Usuario')} · ${dateText(x.created_at)}</div>${x.contact_info?`<p>Contacto: ${esc(x.contact_info)}</p>`:''}${x.user_id===me.id||isAdmin()?`<button class="btn small secondary" onclick="pauseMarketListing('${x.id}')">Pausar anuncio</button>`:''}</div>`).join('')||'No hay anuncios activos.';}
+async function createMarketListing(){const title=$('marketTitle').value.trim(),description=$('marketDescription').value.trim(),raw=$('marketPrice').value,price=raw===''?null:Number(raw);if(!title||!description)return toast('Completa título y descripción.');if(price!==null&&(!Number.isFinite(price)||price<0))return toast('Precio no válido.');const {error}=await db.from('bridge_marketplace').insert({user_id:me.id,listing_type:$('marketType').value,title,description,price,currency:$('marketCurrency').value,contact_info:$('marketContact').value.trim()||null});if(error)return toast(error.message);toast('Publicado.');renderMarket();}
+async function pauseMarketListing(id){const {error}=await db.from('bridge_marketplace').update({status:'paused',updated_at:new Date().toISOString()}).eq('id',id);if(error)return toast(error.message);renderMarket();}
+
+async function loadUserSettings(){const {data,error}=await db.from('bridge_user_settings').select('*').eq('user_id',me.id).maybeSingle();if(error){console.warn(error.message);return null;}return data;}
+function applyUserSettings(x){if(!x)return;document.documentElement.style.setProperty('--gold',x.accent_color||'#e8c477');document.documentElement.dataset.theme=x.theme||'dark';document.body.style.color=x.theme==='light'?'#21182a':'var(--text)';document.body.style.backgroundColor=x.theme==='light'?'#f4f1fa':'#0c0a14';document.body.style.fontSize=x.font_size==='large'?'17px':x.font_size==='small'?'14px':'16px';document.body.classList.toggle('compact-mode',!!x.compact_mode);if(x.background_url)document.body.style.backgroundImage=`linear-gradient(#0c0a14cc,#0c0a14cc),url("${String(x.background_url).replace(/["\\]/g,'')}")`;else document.body.style.backgroundImage='none';}
+async function renderSettings(){const cfg=await loadUserSettings();$('main').innerHTML=pageHeader('Configuración','Apariencia, preferencias y privacidad.')+`<div class="card"><h3>Personalización</h3><label>Tema</label><select id="settingTheme" class="field"><option value="dark">Oscuro</option><option value="light">Claro</option></select><label>Color de acento</label><input id="settingAccent" type="color" class="field" value="#e8c477"><label>Imagen de fondo (URL)</label><input id="settingBackground" class="field" placeholder="https://..."><label>Tamaño de texto</label><select id="settingFont" class="field"><option value="small">Pequeño</option><option value="medium">Mediano</option><option value="large">Grande</option></select><label><input id="settingCompact" type="checkbox"> Modo compacto</label><p><button class="btn" onclick="saveUserSettings()">Guardar</button></p></div><div class="card"><h3>Cuenta</h3><p class="muted">@${esc(me.username)}</p><button class="btn secondary" onclick="logout()">Cerrar sesión</button></div>`;if(cfg){$('settingTheme').value=cfg.theme||'dark';$('settingAccent').value=cfg.accent_color||'#e8c477';$('settingBackground').value=cfg.background_url||'';$('settingFont').value=cfg.font_size||'medium';$('settingCompact').checked=!!cfg.compact_mode;applyUserSettings(cfg);}}
+async function saveUserSettings(){const theme=$('settingTheme').value,accent_color=$('settingAccent').value,background_url=$('settingBackground').value.trim()||null,font_size=$('settingFont').value,compact_mode=$('settingCompact').checked;const {error}=await db.from('bridge_user_settings').upsert({user_id:me.id,theme,accent_color,background_url,font_size,compact_mode,updated_at:new Date().toISOString()},{onConflict:'user_id'});if(error)return toast(error.message);applyUserSettings({theme,accent_color,background_url,font_size,compact_mode});toast('Preferencias guardadas.');}
+async function loadAdminActivityStats(){if(!isAdmin())return;const {data,error}=await db.rpc('bridge_admin_activity_stats');if(error){console.warn(error.message);return;}const box=$('adminActivityStats');if(box)box.innerHTML=(data||[]).map(x=>`<div class="stat"><strong>${esc(x.metric_value)}</strong><span class="muted smalltext">${esc(x.metric.replaceAll('_',' '))}</span></div>`).join('');}
 
 /* INICIALIZACIÓN SEGURA Y CORREGIDA */
 function initializeBridge(){
