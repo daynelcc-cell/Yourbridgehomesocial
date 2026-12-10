@@ -554,7 +554,7 @@ fa-paper-plane"></i></button></div></div>
 fa-spin"></i><br>Cargando publicaciones...</div></div>`;
  loadFeedExtras();
  const {data,error}=await db.from("bridge_posts")
- .select("*,bridge_profiles(username,display_name,avatar_url,verified)")
+ .select("*")
  .eq("visibility","public").eq("is_hidden",false)
  .order("created_at",{ascending:false}).limit(60);
  if(error){
@@ -563,6 +563,19 @@ ${esc(error.message)}</div>`;
   return;
  }
  postCache=data||[];
+ // Cargar perfiles por separado evita la ambigüedad entre user_id y pinned_by.
+ const authorIds=[...new Set(postCache.map(p=>p.user_id).filter(Boolean))];
+ let authorProfiles=[];
+ if(authorIds.length){
+  const profilesResult=await db.from("bridge_profiles")
+   .select("id,username,display_name,avatar_url,verified")
+   .in("id",authorIds);
+  if(profilesResult.error){
+   console.warn("No se pudieron cargar los perfiles del muro:",profilesResult.error.message);
+  }else authorProfiles=profilesResult.data||[];
+ }
+ const profilesById=new Map(authorProfiles.map(profile=>[profile.id,profile]));
+ postCache=postCache.map(post=>({...post,bridge_profiles:profilesById.get(post.user_id)||{}}));
  if(!postCache.length){
   $("feedPosts").innerHTML='<div class="empty">Todavía no hay publicaciones. ¡Sé el primero!</div>';
   return;
@@ -744,16 +757,16 @@ async function loadChats(){
  }
 }
 function chatTitle(c){
- if(c.chat_type==="group")return c.title||"Grupo sin nombre";
- const other=(c.members||[]).find(m=>m.user_id!==me.id);
- return
-other?.bridge_profiles?.display_name||other?.bridge_profiles?.username||"Chat privado";
+ if(!c||typeof c!=="object")return "Chat privado";
+ if(c.chat_type==="group"||c.chat_type==="channel"||c.chat_type==="community")return String(c.title||"Grupo sin nombre");
+ const other=(c.members||[]).find(m=>m&&m.user_id!==me?.id);
+ return String(other?.bridge_profiles?.display_name||other?.bridge_profiles?.username||"Chat privado");
 }
 
 function paintChatList(list){
  $("chatItems").innerHTML=list.map(c=>`
  <div class="chat-item ${activeChat?.id===c.id?"active":""}"
- data-title="${esc(chatTitle(c).toLowerCase())}" onclick="openChat('${c.id
+ data-title="${esc(String(chatTitle(c)||"Chat privado").toLowerCase())}" onclick="openChat('${c.id
 }')">
   <div class="avatar">${esc(initials(chatTitle(c)))}</div>
   <div style="min-width:0"><strong>${esc(chatTitle(c))}</strong>
@@ -762,7 +775,7 @@ function paintChatList(list){
 }
 
 function filterChats(){
- const q=$("chatSearch").value.toLowerCase();
+ const q=String($("chatSearch")?.value||"").toLowerCase();
  document.querySelectorAll(".chat-item").forEach(el=>{
   el.style.display=el.dataset.title.includes(q)?"flex":"none";
  });
@@ -771,7 +784,7 @@ function filterChats(){
 async function newChatPrompt(){
  const choice=prompt("Escribe PRIVADO o GRUPO:");
  if(!choice)return;
- if(choice.toLowerCase().startsWith("g"))return createGroupPrompt();
+ if(String(choice).toLowerCase().startsWith("g"))return createGroupPrompt();
  const username=prompt("Nombre de usuario de la persona:");
  if(!username)return;
  const {data:user,error}=await db.from("bridge_profiles")
@@ -1105,9 +1118,9 @@ onclick="startChatWith('${esc(u.username)}')">Mensaje</button>
 }
 
 function filterPeople(){
- const q=$("peopleSearch").value.toLowerCase();
+ const q=String($("peopleSearch")?.value||"").toLowerCase();
  paintPeople(peopleCache.filter(u=>
-  (u.username+" "+u.display_name).toLowerCase().includes(q)
+  String((u?.username||"")+" "+(u?.display_name||"")).toLowerCase().includes(q)
  ));
 }
 
@@ -1320,9 +1333,9 @@ function paintAdminUsers(list){
 }
 
 function filterAdminUsers(){
- const q=$("adminUserSearch").value.toLowerCase();
+ const q=String($("adminUserSearch")?.value||"").toLowerCase();
  paintAdminUsers(window.adminUserCache.filter(u=>
-  (u.username+" "+u.display_name).toLowerCase().includes(q)
+  String((u?.username||"")+" "+(u?.display_name||"")).toLowerCase().includes(q)
  ));
 }
 
@@ -1341,13 +1354,23 @@ async function renderAdminPosts(){
  $("main").innerHTML=pageHeader("Moderación del muro","Revisa y oculta publicaciones.")+
  `<div id="adminPostsList" class="card">Cargando...</div>`;
  const {data,error}=await db.from("bridge_posts")
- .select("*,bridge_profiles(username,display_name)")
+ .select("*")
  .order("created_at",{ascending:false}).limit(100);
  if(error){
   $("adminPostsList").textContent=error.message;
   return;
  }
- $("adminPostsList").innerHTML=data?.length?data.map(p=>`
+ const authorIds=[...new Set((data||[]).map(p=>p.user_id).filter(Boolean))];
+ let authorProfiles=[];
+ if(authorIds.length){
+  const profilesResult=await db.from("bridge_profiles").select("id,username,display_name")
+   .in("id",authorIds);
+  if(profilesResult.error)console.warn("No se pudieron cargar perfiles de moderación:",profilesResult.error.message);
+  else authorProfiles=profilesResult.data||[];
+ }
+ const profilesById=new Map(authorProfiles.map(profile=>[profile.id,profile]));
+ const postsWithProfiles=(data||[]).map(post=>({...post,bridge_profiles:profilesById.get(post.user_id)||{}}));
+ $("adminPostsList").innerHTML=postsWithProfiles.length?postsWithProfiles.map(p=>`
  <div class="user-row">
   <div class="grow">
 
