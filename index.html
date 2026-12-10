@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="es">
 <head>
@@ -6,13 +7,14 @@
 content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#100d1c">
 <title>BRIDGE CHAT PRO SOCIAL</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://www.google.com/url?q=https://fonts.googleapis.com&source=gmail&ust=1797002506415000&sa=E">
 <link href="
-https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap"
+https://www.google.com/url?q=https://fonts.googleapis.com/css2?family%3DInter:wght@400;500;600;700;800%26display%3Dswap&source=gmail&ust=1797002506415000&sa=E
+"
 rel="stylesheet">
 <link rel="stylesheet" href="
-https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+https://www.google.com/url?q=https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css&source=gmail&ust=1797002506415000&sa=E">
+<script src="https://www.google.com/url?q=https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2&source=gmail&ust=1797002506415000&sa=E"></script>
 <style>
 :root{--bg:#0c0a14;--panel:#151222;--panel2:#1d1930;--line:#302944;--gold:#e8c477;--purple:#8e6ce8;--text:#f7f3ff;--muted:#a9a2bb;--danger:#ed6479;--green:#57c99b;--radius:17px}
 *{box-sizing:border-box}
@@ -102,8 +104,15 @@ solid var(--line);border-radius:17px;overflow:hidden}
 .chat-item{display:flex;gap:10px;padding:13px;border-bottom:1px solid
 #ffffff0a;cursor:pointer;align-items:center}
 .chat-item:hover,.chat-item.active{background:var(--panel2)}
-.chat-item strong{font-size:13px}
-.chat-item small{display:block;color:var(--muted);margin-top:4px}
+.chat-item>div:last-child{flex:1;min-width:0;max-width:calc(100% - 52px)}
+.chat-item strong{font-size:13px;display:block;min-width:0;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;line-height:1.4}
+.chat-item small{display:block;color:var(--muted);margin-top:4px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%}
+.user-mini>div:last-child,.user-mini strong,.user-mini small,.user-row .grow,.chat-head>div,.msg-author{min-width:0;max-width:100%;overflow-wrap:anywhere;word-break:break-word}
+.user-mini strong{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.msg-author{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;line-height:1.35}
+.post-head>div,.user-row .grow,.profile-grid>*{min-width:0;overflow-wrap:anywhere}
+.chat-head strong,.chat-head small{overflow-wrap:anywhere;word-break:break-word}
+@media(max-width:800px){.chat-item>div:last-child{max-width:calc(100% - 52px)}.msg{max-width:92%}.msg-author{-webkit-line-clamp:2}}
 .chat-window{display:flex;flex-direction:column;min-width:0;min-height:0}
 .chat-head{padding:13px 16px;border-bottom:1px solid
 var(--line);display:flex;align-items:center;gap:10px}
@@ -142,149 +151,166 @@ solid var(--gold);padding:12px 18px;border-radius:12px;box-shadow:0 10px
 35px #0009;max-width:90%;font-size:13px}
 .mobile-nav{display:none}
 @media(max-width:800px){
- .layout{display:block}
- .sidebar{display:none}
- .main{padding:17px 12px 90px}
- .mobile-nav{display:flex;position:fixed;bottom:0;left:0;right:0;z-index:30;background:#130f20;border-top:1px
+.layout{display:block}
+.sidebar{display:none}
+.main{padding:17px 12px 90px}
+.mobile-nav{display:flex;position:fixed;bottom:0;left:0;right:0;z-index:30;background:#130f20;border-top:1px
 solid var(--line);justify-content:space-around;padding:8px 3px calc(8px +
 env(safe-area-inset-bottom))}
- .mobile-nav
+.mobile-nav
 button{border:0;background:none;color:var(--muted);font-size:10px;padding:5px}
- .mobile-nav i{display:block;font-size:18px;margin-bottom:4px}
- .mobile-nav button.active{color:var(--gold)}
- .chat-layout{grid-template-columns:1fr;height:calc(100dvh -
+.mobile-nav i{display:block;font-size:18px;margin-bottom:4px}
+.mobile-nav button.active{color:var(--gold)}
+.chat-layout{grid-template-columns:1fr;height:calc(100dvh -
 175px);min-height:480px}
- .chat-list{display:block}
- .chat-window{display:none}
- .chat-layout.in-chat .chat-list{display:none}
- .chat-layout.in-chat .chat-window{display:flex}
- .profile-grid{grid-template-columns:1fr}
- .stat-grid{grid-template-columns:1fr 1fr}
- .topbar{padding:0 12px}
+.chat-list{display:block}
+.chat-window{display:none}
+.chat-layout.in-chat .chat-list{display:none}
+.chat-layout.in-chat .chat-window{display:flex}
+.profile-grid{grid-template-columns:1fr}
+.stat-grid{grid-template-columns:1fr 1fr}
+.topbar{padding:0 12px}
 }
-.chat-list-head .row.between{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px}
+.chat-list-head
+.row.between{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px}
 .chat-list-head .row.between>strong{flex:1 1 130px;min-width:0}
-.chat-list-head .row.between>.btn{flex:0 0 auto;min-height:36px;margin:0;display:inline-flex;align-items:center;justify-content:center;white-space:nowrap}
+.chat-list-head .row.between>.btn{flex:0 0
+auto;min-height:36px;margin:0;display:inline-flex;align-items:center;justify-content:center;white-space:nowrap}
 .chat-list-head>.field{min-width:0}
 .chat-load-error p{overflow-wrap:anywhere;line-height:1.5}
-@media(max-width:800px){.chat-list-head .row.between{gap:8px}.chat-list-head .row.between>strong{flex-basis:120px}.chat-list-head .row.between>.btn{padding:9px 13px}.chat-item{min-width:0}.chat-item>div:nth-child(2){min-width:0;overflow:hidden}.mobile-nav{overflow-x:auto;justify-content:flex-start;gap:7px}.mobile-nav button{flex:0 0 auto;min-width:58px}}
+@media(max-width:800px){.chat-list-head
+.row.between{gap:8px}.chat-list-head
+.row.between>strong{flex-basis:120px}.chat-list-head
+.row.between>.btn{padding:9px
+13px}.chat-item{min-width:0}.chat-item>div:nth-child(2){min-width:0;overflow:hidden}.mobile-nav{overflow-x:auto;justify-content:flex-start;gap:7px}.mobile-nav
+button{flex:0 0 auto;min-width:58px}}
 </style>
 </head>
 <body>
 
 <div id="authScreen" class="auth-wrap">
- <div class="auth-card">
-  <div class="auth-logo">BRIDGE CHAT</div>
-  <div class="muted smalltext" style="text-align:center">PRO SOCIAL · TU
+<div class="auth-card">
+<div class="auth-logo">BRIDGE CHAT</div>
+<div class="muted smalltext" style="text-align:center">PRO SOCIAL · TU
 PUENTE AL MUNDO</div>
-  <div class="auth-tabs">
-   <button id="loginTab" class="active" type="button"
+<div class="auth-tabs">
+<button id="loginTab" class="active" type="button"
 onclick="showAuth('login')">Iniciar sesión</button>
-   <button id="registerTab" type="button"
+<button id="registerTab" type="button"
 onclick="showAuth('register')">Crear cuenta</button>
-  </div>
-  <div id="loginForm">
-   <h2>Bienvenido</h2>
-   <p class="muted smalltext">Entra a tu comunidad.</p>
-   <form id="loginFormElement">
-    <input id="loginUser" class="field" placeholder="Usuario o correo
+</div>
+<div id="loginForm">
+<h2>Bienvenido</h2>
+<p class="muted smalltext">Entra a tu comunidad.</p>
+<form id="loginFormElement">
+<input id="loginUser" class="field" placeholder="Usuario o correo
 electrónico" autocomplete="username" required>
-    <input id="loginPass" class="field" type="password"
+<input id="loginPass" class="field" type="password"
 placeholder="Contraseña" autocomplete="current-password" required>
-    <button id="loginButton" class="btn full" type="submit">Entrar a Bridge
+<button id="loginButton" class="btn full" type="submit">Entrar a Bridge
 Chat</button>
-   </form>
-  </div>
-  <div id="registerForm" class="hidden">
-   <h2>Únete a Bridge</h2>
-   <form id="registerFormElement">
-    <input id="regUser" class="field" placeholder="Nombre de usuario (sin
+</form>
+</div>
+<div id="registerForm" class="hidden">
+<h2>Únete a Bridge</h2>
+<form id="registerFormElement">
+<input id="regUser" class="field" placeholder="Nombre de usuario (sin
 espacios)" autocomplete="username" required>
-    <input id="regPass" class="field" type="password"
+<input id="regPass" class="field" type="password"
 placeholder="Contraseña (mínimo 8 caracteres)" autocomplete="new-password"
 required>
-    <input id="regPassConfirm" class="field" type="password"
+<input id="regPassConfirm" class="field" type="password"
 placeholder="Confirmar contraseña" autocomplete="new-password" required>
-    <button id="registerButton" class="btn full" type="submit">Crear mi
+<button id="registerButton" class="btn full" type="submit">Crear mi
 cuenta</button>
-   </form>
-   <p class="muted smalltext">El registro utiliza un correo interno de la
+</form>
+<p class="muted smalltext">El registro utiliza un correo interno de la
 aplicación. La confirmación por correo de Supabase debe estar desactivada
 para este método de registro con nombre de usuario.</p>
-  </div>
-  <p id="authError" class="auth-status smalltext" role="status"
+</div>
+<p id="authError" class="auth-status smalltext" role="status"
 aria-live="polite"></p>
- </div>
+</div>
 </div>
 
 <div id="app" class="app hidden">
- <header class="topbar">
-  <div class="brand">BRIDGE <span>CHAT</span></div>
-  <div class="top-actions">
-   <button class="iconbtn" title="Notificaciones"
+<header class="topbar">
+<div class="brand">BRIDGE <span>CHAT</span></div>
+<div class="top-actions">
+<button class="iconbtn" title="Notificaciones"
 onclick="go('notifications')"><i class="fa-regular fa-bell"></i></button>
-   <button class="iconbtn" title="Mi perfil" onclick="go('profile')"><i
+<button class="iconbtn" title="Mi perfil" onclick="go('profile')"><i
 class="fa-regular fa-user"></i></button>
-   <button class="iconbtn" title="Salir" onclick="logout()"><i
+<button class="iconbtn" title="Salir" onclick="logout()"><i
 class="fa-solid fa-arrow-right-from-bracket"></i></button>
-  </div>
- </header>
- <div class="layout">
-  <aside class="sidebar">
-   <div class="user-mini">
-    <div id="sideAvatar" class="avatar">B</div>
-    <div style="min-width:0"><strong id="sideName">Usuario</strong><small
+</div>
+</header>
+<div class="layout">
+<aside class="sidebar">
+<div class="user-mini">
+<div id="sideAvatar" class="avatar">B</div>
+<div style="min-width:0"><strong id="sideName">Usuario</strong><small
 id="sideHandle">@usuario</small></div>
-   </div>
-   <nav class="nav">
-    <button data-page="feed" class="active" onclick="go('feed')"><i
+</div>
+<nav class="nav">
+<button data-page="feed" class="active" onclick="go('feed')"><i
 class="fa-solid fa-house"></i> Muro social</button>
-    <button data-page="chats" onclick="go('chats')"><i class="fa-regular
+<button data-page="chats" onclick="go('chats')"><i class="fa-regular
 fa-comments"></i> Mensajes y chats</button>
-    <button data-page="people" onclick="go('people')"><i class="fa-solid
+<button data-page="people" onclick="go('people')"><i class="fa-solid
 fa-users"></i> Personas</button>
-    <button data-page="saved" onclick="go('saved')"><i class="fa-regular
+<button data-page="saved" onclick="go('saved')"><i class="fa-regular
 fa-bookmark"></i> Guardados</button>
-    <button data-page="notifications" onclick="go('notifications')"><i
+<button data-page="notifications" onclick="go('notifications')"><i
 class="fa-regular fa-bell"></i> Notificaciones</button>
-    <button data-page="profile" onclick="go('profile')"><i
+<button data-page="profile" onclick="go('profile')"><i
 class="fa-regular fa-id-card"></i> Mi perfil</button>
-    <button data-page="settings" onclick="go('settings')"><i
+<button data-page="settings" onclick="go('settings')"><i
 class="fa-solid fa-gear"></i> Configuración</button>
-    <button data-page="stories" onclick="go('stories')">Historias</button>
-    <button data-page="discover" onclick="go('discover')">Grupos y canales</button>
-    <button data-page="polls" onclick="go('polls')">Encuestas</button>
-    <button data-page="market" onclick="go('market')">Mercado</button>
-   </nav>
-   <div id="adminMenu" class="hidden">
-    <div class="admin-label">ADMINISTRACIÓN</div>
-    <nav class="admin-nav">
-     <button onclick="go('admin')"><i class="fa-solid fa-chart-line"></i>
+<button data-page="stories" onclick="go('stories')">Historias</button>
+<button data-page="discover" onclick="go('discover')">Grupos y
+canales</button>
+<button data-page="polls" onclick="go('polls')">Encuestas</button>
+<button data-page="market" onclick="go('market')">Mercado</button>
+</nav>
+<div id="adminMenu" class="hidden">
+<div class="admin-label">ADMINISTRACIÓN</div>
+<nav class="admin-nav">
+<button onclick="go('admin')"><i class="fa-solid fa-chart-line"></i>
 Resumen general</button>
-     <button onclick="go('adminUsers')"><i class="fa-solid
+<button onclick="go('adminUsers')"><i class="fa-solid
 fa-users-gear"></i> Usuarios</button>
-     <button onclick="go('adminPosts')"><i class="fa-solid
+<button onclick="go('adminPosts')"><i class="fa-solid
 fa-shield-halved"></i> Moderación del muro</button>
-     <button onclick="go('adminReports')"><i class="fa-solid fa-flag"></i>
+<button onclick="go('adminReports')"><i class="fa-solid fa-flag"></i>
 Denuncias</button>
-     <button onclick="go('adminAnnouncements')">Avisos globales</button>
-    </nav>
-   </div>
-  </aside>
-  <main id="main" class="main"></main>
- </div>
- <nav class="mobile-nav">
-  <button data-page="feed" class="active" onclick="go('feed')"><i
+<button onclick="go('adminAnnouncements')">Avisos globales</button>
+</nav>
+</div>
+</aside>
+<main id="main" class="main"></main>
+</div>
+<nav class="mobile-nav">
+<button data-page="feed" class="active" onclick="go('feed')"><i
 class="fa-solid fa-house"></i>Muro</button>
-  <button data-page="chats" onclick="go('chats')"><i class="fa-regular
+<button data-page="chats" onclick="go('chats')"><i class="fa-regular
 fa-comments"></i>Chats</button>
-  <button data-page="people" onclick="go('people')"><i class="fa-solid
+<button data-page="people" onclick="go('people')"><i class="fa-solid
 fa-users"></i>Personas</button>
-  <button data-page="notifications" onclick="go('notifications')"><i
+<button data-page="notifications" onclick="go('notifications')"><i
 class="fa-regular fa-bell"></i>Avisos</button>
-  <button data-page="profile" onclick="go('profile')"><i class="fa-regular
+<button data-page="profile" onclick="go('profile')"><i class="fa-regular
 fa-user"></i>Perfil</button>
- <button data-page="stories" onclick="go('stories')"><i class="fa-regular fa-images"></i>Historias</button><button data-page="discover" onclick="go('discover')"><i class="fa-solid fa-compass"></i>Espacios</button><button data-page="polls" onclick="go('polls')"><i class="fa-solid fa-square-poll-vertical"></i>Encuestas</button><button data-page="market" onclick="go('market')"><i class="fa-solid fa-store"></i>Mercado</button><button id="mobileAdminBtn" class="hidden" data-page="adminAnnouncements" onclick="go('adminAnnouncements')"><i class="fa-solid fa-bullhorn"></i>Admin</button></nav>
+<button data-page="stories" onclick="go('stories')"><i class="fa-regular
+fa-images"></i>Historias</button><button data-page="discover"
+onclick="go('discover')"><i class="fa-solid
+fa-compass"></i>Espacios</button><button data-page="polls"
+onclick="go('polls')"><i class="fa-solid
+fa-square-poll-vertical"></i>Encuestas</button><button data-page="market"
+onclick="go('market')"><i class="fa-solid
+fa-store"></i>Mercado</button><button id="mobileAdminBtn" class="hidden"
+data-page="adminAnnouncements" onclick="go('adminAnnouncements')"><i
+class="fa-solid fa-bullhorn"></i>Admin</button></nav>
 </div>
 <div id="toast" class="toast hidden"></div>
 
@@ -292,7 +318,7 @@ fa-user"></i>Perfil</button>
 "use strict";
 
 /* CONFIGURACIÓN ORIGINAL */
-const SUPABASE_URL="https://uypowqvwaiaifrbpbhzi.supabase.co";
+const SUPABASE_URL="https://www.google.com/url?q=https://uypowqvwaiaifrbpbhzi.supabase.co&source=gmail&ust=1797002506416000&sa=E";
 const SUPABASE_KEY="sb_publishable_Q66GEjrlqemGaaeRuQd6XQ_Ik6T_3CW";
 const ADMIN_UID="2825ea45-75d3-4d71-b58e-50ff52b59f54";
 
@@ -301,6 +327,7 @@ db=null,session=null,me=null,page="feed",activeChat=null,chatChannel=null,messag
 let
 currentMessages=[],currentChats=[],peopleCache=[],postCache=[],authBusy=false,bootBusy=false;
 let chatLoadToken=0;
+let messageRefreshTimer=null,messageRefreshBusy=false,messageRealtimeReady=false;
 
 const $=id=>document.getElementById(id);
 const
@@ -309,1257 +336,1596 @@ const
 initials=name=>(String(name||"B").trim().slice(0,1)||"B").toUpperCase();
 const dateText=value=>value?new
 Date(value).toLocaleString("es-ES",{hour:"2-digit",minute:"2-digit",day:"2-digit",month:"short"}):"";
-const isAdmin=()=>!!me&&(me.id
+const isAdmin=()=>!!me&&(https://www.google.com/url?q=http://me.id&source=gmail&ust=1797002506416000&sa=E
 ===ADMIN_UID||["admin","super_admin"].includes(me.role));
 
 function toast(message){
- const el=$("toast");if(!el)return;
- el.textContent=String(message);el.classList.remove("hidden");
- clearTimeout(window.toastTimer);
- window.toastTimer=setTimeout(()=>el.classList.add("hidden"),4000);
+const el=$("toast");if(!el)return;
+el.textContent=String(message);el.classList.remove("hidden");
+clearTimeout(window.toastTimer);
+window.toastTimer=setTimeout(()=>el.classList.add("hidden"),4000);
 }
 function setError(message,color){
- const el=$("authError");if(!el)return;
- el.textContent=message||"";
- el.style.color=color||"var(--danger)";
+const el=$("authError");if(!el)return;
+el.textContent=message||"";
+el.style.color=color||"var(--danger)";
 }
 function setBusy(button,busy,label){
- if(!button)return;
- button.disabled=!!busy;
- if(busy){button.dataset.originalLabel=button.textContent;button.textContent=label||"Comprobando...";}
- else{button.textContent=button.dataset.originalLabel||label||"Continuar";delete
+if(!button)return;
+button.disabled=!!busy;
+if(busy){button.dataset.originalLabel=button.textContent;button.textContent=label||"Comprobando...";}
+else{button.textContent=button.dataset.originalLabel||label||"Continuar";delete
 button.dataset.originalLabel;}
 }
 function showAuth(mode){
- $("loginForm").classList.toggle("hidden",mode!=="login");
- $("registerForm").classList.toggle("hidden",mode!=="register");
- $("loginTab").classList.toggle("active",mode==="login");
- $("registerTab").classList.toggle("active",mode==="register");
- setError("");
+$("loginForm").classList.toggle("hidden",mode!=="login");
+$("registerForm").classList.toggle("hidden",mode!=="register");
+$("loginTab").classList.toggle("active",mode==="login");
+$("registerTab").classList.toggle("active",mode==="register");
+setError("");
 }
 function authEmail(value){
- const v=String(value||"").trim().toLowerCase();
- return v.includes("@")?v:v+"@bridgechat.invalid";
+const v=String(value||"").trim().toLowerCase();
+return v.includes("@")?v:v+"@bridgechat.invalid";
 }
 function friendlyAuthError(error){
- const message=String(error?.message||error||"Error desconocido");
- if(/invalid login credentials/i.test(message))return "Usuario o contraseña incorrectos.";
- if(/email not confirmed/i.test(message))return "La cuenta necesita confirmación de correo. Revisa la configuración de confirmación de correo en Supabase.";
- if(/failed to fetch|network|load failed/i.test(message))return "No se pudo conectar con Supabase. Comprueba tu conexión a Internet.";
- if(/invalid api key|apikey/i.test(message))return "Supabase rechazó la clave pública. Comprueba la URL y la clave configuradas.";
- if(/too many requests/i.test(message))return "Demasiados intentos. Espera un poco y vuelve a probar.";
- return message;
+const message=String(error?.message||error||"Error desconocido");
+if(/invalid login credentials/i.test(message))return "Usuario o contraseña
+incorrectos.";
+if(/email not confirmed/i.test(message))return "La cuenta necesita
+confirmación de correo. Revisa la configuración de confirmación de correo
+en Supabase.";
+if(/failed to fetch|network|load failed/i.test(message))return "No se pudo
+conectar con Supabase. Comprueba tu conexión a Internet.";
+if(/invalid api key|apikey/i.test(message))return "Supabase rechazó la
+clave pública. Comprueba la URL y la clave configuradas.";
+if(/too many requests/i.test(message))return "Demasiados intentos. Espera
+un poco y vuelve a probar.";
+return message;
 }
 
 /* LOS FORMULARIOS SIEMPRE BLOQUEAN EL ENVÍO HTML NATIVO */
 function handleLoginSubmit(event){
- if(event)event.preventDefault();
- login();
- return false;
+if(event)event.preventDefault();
+login();
+return false;
 }
 function handleRegisterSubmit(event){
- if(event)event.preventDefault();
- register();
- return false;
+if(event)event.preventDefault();
+register();
+return false;
 }
 
 /* INICIO DE SESIÓN */
 async function login(){
- if(authBusy)return;
- const user=$("loginUser").value.trim();
- const pass=$("loginPass").value;
- if(!user||!pass){setError("Escribe tu usuario y contraseña.");return;}
- if(!db){setError("El servicio de autenticación no se ha cargado. Comprueba Internet y recarga la página.");return;}
- authBusy=true;
- setError("Conectando con Bridge Chat...","var(--gold)");
- setBusy($("loginButton"),true,"Entrando...");
- try{
-  const {data,error}=await
+if(authBusy)return;
+const user=$("loginUser").value.trim();
+const pass=$("loginPass").value;
+if(!user||!pass){setError("Escribe tu usuario y contraseña.");return;}
+if(!db){setError("El servicio de autenticación no se ha cargado. Comprueba
+Internet y recarga la página.");return;}
+authBusy=true;
+setError("Conectando con Bridge Chat...","var(--gold)");
+setBusy($("loginButton"),true,"Entrando...");
+try{
+const {data,error}=await
 db.auth.signInWithPassword({email:authEmail(user),password:pass});
-  if(error)throw error;
-  if(!data?.session)throw new Error("Supabase no devolvió una sesión válida.");
-  session=data.session;
-  await boot();
- }catch(error){
-  console.error("Error de inicio de sesión:",error);
-  setError(friendlyAuthError(error));
- }finally{
-  authBusy=false;
-  setBusy($("loginButton"),false);
- }
+if(error)throw error;
+if(!data?.session)throw new Error("Supabase no devolvió una sesión
+válida.");
+session=data.session;
+await boot();
+}catch(error){
+console.error("Error de inicio de sesión:",error);
+setError(friendlyAuthError(error));
+}finally{
+authBusy=false;
+setBusy($("loginButton"),false);
+}
 }
 
 /* REGISTRO */
 async function register(){
- if(authBusy)return;
- const username=$("regUser").value.trim().toLowerCase();
- const password=$("regPass").value;
- const confirmPassword=$("regPassConfirm").value;
- if(!db){setError("El servicio de autenticación no está disponible.");return;}
- if(!/^[a-z0-9_.-]{3,24}$/.test(username)){
-  setError("El usuario debe tener entre 3 y 24 caracteres: letras minúsculas, números, punto, guion o guion bajo.");return;
- }
- if(password.length<8){setError("La contraseña debe tener al menos 8 caracteres.");return;}
- if(password!==confirmPassword){setError("Las contraseñas no coinciden.");return;}
- authBusy=true;
- setError("Creando tu cuenta...","var(--gold)");
- setBusy($("registerButton"),true,"Creando cuenta...");
- try{
-  const {data,error}=await db.auth.signUp({
-   email:username+"@bridgechat.invalid",
-   password,
-   options:{data:{username,display_name:username}}
-  });
-  if(error)throw error;
-  if(!data?.user)throw new Error("Supabase no devolvió el usuario creado.");
-  if(!data.session){
-   setError("La cuenta fue creada, pero Supabase no inició sesión. Desactiva la confirmación de correo para este método de registro con usuario interno.");
-   return;
-  }
-  /* El trigger bridge2_create_profile crea bridge_profiles al crear auth.users.
-     No insertar el perfil desde el navegador: evita duplicados y no permite
-     que el cliente asigne roles. */
-  session=data.session;
-  await boot();
- }catch(error){
-  console.error("Error de registro:",error);
-  setError(friendlyAuthError(error));
- }finally{
-  authBusy=false;
-  setBusy($("registerButton"),false);
- }
+if(authBusy)return;
+const username=$("regUser").value.trim().toLowerCase();
+const password=$("regPass").value;
+const confirmPassword=$("regPassConfirm").value;
+if(!db){setError("El servicio de autenticación no está
+disponible.");return;}
+if(!/^[a-z0-9_.-]{3,24}$/.test(username)){
+setError("El usuario debe tener entre 3 y 24 caracteres: letras
+minúsculas, números, punto, guion o guion bajo.");return;
+}
+if(password.length<8){setError("La contraseña debe tener al menos 8
+caracteres.");return;}
+if(password!==confirmPassword){setError("Las contraseñas no
+coinciden.");return;}
+authBusy=true;
+setError("Creando tu cuenta...","var(--gold)");
+setBusy($("registerButton"),true,"Creando cuenta...");
+try{
+const {data,error}=await db.auth.signUp({
+email:username+"@bridgechat.invalid",
+password,
+options:{data:{username,display_name:username}}
+});
+if(error)throw error;
+if(!data?.user)throw new Error("Supabase no devolvió el usuario creado.");
+if(!data.session){
+setError("La cuenta fue creada, pero Supabase no inició sesión.
+Desactiva la confirmación de correo para este método de registro con
+usuario interno.");
+return;
+}
+/* El trigger bridge2_create_profile crea bridge_profiles al crear
+auth.users.
+No insertar el perfil desde el navegador: evita duplicados y no permite
+que el cliente asigne roles. */
+session=data.session;
+await boot();
+}catch(error){
+console.error("Error de registro:",error);
+setError(friendlyAuthError(error));
+}finally{
+authBusy=false;
+setBusy($("registerButton"),false);
+}
 }
 
 /* CARGA DEL PERFIL */
 async function loadProfile(){
- if(!session?.user?.id)throw new Error("No hay una sesión válida.");
- const {data,error}=await db.from("bridge_profiles").select("*").eq("id",
-session.user.id).maybeSingle();
- if(error)throw error;
- if(!data){
-  if(session.user.id===ADMIN_UID){
-   throw new Error("La sesión del administrador es válida, pero no se encontró su perfil en bridge_profiles. No se crearán privilegios desde el navegador.");
-  }
-  throw new Error("Tu cuenta no tiene perfil en bridge_profiles. Contacta con el administrador.");
- }
- me=data;
+if(!session?.user?.id)throw new Error("No hay una sesión válida.");
+const {data,error}=await db.from("bridge_profiles").select("*").eq("id",
+https://www.google.com/url?q=http://session.user.id&source=gmail&ust=1797002506416000&sa=E).maybeSingle();
+if(error)throw error;
+if(!data){
+if(https://www.google.com/url?q=http://session.user.id&source=gmail&ust=1797002506416000&sa=E===ADMIN_UID){
+throw new Error("La sesión del administrador es válida, pero no se
+encontró su perfil en bridge_profiles. No se crearán privilegios desde el
+navegador.");
+}
+throw new Error("Tu cuenta no tiene perfil en bridge_profiles. Contacta
+con el administrador.");
+}
+me=data;
 }
 
 /* CONTINUARÁ EN LA PARTE 2 */
 async function boot(){
- if(bootBusy)return;
- bootBusy=true;
- try{
-  if(!session){
-   const {data,error}=await db.auth.getSession();
-   if(error)throw error;
-   session=data.session;
-  }
-  if(!session){
-   $("authScreen").classList.remove("hidden");
-   $("app").classList.add("hidden");
-   return;
-  }
-  await loadProfile();
-  $("authScreen").classList.add("hidden");
-  $("app").classList.remove("hidden");
-  $("sideName").textContent=me.display_name||me.username||"Usuario";
-  $("sideHandle").textContent="@"+(me.username||"usuario");
-  $("sideAvatar").textContent=initials(me.display_name||me.username);
-  $("adminMenu").classList.toggle("hidden",!isAdmin());
-  $("mobileAdminBtn")?.classList.toggle("hidden",!isAdmin());
-  await go("feed");
- }catch(error){
-  console.error("Error al cargar la aplicación:",error);
-  $("app").classList.add("hidden");
-  $("authScreen").classList.remove("hidden");
-  setError("No se pudo abrir tu cuenta: "+friendlyAuthError(error));
-  /* IMPORTANTE: NO cerrar una sesión válida por un error de perfil o de
+if(bootBusy)return;
+bootBusy=true;
+try{
+if(!session){
+const {data,error}=await db.auth.getSession();
+if(error)throw error;
+session=data.session;
+}
+if(!session){
+$("authScreen").classList.remove("hidden");
+$("app").classList.add("hidden");
+return;
+}
+await loadProfile();
+$("authScreen").classList.add("hidden");
+$("app").classList.remove("hidden");
+$("sideName").textContent=me.display_name||me.username||"Usuario";
+$("sideHandle").textContent="@"+(me.username||"usuario");
+$("sideAvatar").textContent=initials(me.display_name||me.username);
+$("adminMenu").classList.toggle("hidden",!isAdmin());
+$("mobileAdminBtn")?.classList.toggle("hidden",!isAdmin());
+await go("feed");
+}catch(error){
+console.error("Error al cargar la aplicación:",error);
+$("app").classList.add("hidden");
+$("authScreen").classList.remove("hidden");
+setError("No se pudo abrir tu cuenta: "+friendlyAuthError(error));
+/* IMPORTANTE: NO cerrar una sesión válida por un error de perfil o de
 carga. */
- }finally{
-  bootBusy=false;
- }
+}finally{
+bootBusy=false;
+}
 }
 
 async function logout(){
- try{
-  if(chatChannel){await db.removeChannel(chatChannel);chatChannel=null;}
-  if(messageChannel){await
+stopMessageRefresh();
+try{
+if(chatChannel){await db.removeChannel(chatChannel);chatChannel=null;}
+if(messageChannel){await
 db.removeChannel(messageChannel);messageChannel=null;}
-  if(db){
-   const {error}=await db.auth.signOut();
-   if(error)console.warn("Error cerrando sesión:",error.message);
-  }
- }catch(e){console.warn(e);}
- session=null;me=null;activeChat=null;currentMessages=[];currentChats=[];chatLoadToken++;
- $("app").classList.add("hidden");
- $("authScreen").classList.remove("hidden");
- $("loginPass").value="";
- setError("Sesión cerrada.","var(--gold)");
+if(db){
+const {error}=await db.auth.signOut();
+if(error)console.warn("Error cerrando sesión:",error.message);
+}
+}catch(e){console.warn(e);}
+session=null;me=null;activeChat=null;currentMessages=[];currentChats=[];chatLoadToken++;
+$("app").classList.add("hidden");
+$("authScreen").classList.remove("hidden");
+$("loginPass").value="";
+setError("Sesión cerrada.","var(--gold)");
 }
 
 function setPageActive(name){
- document.querySelectorAll("[data-page]").forEach(b=>{
-  b.classList.toggle("active",b.dataset.page===name);
- });
+document.querySelectorAll("[data-page]").forEach(b=>{
+b.classList.toggle("active",https://www.google.com/url?q=http://b.dataset.page&source=gmail&ust=1797002506416000&sa=E===name);
+});
 }
 
 async function go(name){
- if(!me)return;
- page=name;
- if(name!=="chats")chatLoadToken++;
- setPageActive(name);
- if(name!=="chats"&&chatChannel){
-  await db.removeChannel(chatChannel);
-  chatChannel=null;
- }
- if(name==="feed")return renderFeed();
- if(name==="chats")return renderChats();
- if(name==="people")return renderPeople();
- if(name==="saved")return renderSaved();
- if(name==="notifications")return renderNotifications();
- if(name==="profile")return renderProfile();
- if(name==="settings")return renderSettings();
- if(name==="admin")return renderAdmin();
- if(name==="adminUsers")return renderAdminUsers();
- if(name==="adminPosts")return renderAdminPosts();
- if(name==="adminReports")return renderAdminReports();
- if(name==="stories")return renderStories();
- if(name==="discover")return renderDiscover();
- if(name==="polls")return renderPolls();
- if(name==="market")return renderMarket();
- if(name==="adminAnnouncements")return renderAdminAnnouncements();
- $("main").innerHTML='<div class="empty">Sección no encontrada.</div>';
+if(!me)return;
+page=name;
+if(name!=="chats")chatLoadToken++;
+setPageActive(name);
+if(name!=="chats"&&chatChannel){
+await db.removeChannel(chatChannel);
+chatChannel=null;
+}
+if(name==="feed")return renderFeed();
+if(name==="chats")return renderChats();
+if(name==="people")return renderPeople();
+if(name==="saved")return renderSaved();
+if(name==="notifications")return renderNotifications();
+if(name==="profile")return renderProfile();
+if(name==="settings")return renderSettings();
+if(name==="admin")return renderAdmin();
+if(name==="adminUsers")return renderAdminUsers();
+if(name==="adminPosts")return renderAdminPosts();
+if(name==="adminReports")return renderAdminReports();
+if(name==="stories")return renderStories();
+if(name==="discover")return renderDiscover();
+if(name==="polls")return renderPolls();
+if(name==="market")return renderMarket();
+if(name==="adminAnnouncements")return renderAdminAnnouncements();
+$("main").innerHTML='<div class="empty">Sección no encontrada.</div>';
 }
 
 function pageHeader(title,sub){
- return `<h1 class="page-title">${esc(title)}</h1><div
+return `<h1 class="page-title">${esc(title)}</h1><div
 class="subtitle">${esc(sub||"")}</div>`;
 }
 
 /* Perfiles por separado: evita relaciones PostgREST ambiguas cuando
-   varias columnas de una tabla apuntan a bridge_profiles. */
-async function fetchProfilesByIds(ids, fields="id,username,display_name,avatar_url") {
- const cleanIds=[...new Set((ids||[]).filter(Boolean))];
- if(!cleanIds.length)return {map:new Map(),error:null};
- const {data,error}=await db.from("bridge_profiles").select(fields).in("id",cleanIds);
- if(error)return {map:new Map(),error};
- return {map:new Map((data||[]).map(profile=>[profile.id,profile])),error:null};
+varias columnas de una tabla apuntan a bridge_profiles. */
+async function fetchProfilesByIds(ids,
+fields="id,username,display_name,avatar_url") {
+const cleanIds=[...new Set((ids||[]).filter(Boolean))];
+if(!cleanIds.length)return {map:new Map(),error:null};
+const {data,error}=await
+db.from("bridge_profiles").select(fields).in("id",cleanIds);
+if(error)return {map:new Map(),error};
+return {map:new Map((data||[]).map(profile=>[https://www.google.com/url?q=http://profile.id&source=gmail&ust=1797002506416000&sa=E
+,profile])),error:null};
 }
 
 /* MURO SOCIAL */
 async function renderFeed(){
- const main=$("main");
- main.innerHTML=pageHeader("Muro social","Comparte ideas, noticias y momentos con tu comunidad.")+
- `<div id="activeAnnouncements"></div><div id="storyStrip" class="card">Cargando historias...</div><div class="card">
- <div class="row"><div
+const main=$("main");
+main.innerHTML=pageHeader("Muro social","Comparte ideas, noticias y
+momentos con tu comunidad.")+
+`<div id="activeAnnouncements"></div><div id="storyStrip"
+class="card">Cargando historias...</div><div class="card">
+<div class="row"><div
 class="avatar">${esc(initials(me.display_name))}</div><strong>${esc(me.display_name)}</strong></div>
- <textarea id="postText" class="field" placeholder="¿Qué quieres compartir
+<textarea id="postText" class="field" placeholder="¿Qué quieres compartir
 con la comunidad?"></textarea>
- <div class="row between"><span class="muted smalltext">Tu publicación será
+<div class="row between"><span class="muted smalltext">Tu publicación será
 visible en el muro público.</span>
- <button class="btn" onclick="createPost()">Publicar <i class="fa-solid
+<button class="btn" onclick="createPost()">Publicar <i class="fa-solid
 fa-paper-plane"></i></button></div></div>
- <div id="feedPosts"><div class="empty"><i class="fa-solid fa-spinner
+<div id="feedPosts"><div class="empty"><i class="fa-solid fa-spinner
 fa-spin"></i><br>Cargando publicaciones...</div></div>`;
- loadFeedExtras();
- const {data,error}=await db.from("bridge_posts")
- .select("*")
- .eq("visibility","public").eq("is_hidden",false)
- .order("created_at",{ascending:false}).limit(60);
- if(error){
-  $("feedPosts").innerHTML=`<div class="notice">No se pudo cargar el muro:
+loadFeedExtras();
+const {data,error}=await db.from("bridge_posts")
+.select("*")
+.eq("visibility","public").eq("is_hidden",false)
+.order("created_at",{ascending:false}).limit(60);
+if(error){
+$("feedPosts").innerHTML=`<div class="notice">No se pudo cargar el muro:
 ${esc(error.message)}</div>`;
-  return;
- }
- postCache=data||[];
- // Cargar perfiles por separado evita la ambigüedad entre user_id y pinned_by.
- const authorIds=[...new Set(postCache.map(p=>p.user_id).filter(Boolean))];
- let authorProfiles=[];
- if(authorIds.length){
-  const profilesResult=await db.from("bridge_profiles")
-   .select("id,username,display_name,avatar_url,verified")
-   .in("id",authorIds);
-  if(profilesResult.error){
-   console.warn("No se pudieron cargar los perfiles del muro:",profilesResult.error.message);
-  }else authorProfiles=profilesResult.data||[];
- }
- const profilesById=new Map(authorProfiles.map(profile=>[profile.id,profile]));
- postCache=postCache.map(post=>({...post,bridge_profiles:profilesById.get(post.user_id)||{}}));
- if(!postCache.length){
-  $("feedPosts").innerHTML='<div class="empty">Todavía no hay publicaciones. ¡Sé el primero!</div>';
-  return;
- }
- $("feedPosts").innerHTML=postCache.map(post=>{
-  const p=post.bridge_profiles||{};
-  return `<article class="card post" id="post-${post.id}">
-  <div class="post-head">
-   <div class="avatar">${esc(initials(p.display_name||p.username))}</div>
-   <div style="flex:1">
-    <strong>${esc(p.display_name||p.username||"Usuario")}</strong>
-    ${p.verified?'<i class="fa-solid fa-circle-check" style="color:var(--gold)"></i>':''}
-    <div class="muted smalltext">@${esc(p.username||"usuario")} ·
+return;
+}
+postCache=data||[];
+// Cargar perfiles por separado evita la ambigüedad entre user_id y
+pinned_by.
+const authorIds=[...new Set(postCache.map(p=>p.user_id).filter(Boolean))];
+let authorProfiles=[];
+if(authorIds.length){
+const profilesResult=await db.from("bridge_profiles")
+.select("id,username,display_name,avatar_url,verified")
+.in("id",authorIds);
+if(profilesResult.error){
+console.warn("No se pudieron cargar los perfiles del
+muro:",profilesResult.error.message);
+}else authorProfiles=profilesResult.data||[];
+}
+const profilesById=new Map(authorProfiles.map(profile=>[https://www.google.com/url?q=http://profile.id&source=gmail&ust=1797002506417000&sa=E
+,profile]));
+postCache=postCache.map(post=>({...post,bridge_profiles:profilesById.get(post.user_id)||{}}));
+if(!postCache.length){
+$("feedPosts").innerHTML='<div class="empty">Todavía no hay
+publicaciones. ¡Sé el primero!</div>';
+return;
+}
+$("feedPosts").innerHTML=postCache.map(post=>{
+const p=post.bridge_profiles||{};
+return `<article class="card post" id="post-${https://www.google.com/url?q=http://post.id&source=gmail&ust=1797002506417000&sa=E}">
+<div class="post-head">
+<div class="avatar">${esc(initials(p.display_name||p.username))}</div>
+<div style="flex:1">
+<strong>${esc(p.display_name||p.username||"Usuario")}</strong>
+${p.verified?'<i class="fa-solid fa-circle-check"
+style="color:var(--gold)"></i>':''}
+<div class="muted smalltext">@${esc(p.username||"usuario")} ·
 ${dateText(post.created_at)}</div>
-   </div>
-   ${post.user_id===me.id||isAdmin()?`<button class="iconbtn"
-onclick="deletePost('${post.id}')"><i class="fa-regular
+</div>
+${post.user_id===https://www.google.com/url?q=http://me.id&source=gmail&ust=1797002506417000&sa=E||isAdmin()?`<button class="iconbtn"
+onclick="deletePost('${https://www.google.com/url?q=http://post.id&source=gmail&ust=1797002506417000&sa=E}')"><i class="fa-regular
 fa-trash-can"></i></button>`:""}
-  </div>
-  <div class="post-content">${esc(post.content)}</div>
-  ${post.is_pinned?'<div class="muted smalltext">📌 Publicación fijada</div>':""}
-  ${post.media_url?`<p><a href="${esc(post.media_url)}" target="_blank"
+</div>
+<div class="post-content">${esc(post.content)}</div>
+${post.is_pinned?'<div class="muted smalltext">📌 Publicación
+fijada</div>':""}
+${post.media_url?`<p><a href="${esc(post.media_url)}" target="_blank"
 rel="noopener">Abrir archivo adjunto</a></p>`:""}
-  <div class="post-actions">
-   <button onclick="reactPost('${post.id}')"><i class="fa-regular
+<div class="post-actions">
+<button onclick="reactPost('${https://www.google.com/url?q=http://post.id&source=gmail&ust=1797002506417000&sa=E}')"><i class="fa-regular
 fa-heart"></i> Me gusta</button>
-   <button onclick="commentPost('${post.id}')"><i class="fa-regular
+<button onclick="commentPost('${https://www.google.com/url?q=http://post.id&source=gmail&ust=1797002506417000&sa=E}')"><i class="fa-regular
 fa-comment"></i> Comentar</button>
-   <button onclick="reportItem('post','${post.id}')"><i class="fa-regular
+<button onclick="reportItem('post','${https://www.google.com/url?q=http://post.id&source=gmail&ust=1797002506417000&sa=E}')"><i class="fa-regular
 fa-flag"></i> Denunciar</button>
-   ${isAdmin()?`<button onclick="togglePostPin('${post.id}',${!post.is_pinned})">${post.is_pinned?'Desfijar':'Fijar'}</button>`:""}
-  </div></article>`;
- }).join("");
+${isAdmin()?`<button onclick="togglePostPin('${https://www.google.com/url?q=http://post.id&source=gmail&ust=1797002506417000&sa=E
+}',${!post.is_pinned})">${post.is_pinned?'Desfijar':'Fijar'}</button>`:""}
+</div></article>`;
+}).join("");
 }
 
 async function createPost(){
- const content=$("postText").value.trim();
- if(!content)return toast("Escribe algo antes de publicar.");
- const {error}=await db.from("bridge_posts").insert({
-  user_id:me.id,content,visibility:"public"
- });
- if(error)return toast("No se pudo publicar: "+error.message);
- toast("Publicación compartida.");
- renderFeed();
+const content=$("postText").value.trim();
+if(!content)return toast("Escribe algo antes de publicar.");
+const {error}=await db.from("bridge_posts").insert({
+user_id:https://www.google.com/url?q=http://me.id&source=gmail&ust=1797002506417000&sa=E,content,visibility:"public"
+});
+if(error)return toast("No se pudo publicar: "+error.message);
+toast("Publicación compartida.");
+renderFeed();
 }
 
 async function deletePost(id){
- if(!confirm("¿Eliminar esta publicación?"))return;
- const {error}=await db.from("bridge_posts").delete().eq("id",id);
- if(error)return toast(error.message);
- toast("Publicación eliminada.");
- renderFeed();
+if(!confirm("¿Eliminar esta publicación?"))return;
+const {error}=await db.from("bridge_posts").delete().eq("id",id);
+if(error)return toast(error.message);
+toast("Publicación eliminada.");
+renderFeed();
 }
 
 async function reactPost(id){
- const {data,error}=await db.from("bridge_post_reactions")
- .select("id").eq("post_id",id).eq("user_id",me.id).maybeSingle();
- if(error)return toast(error.message);
- if(data){
-  const r=await db.from("bridge_post_reactions").delete().eq("id",data.id);
-  if(r.error)return toast(r.error.message);
- }else{
-  const r=await db.from("bridge_post_reactions").insert({
-   post_id:id,user_id:me.id
-  });
-  if(r.error)return toast(r.error.message);
- }
- toast("Reacción actualizada.");
+const {data,error}=await db.from("bridge_post_reactions")
+.select("id").eq("post_id",id).eq("user_id",https://www.google.com/url?q=http://me.id&source=gmail&ust=1797002506417000&sa=E).maybeSingle();
+if(error)return toast(error.message);
+if(data){
+const r=await db.from("bridge_post_reactions").delete().eq("id",https://www.google.com/url?q=http://data.id&source=gmail&ust=1797002506417000&sa=E);
+if(r.error)return toast(r.error.message);
+}else{
+const r=await db.from("bridge_post_reactions").insert({
+post_id:id,user_id:https://www.google.com/url?q=http://me.id&source=gmail&ust=1797002506417000&sa=E
+});
+if(r.error)return toast(r.error.message);
+}
+toast("Reacción actualizada.");
 }
 
 async function commentPost(id){
- const content=prompt("Escribe tu comentario:");
- if(!content?.trim())return;
- const {error}=await db.from("bridge_comments").insert({
-  post_id:id,user_id:me.id,content:content.trim()
- });
- if(error)return toast(error.message);
- toast("Comentario enviado.");
+const content=prompt("Escribe tu comentario:");
+if(!content?.trim())return;
+const {error}=await db.from("bridge_comments").insert({
+post_id:id,user_id:https://www.google.com/url?q=http://me.id&source=gmail&ust=1797002506417000&sa=E,content:content.trim()
+});
+if(error)return toast(error.message);
+toast("Comentario enviado.");
 }
 
 async function reportItem(type,id){
- const reason=prompt("¿Por qué deseas denunciar este contenido?");
- if(!reason?.trim())return;
- const {error}=await db.from("bridge_reports").insert({
-  reporter_id:me.id,target_type:type,target_id:id,reason:reason.trim()
- });
- if(error)return toast(error.message);
- toast("Denuncia enviada al equipo de moderación.");
+const reason=prompt("¿Por qué deseas denunciar este contenido?");
+if(!reason?.trim())return;
+const {error}=await db.from("bridge_reports").insert({
+reporter_id:https://www.google.com/url?q=http://me.id&source=gmail&ust=1797002506417000&sa=E,target_type:type,target_id:id,reason:reason.trim()
+});
+if(error)return toast(error.message);
+toast("Denuncia enviada al equipo de moderación.");
 }
 
 /* CHATS */
 async function renderChats(){
- $("main").innerHTML=pageHeader("Mensajes y chats","Conversaciones privadas y grupos.")+
- `<div class="chat-layout" id="chatLayout">
-  <div class="chat-list">
-   <div class="chat-list-head">
-    <div class="row between">
-     <strong>Conversaciones</strong>
-     <button class="btn small" onclick="newChatPrompt()"><i class="fa-solid fa-plus"></i> Nuevo</button>
-    </div>
-    <input id="chatSearch" class="field" style="margin-bottom:0" placeholder="Buscar chats..." oninput="filterChats()">
-   </div>
-   <div id="chatItems"><div class="empty">Cargando conversaciones...</div></div>
-  </div>
-  <section class="chat-window" id="chatWindow">
-   <div class="empty"><i class="fa-regular fa-comments"></i><br>Selecciona una conversación.</div>
-  </section>
- </div>`;
- await loadChats();
+$("main").innerHTML=pageHeader("Mensajes y chats","Conversaciones privadas
+y grupos.")+
+`<div class="chat-layout" id="chatLayout">
+<div class="chat-list">
+<div class="chat-list-head">
+<div class="row between">
+<strong>Conversaciones</strong>
+<button class="btn small" onclick="newChatPrompt()"><i class="fa-solid
+fa-plus"></i> Nuevo</button>
+</div>
+<input id="chatSearch" class="field" style="margin-bottom:0"
+placeholder="Buscar chats..." oninput="filterChats()">
+</div>
+<div id="chatItems"><div class="empty">Cargando
+conversaciones...</div></div>
+</div>
+<section class="chat-window" id="chatWindow">
+<div class="empty"><i class="fa-regular fa-comments"></i><br>Selecciona
+una conversación.</div>
+</section>
+</div>`;
+await loadChats();
 }
 async function chatQueryWithTimeout(query,timeoutMs=15000){
- const controller=typeof AbortController!=="undefined"?new AbortController():null;
- let timer=null;
- const request=controller&&typeof query.abortSignal==="function"?query.abortSignal(controller.signal):query;
- try{
-  return await Promise.race([
-   request,
-   new Promise((_,reject)=>{
-    timer=setTimeout(()=>{
-     if(controller)controller.abort();
-     const e=new Error("CHAT_QUERY_TIMEOUT");e.code="CHAT_QUERY_TIMEOUT";reject(e);
-    },timeoutMs);
-   })
-  ]);
- }finally{if(timer)clearTimeout(timer);}
+const controller=typeof AbortController!=="undefined"?new
+AbortController():null;
+let timer=null;
+const request=controller&&typeof
+query.abortSignal==="function"?query.abortSignal(controller.signal):query;
+try{
+return await Promise.race([
+request,
+new Promise((_,reject)=>{
+timer=setTimeout(()=>{
+if(controller)controller.abort();
+const e=new
+Error("CHAT_QUERY_TIMEOUT");e.code="CHAT_QUERY_TIMEOUT";reject(e);
+},timeoutMs);
+})
+]);
+}finally{if(timer)clearTimeout(timer);}
 }
 function chatLoadErrorText(error){
- const raw=String(error?.message||error||"Error desconocido");
- if(error?.code==="CHAT_QUERY_TIMEOUT"||/timeout|timed out|abort/i.test(raw))
-  return "La conexión con Supabase tardó demasiado. Comprueba Internet y pulsa «Reintentar».";
- if(/row.level security|permission denied|not allowed|policy/i.test(raw))
-  return "Supabase rechazó la consulta por permisos. Hay que revisar las políticas RLS de bridge_chat_members y bridge_chats.";
- return raw;
+const raw=String(error?.message||error||"Error desconocido");
+if(error?.code==="CHAT_QUERY_TIMEOUT"||/timeout|timed
+out|abort/i.test(raw))
+return "La conexión con Supabase tardó demasiado. Comprueba Internet y
+pulsa «Reintentar».";
+if(/row.level security|permission denied|not allowed|policy/i.test(raw))
+return "Supabase rechazó la consulta por permisos. Hay que revisar las
+políticas RLS de bridge_chat_members y bridge_chats.";
+return raw;
 }
 async function loadChats(){
- const requestId=++chatLoadToken;
- const box=$("chatItems");
- if(!box||!db||!me)return;
- box.innerHTML='<div class="empty"><i class="fa-solid fa-spinner fa-spin"></i><br>Cargando conversaciones...</div>';
- currentChats=[];
- try{
-  const result=await chatQueryWithTimeout(
-   db.from("bridge_chat_members")
-    .select("chat_id,is_pinned,is_archived,bridge_chats(id,chat_type,title,description,created_by,updated_at)")
-    .eq("user_id",me.id).eq("is_archived",false),15000
-  );
-  if(requestId!==chatLoadToken||page!=="chats")return;
-  if(result.error)throw result.error;
-  currentChats=(result.data||[]).map(x=>x.bridge_chats?({...x.bridge_chats,membership:x}):null).filter(Boolean);
-  if(!currentChats.length){
-   box.innerHTML='<div class="empty">No tienes conversaciones todavía.<br>Usa «Nuevo» para comenzar.</div>';
-   return;
-  }
-  const ids=currentChats.map(c=>c.id);
-  const peopleResult=await chatQueryWithTimeout(
-   db.from("bridge_chat_members")
-    .select("chat_id,user_id")
-    .in("chat_id",ids),15000
-  );
-  if(requestId!==chatLoadToken||page!=="chats")return;
-  if(peopleResult.error){
-   console.warn("No se pudieron cargar los participantes:",peopleResult.error.message);
-   currentChats.forEach(c=>c.members=[]);
-   paintChatList(currentChats);
-   box.insertAdjacentHTML("afterbegin",'<div class="notice smalltext">Se cargaron las conversaciones, pero no los nombres de los participantes. Puedes reintentar.</div>');
-   return;
-  }
-  const allMembers=peopleResult.data||[];
-  const memberProfiles=await fetchProfilesByIds(allMembers.map(m=>m.user_id));
-  if(memberProfiles.error)console.warn("No se pudieron cargar perfiles de participantes:",memberProfiles.error.message);
-  allMembers.forEach(m=>m.bridge_profiles=memberProfiles.map.get(m.user_id)||{});
-  currentChats.forEach(c=>c.members=allMembers.filter(m=>m.chat_id===c.id));
-  paintChatList(currentChats);
- }catch(error){
-  if(requestId!==chatLoadToken||page!=="chats")return;
-  console.error("Error cargando conversaciones:",error);
-  box.innerHTML=`<div class="notice chat-load-error">
-   <strong>No se pudieron cargar las conversaciones.</strong>
-   <p>${esc(chatLoadErrorText(error))}</p>
-   <button class="btn small" type="button" onclick="loadChats()">Reintentar</button>
-  </div>`;
- }
+const requestId=++chatLoadToken;
+const box=$("chatItems");
+if(!box||!db||!me)return;
+box.innerHTML='<div class="empty"><i class="fa-solid fa-spinner
+fa-spin"></i><br>Cargando conversaciones...</div>';
+currentChats=[];
+try{
+const result=await chatQueryWithTimeout(
+db.from("bridge_chat_members")
+
+.select("chat_id,is_pinned,is_archived,bridge_chats(id,chat_type,title,description,created_by,updated_at)")
+.eq("user_id",https://www.google.com/url?q=http://me.id&source=gmail&ust=1797002506417000&sa=E).eq("is_archived",false),15000
+);
+if(requestId!==chatLoadToken||page!=="chats")return;
+if(result.error)throw result.error;
+
+currentChats=(result.data||[]).map(x=>x.bridge_chats?({...x.bridge_chats,membership:x}):null).filter(Boolean);
+if(!currentChats.length){
+box.innerHTML='<div class="empty">No tienes conversaciones
+todavía.<br>Usa «Nuevo» para comenzar.</div>';
+return;
+}
+const ids=currentChats.map(c=>https://www.google.com/url?q=http://c.id&source=gmail&ust=1797002506417000&sa=E);
+const peopleResult=await chatQueryWithTimeout(
+db.from("bridge_chat_members")
+.select("chat_id,user_id")
+.in("chat_id",ids),15000
+);
+if(requestId!==chatLoadToken||page!=="chats")return;
+if(peopleResult.error){
+console.warn("No se pudieron cargar los
+participantes:",peopleResult.error.message);
+currentChats.forEach(c=>c.members=[]);
+paintChatList(currentChats);
+box.insertAdjacentHTML("afterbegin",'<div class="notice smalltext">Se
+cargaron las conversaciones, pero no los nombres de los participantes.
+Puedes reintentar.</div>');
+return;
+}
+const allMembers=peopleResult.data||[];
+const memberProfiles=await
+fetchProfilesByIds(allMembers.map(m=>m.user_id));
+if(memberProfiles.error)console.warn("No se pudieron cargar perfiles de
+participantes:",memberProfiles.error.message);
+
+allMembers.forEach(m=>m.bridge_profiles=memberProfiles.map.get(m.user_id)||{});
+currentChats.forEach(c=>c.members=allMembers.filter(m=>m.chat_id===https://www.google.com/url?q=http://c.id&source=gmail&ust=1797002506417000&sa=E));
+paintChatList(currentChats);
+}catch(error){
+if(requestId!==chatLoadToken||page!=="chats")return;
+console.error("Error cargando conversaciones:",error);
+box.innerHTML=`<div class="notice chat-load-error">
+<strong>No se pudieron cargar las conversaciones.</strong>
+<p>${esc(chatLoadErrorText(error))}</p>
+<button class="btn small" type="button"
+onclick="loadChats()">Reintentar</button>
+</div>`;
+}
 }
 function chatTitle(c){
- if(!c||typeof c!=="object")return "Chat privado";
- if(c.chat_type==="group"||c.chat_type==="channel"||c.chat_type==="community")return String(c.title||"Grupo sin nombre");
- const other=(c.members||[]).find(m=>m&&m.user_id!==me?.id);
- return String(other?.bridge_profiles?.display_name||other?.bridge_profiles?.username||"Chat privado");
+if(!c||typeof c!=="object")return "Chat privado";
+if(c.chat_type==="group"||c.chat_type==="channel"||c.chat_type==="community")return
+String(c.title||"Grupo sin nombre");
+const other=(c.members||[]).find(m=>m&&m.user_id!==me?.id);
+return
+String(other?.bridge_profiles?.display_name||other?.bridge_profiles?.username||"Chat
+privado");
 }
 
 function paintChatList(list){
- $("chatItems").innerHTML=list.map(c=>`
- <div class="chat-item ${activeChat?.id===c.id?"active":""}"
- data-title="${esc(String(chatTitle(c)||"Chat privado").toLowerCase())}" onclick="openChat('${c.id
+$("chatItems").innerHTML=list.map(c=>`
+<div class="chat-item ${activeChat?.id===https://www.google.com/url?q=http://c.id&source=gmail&ust=1797002506417000&sa=E?"active":""}"
+data-title="${esc(String(chatTitle(c)||"Chat privado").toLowerCase())}"
+onclick="openChat('${https://www.google.com/url?q=http://c.id&source=gmail&ust=1797002506417000&sa=E
 }')">
-  <div class="avatar">${esc(initials(chatTitle(c)))}</div>
-  <div style="min-width:0"><strong>${esc(chatTitle(c))}</strong>
-  <small>${c.chat_type==="group"?"Grupo":"Conversación privada"}</small></div>
- </div>`).join("");
+<div class="avatar">${esc(initials(chatTitle(c)))}</div>
+<div style="min-width:0"><strong>${esc(chatTitle(c))}</strong>
+<small>${c.chat_type==="group"?"Grupo":"Conversación
+privada"}</small></div>
+</div>`).join("");
 }
 
 function filterChats(){
- const q=String($("chatSearch")?.value||"").toLowerCase();
- document.querySelectorAll(".chat-item").forEach(el=>{
-  el.style.display=el.dataset.title.includes(q)?"flex":"none";
- });
+const q=String($("chatSearch")?.value||"").toLowerCase();
+document.querySelectorAll(".chat-item").forEach(el=>{
+el.style.display=el.dataset.title.includes(q)?"flex":"none";
+});
 }
 
 async function newChatPrompt(){
- const choice=prompt("Escribe PRIVADO o GRUPO:");
- if(!choice)return;
- if(String(choice).toLowerCase().startsWith("g"))return createGroupPrompt();
- const username=prompt("Nombre de usuario de la persona:");
- if(!username)return;
- const {data:user,error}=await db.from("bridge_profiles")
- .select("id,username")
- .eq("username",username.trim().replace(/^@/,"").toLowerCase())
- .maybeSingle();
- if(error)return toast(error.message);
- if(!user)return toast("No encontramos ese usuario.");
- if(user.id===me.id)return toast("No puedes iniciar un chat contigo mismo.");
- const {data:mine}=await db.from("bridge_chat_members")
- .select("chat_id").eq("user_id",me.id);
- const ids=(mine||[]).map(x=>x.chat_id);
- if(ids.length){
-  const {data:shared}=await db.from("bridge_chat_members")
-  .select("chat_id").eq("user_id",user.id).in("chat_id",ids);
-  if(shared?.length){
-   const {data:existing}=await db.from("bridge_chats")
-   .select("id,chat_type").eq("id",shared[0].chat_id)
-   .eq("chat_type","private").maybeSingle();
-   if(existing){await loadChats();return openChat(existing.id);}
-  }
- }
- const {data:chat,error:createError}=await db.from("bridge_chats")
- .insert({chat_type:"private",created_by:me.id}).select().single();
- if(createError)return toast("No se pudo crear el chat: "+createError.message);
- const {error:memberError}=await db.from("bridge_chat_members").insert([
-  {chat_id:chat.id,user_id:me.id,member_role:"owner"},
-  {chat_id:chat.id,user_id:user.id,member_role:"member"}
- ]);
- if(memberError)return toast("Chat creado, pero no se añadieron los miembros: "+memberError.message);
- await loadChats();
- openChat(chat.id);
+const choice=prompt("Escribe PRIVADO o GRUPO:");
+if(!choice)return;
+if(String(choice).toLowerCase().startsWith("g"))return createGroupPrompt();
+const username=prompt("Nombre de usuario de la persona:");
+if(!username)return;
+const {data:user,error}=await db.from("bridge_profiles")
+.select("id,username")
+.eq("username",username.trim().replace(/^@/,"").toLowerCase())
+.maybeSingle();
+if(error)return toast(error.message);
+if(!user)return toast("No encontramos ese usuario.");
+if(https://www.google.com/url?q=http://user.id&source=gmail&ust=1797002506417000&sa=E===https://www.google.com/url?q=http://me.id&source=gmail&ust=1797002506417000&sa=E)return toast("No puedes iniciar un chat contigo
+mismo.");
+const {data:mine}=await db.from("bridge_chat_members")
+.select("chat_id").eq("user_id",https://www.google.com/url?q=http://me.id&source=gmail&ust=1797002506417000&sa=E);
+const ids=(mine||[]).map(x=>x.chat_id);
+if(ids.length){
+const {data:shared}=await db.from("bridge_chat_members")
+.select("chat_id").eq("user_id",https://www.google.com/url?q=http://user.id&source=gmail&ust=1797002506417000&sa=E).in("chat_id",ids);
+if(shared?.length){
+const {data:existing}=await db.from("bridge_chats")
+.select("id,chat_type").eq("id",shared[0].chat_id)
+.eq("chat_type","private").maybeSingle();
+if(existing){await loadChats();return openChat(https://www.google.com/url?q=http://existing.id&source=gmail&ust=1797002506417000&sa=E);}
+}
+}
+const {data:chat,error:createError}=await db.from("bridge_chats")
+.insert({chat_type:"private",created_by:https://www.google.com/url?q=http://me.id&source=gmail&ust=1797002506417000&sa=E}).select().single();
+if(createError)return toast("No se pudo crear el chat:
+"+createError.message);
+const {error:memberError}=await db.from("bridge_chat_members").insert([
+{chat_id:https://www.google.com/url?q=http://chat.id&source=gmail&ust=1797002506417000&sa=E,user_id:https://www.google.com/url?q=http://me.id&source=gmail&ust=1797002506417000&sa=E,member_role:"owner"},
+{chat_id:https://www.google.com/url?q=http://chat.id&source=gmail&ust=1797002506417000&sa=E,user_id:https://www.google.com/url?q=http://user.id&source=gmail&ust=1797002506417000&sa=E,member_role:"member"}
+]);
+if(memberError)return toast("Chat creado, pero no se añadieron los
+miembros: "+memberError.message);
+await loadChats();
+openChat(https://www.google.com/url?q=http://chat.id&source=gmail&ust=1797002506417000&sa=E);
 }
 
 async function createGroupPrompt(){
- const title=prompt("Nombre del grupo:");
- if(!title?.trim())return;
- const {data:chat,error}=await db.from("bridge_chats")
- .insert({chat_type:"group",title:title.trim(),created_by:me.id})
- .select().single();
- if(error)return toast(error.message);
- const {error:memberError}=await db.from("bridge_chat_members").insert({
-  chat_id:chat.id,user_id:me.id,member_role:"owner"
- });
- if(memberError)return toast(memberError.message);
- const usernames=prompt("Añade usuarios separados por comas (puedes dejarlo vacío):");
- if(usernames){
-  for(const name of
+const title=prompt("Nombre del grupo:");
+if(!title?.trim())return;
+const {data:chat,error}=await db.from("bridge_chats")
+.insert({chat_type:"group",title:title.trim(),created_by:https://www.google.com/url?q=http://me.id&source=gmail&ust=1797002506417000&sa=E})
+.select().single();
+if(error)return toast(error.message);
+const {error:memberError}=await db.from("bridge_chat_members").insert({
+chat_id:https://www.google.com/url?q=http://chat.id&source=gmail&ust=1797002506417000&sa=E,user_id:https://www.google.com/url?q=http://me.id&source=gmail&ust=1797002506417000&sa=E,member_role:"owner"
+});
+if(memberError)return toast(memberError.message);
+const usernames=prompt("Añade usuarios separados por comas (puedes dejarlo
+vacío):");
+if(usernames){
+for(const name of
 usernames.split(",").map(x=>x.trim().replace(/^@/,"").toLowerCase()).filter(Boolean)){
-   const {data:u}=await
+const {data:u}=await
 db.from("bridge_profiles").select("id").eq("username",name).maybeSingle();
-   if(u){
-    const {error:e}=await db.from("bridge_chat_members").insert({
-     chat_id:chat.id,user_id:u.id,member_role:"member"
-    });
-    if(e)console.warn(e.message);
-   }
-  }
- }
- await loadChats();
- openChat(chat.id);
+if(u){
+const {error:e}=await db.from("bridge_chat_members").insert({
+chat_id:https://www.google.com/url?q=http://chat.id&source=gmail&ust=1797002506417000&sa=E,user_id:https://www.google.com/url?q=http://u.id&source=gmail&ust=1797002506417000&sa=E,member_role:"member"
+});
+if(e)console.warn(e.message);
+}
+}
+}
+await loadChats();
+openChat(https://www.google.com/url?q=http://chat.id&source=gmail&ust=1797002506417000&sa=E);
 }
 
 /* CONTINUARÁ EN LA PARTE 3 */
 async function openChat(id){
- activeChat=currentChats.find(c=>c.id
+stopMessageRefresh();
+activeChat=currentChats.find(c=>https://www.google.com/url?q=http://c.id&source=gmail&ust=1797002506417000&sa=E
 ===id)||{id,chat_type:"private",members:[]};
- const c=activeChat;
- $("chatLayout").classList.add("in-chat");
- $("chatWindow").innerHTML=`
- <div class="chat-head">
-  <button class="iconbtn" onclick="backToChats()" style="display:none"
+const c=activeChat;
+$("chatLayout").classList.add("in-chat");
+$("chatWindow").innerHTML=`
+<div class="chat-head">
+<button class="iconbtn" onclick="backToChats()" style="display:none"
 id="backChat">
-   <i class="fa-solid fa-arrow-left"></i>
-  </button>
-  <div class="avatar small">${esc(initials(chatTitle(c)))}</div>
-  <div style="flex:1">
-   <strong>${esc(chatTitle(c))}</strong>
-   <div class="muted smalltext">${c.chat_type==="group"?"Grupo":"Chat privado"}</div>
-  </div>
- </div>
- <div id="messages" class="messages"><div class="empty">Cargando
+<i class="fa-solid fa-arrow-left"></i>
+</button>
+<div class="avatar small">${esc(initials(chatTitle(c)))}</div>
+<div style="flex:1">
+<strong>${esc(chatTitle(c))}</strong>
+<div class="muted smalltext">${c.chat_type==="group"?"Grupo":"Chat
+privado"}</div>
+</div>
+</div>
+<div id="messages" class="messages"><div class="empty">Cargando
 mensajes...</div></div>
- <div class="composer">
-  <div class="composer-tools">
-   <button onclick="insertFormat('**','**')"
+<div class="composer">
+<div class="composer-tools">
+<button onclick="insertFormat('**','**')"
 title="Negrita"><b>B</b></button>
-   <button onclick="insertFormat('_','_')" title="Cursiva"><i>I</i></button>
-   <button onclick="insertFormat('> ','')" title="Cita"><i class="fa-solid
+<button onclick="insertFormat('_','_')" title="Cursiva"><i>I</i></button>
+<button onclick="insertFormat('> ','')" title="Cita"><i class="fa-solid
 fa-quote-left"></i></button>
-   <button onclick="insertEmoji()">😊</button>
-   <button onclick="copyLastMessage()">Copiar último</button>
-  </div>
-  <div class="compose-row">
-   <textarea id="messageInput" class="field" placeholder="Escribe un
+<button onclick="insertEmoji()">😊</button>
+<button onclick="copyLastMessage()">Copiar último</button>
+</div>
+<div class="compose-row">
+<textarea id="messageInput" class="field" placeholder="Escribe un
 mensaje..."
-    oninput="updatePreview()" onkeydown="messageKey(event)"></textarea>
-   <button class="btn" onclick="sendMessage()" style="height:45px">
-    <i class="fa-solid fa-paper-plane"></i>
-   </button>
-  </div>
-  <div id="markdownPreview" class="preview"></div>
- </div>`;
- if(window.innerWidth<=800)$("backChat").style.display="block";
- await loadMessages(id);
- subscribeMessages(id);
+oninput="updatePreview()" onkeydown="messageKey(event)"></textarea>
+<button class="btn" onclick="sendMessage()" style="height:45px">
+<i class="fa-solid fa-paper-plane"></i>
+</button>
+</div>
+<div id="markdownPreview" class="preview"></div>
+</div>`;
+if(window.innerWidth<=800)$("backChat").style.display="block";
+await loadMessages(id);
+subscribeMessages(id);
 }
 
 function backToChats(){
- $("chatLayout").classList.remove("in-chat");
- if(messageChannel){db.removeChannel(messageChannel);messageChannel=null;}
- activeChat=null;
+$("chatLayout").classList.remove("in-chat");
+stopMessageRefresh();
+if(messageChannel){db.removeChannel(messageChannel);messageChannel=null;}
+messageRealtimeReady=false;
+activeChat=null;
 }
 
 async function loadMessages(chatId){
- const {data,error}=await db.from("bridge_messages")
- .select("*")
- .eq("chat_id",chatId)
- .eq("deleted_for_everyone",false)
- .order("created_at",{ascending:true}).limit(200);
- if(error){
-  $("messages").innerHTML=`<div class="notice">${esc(error.message)}</div>`;
-  return;
- }
- currentMessages=data||[];
- const senderProfiles=await fetchProfilesByIds(currentMessages.map(m=>m.sender_id));
- if(senderProfiles.error)console.warn("No se pudieron cargar autores de mensajes:",senderProfiles.error.message);
- currentMessages=currentMessages.map(m=>({...m,bridge_profiles:senderProfiles.map.get(m.sender_id)||{}}));
- paintMessages();
+const {data,error}=await db.from("bridge_messages")
+.select("*")
+.eq("chat_id",chatId)
+.eq("deleted_for_everyone",false)
+.order("created_at",{ascending:true}).limit(200);
+if(error){
+$("messages").innerHTML=`<div class="notice">${esc(error.message)}</div>`;
+return;
+}
+const senderProfiles=await fetchProfilesByIds((data||[]).map(m=>m.sender_id));
+if(senderProfiles.error)console.warn("No se pudieron cargar autores de mensajes:",senderProfiles.error.message);
+currentMessages=(data||[]).map(m=>({...m,bridge_profiles:senderProfiles.map.get(m.sender_id)||{}}));
+paintMessages();
 }
 
 function renderMessageText(text){
- let s=esc(text);
- s=s.replace(/\*\*(.+?)\*\*/g,"<strong>$1</strong>")
-  .replace(/_(.+?)_/g,"<em>$1</em>")
-  .replace(/`(.+?)`/g,"<code>$1</code>");
- s=s.replace(/^&gt; (.*)$/gm,
-  '<span style="color:#e8c477;border-left:2px solid #e8c477;padding-left:7px">$1</span>');
- return s.replace(/\n/g,"<br>");
+let s=esc(text);
+s=s.replace(/\*\*(.+?)\*\*/g,"<strong>$1</strong>")
+.replace(/_(.+?)_/g,"<em>$1</em>")
+.replace(/`(.+?)`/g,"<code>$1</code>");
+s=s.replace(/^&gt; (.*)$/gm,
+'<span style="color:#e8c477;border-left:2px solid
+#e8c477;padding-left:7px">$1</span>');
+return s.replace(/\n/g,"<br>");
 }
 
 function paintMessages(){
- const box=$("messages");
- if(!box)return;
- if(!currentMessages.length){
-  box.innerHTML='<div class="empty">Este chat está vacío.<br>¡Envía el primer mensaje!</div>';
-  return;
- }
- box.innerHTML=currentMessages.map(m=>{
-  const mine=m.sender_id===me.id,p=m.bridge_profiles||{};
-  return `<div class="msg ${mine?"mine":""}" id="msg-${m.id}">
-   ${!mine?`<div
-class="msg-author">${esc(p.display_name||p.username||"Usuario")}</div>`:""}
-   <div>${renderMessageText(m.content)}</div>
-   ${m.attachment_url?`<p><a href="${esc(m.attachment_url)}"
-target="_blank" rel="noopener">${esc(m.attachment_name||"Abrir adjunto")}</a></p>`:""}
-   <div class="msg-time">${dateText(m.created_at)} ${m.edited_at?"· editado":""}</div>
-   <div class="msg-tools">
-    <button onclick="replyMessage('${m.id}')">Responder</button>
-    <button onclick="copyClean('${m.id}')">Copiar limpio</button>
-    <button onclick="saveMessage('${m.id}')">Guardar</button>
-    <button onclick="reactMessage('${m.id}')">❤️</button>
-    ${isAdmin()?`<button onclick="toggleMessagePin('${m.id}',${!m.is_pinned})">${m.is_pinned?'Desfijar':'Fijar'}</button>`:""}
-    ${m.is_pinned?'<span class="muted smalltext">📌 Fijado</span>':""}
-    ${mine||isAdmin()?`<button onclick="deleteMessage('${m.id
+const box=$("messages");
+if(!box)return;
+if(!currentMessages.length){
+box.innerHTML='<div class="empty">Este chat está vacío.<br>¡Envía el primer mensaje!</div>';
+return;
+}
+const wasAtBottom=(box.scrollHeight-box.scrollTop-box.clientHeight)<90;
+const previousTop=box.scrollTop;
+box.innerHTML=currentMessages.map(m=>{
+const mine=m.sender_id===https://www.google.com/url?q=http://me.id&source=gmail&ust=1797002506417000&sa=E,p=m.bridge_profiles||{};
+const author=p.display_name||p.username||"Usuario";
+return `<div class="msg ${mine?"mine":""}" id="msg-${https://www.google.com/url?q=http://m.id&source=gmail&ust=1797002506417000&sa=E}">
+${!mine?`<div class="msg-author" title="${esc(author)}">${esc(author)}</div>`:""}
+<div>${renderMessageText(m.content)}</div>
+${m.attachment_url?`<p><a href="${esc(m.attachment_url)}" target="_blank" rel="noopener">${esc(m.attachment_name||"Abrir adjunto")}</a></p>`:""}
+<div class="msg-time">${dateText(m.created_at)} ${m.edited_at?"· editado":""}</div>
+<div class="msg-tools">
+<button onclick="replyMessage('${https://www.google.com/url?q=http://m.id&source=gmail&ust=1797002506417000&sa=E}')">Responder</button>
+<button onclick="copyClean('${https://www.google.com/url?q=http://m.id&source=gmail&ust=1797002506417000&sa=E}')">Copiar limpio</button>
+<button onclick="saveMessage('${https://www.google.com/url?q=http://m.id&source=gmail&ust=1797002506417000&sa=E}')">Guardar</button>
+<button onclick="reactMessage('${https://www.google.com/url?q=http://m.id&source=gmail&ust=1797002506417000&sa=E}')">❤️</button>
+${isAdmin()?`<button onclick="toggleMessagePin('${https://www.google.com/url?q=http://m.id&source=gmail&ust=1797002506417000&sa=E}',${!m.is_pinned})">${m.is_pinned?'Desfijar':'Fijar'}</button>`:""}
+${m.is_pinned?'<span class="muted smalltext">📌 Fijado</span>':""}
+${mine||isAdmin()?`<button onclick="deleteMessage('${https://www.google.com/url?q=http://m.id&source=gmail&ust=1797002506417000&sa=E}')">Eliminar</button>`:""}
+</div>
+</div>`;
+}).join("");
+if(wasAtBottom)box.scrollTop=box.scrollHeight;else box.scrollTop=previousTop;
+}',${!m.is_pinned})">${m.is_pinned?'Desfijar':'Fijar'}</button>`:""}
+${m.is_pinned?'<span class="muted smalltext">📌 Fijado</span>':""}
+${mine||isAdmin()?`<button onclick="deleteMessage('${https://www.google.com/url?q=http://m.id&source=gmail&ust=1797002506417000&sa=E
 }')">Eliminar</button>`:""}
-   </div>
-  </div>`;
- }).join("");
- box.scrollTop=box.scrollHeight;
+</div>
+</div>`;
+}).join("");
+box.scrollTop=box.scrollHeight;
 }
 
+function stopMessageRefresh(){
+if(messageRefreshTimer){clearInterval(messageRefreshTimer);messageRefreshTimer=null;}
+messageRefreshBusy=false;
+}
+async function refreshMessagesQuietly(chatId){
+if(messageRefreshBusy||!db||!activeChat||activeChat.id!==chatId||page!=="chats"||document.hidden)return;
+messageRefreshBusy=true;
+try{
+const {data,error}=await db.from("bridge_messages").select("*")
+.eq("chat_id",chatId).eq("deleted_for_everyone",false)
+.order("created_at",{ascending:true}).limit(200);
+if(error)throw error;
+const oldSnapshot=JSON.stringify(currentMessages.map(({bridge_profiles,...m})=>m));
+const rows=data||[];
+if(oldSnapshot!==JSON.stringify(rows)){
+const profiles=await fetchProfilesByIds(rows.map(m=>m.sender_id));
+currentMessages=rows.map(m=>({...m,bridge_profiles:profiles.map.get(m.sender_id)||{}}));
+paintMessages();
+}
+}catch(error){console.warn("Sincronización automática de mensajes:",error.message||error);}
+finally{messageRefreshBusy=false;}
+}
+function startMessageRefresh(chatId){
+stopMessageRefresh();
+messageRefreshTimer=setInterval(()=>refreshMessagesQuietly(chatId),4000);
+}
 async function subscribeMessages(chatId){
- if(messageChannel)db.removeChannel(messageChannel);
- messageChannel=db.channel("bridge-messages-"+chatId)
- .on("postgres_changes",{
-
+if(messageChannel){await db.removeChannel(messageChannel);messageChannel=null;}
+messageRealtimeReady=false;
+messageChannel=db.channel("bridge-messages-"+chatId)
+.on("postgres_changes",{
 event:"*",schema:"public",table:"bridge_messages",filter:"chat_id=eq."+chatId
- },async payload=>{
-  if(!activeChat||activeChat.id!==chatId)return;
-  if(payload.eventType==="INSERT"){
-   const m=payload.new;
-   if(!currentMessages.some(x=>x.id===m.id)){
-    const {data:p}=await db.from("bridge_profiles")
-    .select("username,display_name").eq("id",m.sender_id).maybeSingle();
-    currentMessages.push({...m,bridge_profiles:p||{}});
-   }
-  }else if(payload.eventType==="UPDATE"){
-   currentMessages=currentMessages
-    .map(m=>m.id===payload.new.id?{...m,...payload.new}:m)
-    .filter(m=>!m.deleted_for_everyone);
-  }else if(payload.eventType==="DELETE"){
-   currentMessages=currentMessages.filter(m=>m.id!==payload.old.id);
-  }
-  paintMessages();
- }).subscribe();
+},()=>{
+if(activeChat&&activeChat.id===chatId)refreshMessagesQuietly(chatId);
+})
+.subscribe((status,error)=>{
+messageRealtimeReady=status==="SUBSCRIBED";
+if(!messageRealtimeReady&&error)console.warn("Realtime no disponible; continúa la sincronización de respaldo:",error.message||error);
+});
+startMessageRefresh(chatId);
 }
 
 function messageKey(event){
- if(event.key==="Enter"&&!event.shiftKey){
-  event.preventDefault();
-  sendMessage();
- }
+if(event.key==="Enter"&&!event.shiftKey){
+event.preventDefault();
+sendMessage();
+}
 }
 
 async function sendMessage(){
- const input=$("messageInput");
- const content=input?.value.trim();
- if(!content||!activeChat)return;
- input.disabled=true;
- try{
-  const {error}=await db.from("bridge_messages").insert({
-   chat_id:activeChat.id,sender_id:me.id,content,message_type:"text"
-  });
-  if(error)throw error;
-  input.value="";
-  $("markdownPreview").textContent="";
-  await loadMessages(activeChat.id);
-  input.focus();
- }catch(error){
-  toast("No se pudo enviar: "+error.message);
- }finally{
-  if(input)input.disabled=false;
- }
+const input=$("messageInput");
+const content=input?.value.trim();
+if(!content||!activeChat)return;
+input.disabled=true;
+try{
+const {error}=await db.from("bridge_messages").insert({
+chat_id:activeChat.id,sender_id:https://www.google.com/url?q=http://me.id&source=gmail&ust=1797002506417000&sa=E,content,message_type:"text"
+});
+if(error)throw error;
+input.value="";
+$("markdownPreview").textContent="";
+await loadMessages(activeChat.id);
+input.focus();
+}catch(error){
+toast("No se pudo enviar: "+error.message);
+}finally{
+if(input)input.disabled=false;
+}
 }
 
 function insertFormat(before,after){
- const input=$("messageInput");
- if(!input)return;
- const a=input.selectionStart,b=input.selectionEnd;
- const selected=input.value.slice(a,b);
- input.setRangeText(before+selected+after,a,b,"select");
- input.focus();
- updatePreview();
+const input=$("messageInput");
+if(!input)return;
+const a=input.selectionStart,b=input.selectionEnd;
+const selected=input.value.slice(a,b);
+input.setRangeText(before+selected+after,a,b,"select");
+input.focus();
+updatePreview();
 }
 
 function insertEmoji(){
- const emoji=prompt("Escribe o pega un emoji:","😊");
- if(emoji){
-  const input=$("messageInput");
-  input.value+=emoji;
-  input.focus();
-  updatePreview();
- }
+const emoji=prompt("Escribe o pega un emoji:","😊");
+if(emoji){
+const input=$("messageInput");
+input.value+=emoji;
+input.focus();
+updatePreview();
+}
 }
 
 function updatePreview(){
- const value=$("messageInput")?.value||"";
- const preview=$("markdownPreview");
- if(!preview)return;
- preview.innerHTML=value?"Vista previa: "+renderMessageText(value):"";
+const value=$("messageInput")?.value||"";
+const preview=$("markdownPreview");
+if(!preview)return;
+preview.innerHTML=value?"Vista previa: "+renderMessageText(value):"";
 }
 
 async function copyClean(id){
- const m=currentMessages.find(x=>x.id===id);
- if(!m)return;
- try{
-  await navigator.clipboard.writeText(m.content);
-  toast("Texto limpio copiado.");
- }catch(e){
-  toast("No se pudo copiar desde este navegador.");
- }
+const m=currentMessages.find(x=>https://www.google.com/url?q=http://x.id&source=gmail&ust=1797002506417000&sa=E===id);
+if(!m)return;
+try{
+await navigator.clipboard.writeText(m.content);
+toast("Texto limpio copiado.");
+}catch(e){
+toast("No se pudo copiar desde este navegador.");
+}
 }
 
 async function copyLastMessage(){
- const m=currentMessages[currentMessages.length-1];
- if(m)copyClean(m.id);
+const m=currentMessages[currentMessages.length-1];
+if(m)copyClean(https://www.google.com/url?q=http://m.id&source=gmail&ust=1797002506417000&sa=E);
 }
 
 async function replyMessage(id){
- const m=currentMessages.find(x=>x.id===id);
- if(!m)return;
- const input=$("messageInput");
- input.value="↪ "+m.content+"\n"+input.value;
- input.focus();
- updatePreview();
+const m=currentMessages.find(x=>https://www.google.com/url?q=http://x.id&source=gmail&ust=1797002506417000&sa=E===id);
+if(!m)return;
+const input=$("messageInput");
+input.value="↪ "+m.content+"\n"+input.value;
+input.focus();
+updatePreview();
 }
 
 async function reactMessage(id){
- const reaction=prompt("Escribe una reacción emoji:","❤️");
- if(!reaction)return;
- const {error}=await db.from("bridge_message_reactions").insert({
-  message_id:id,user_id:me.id,reaction
- });
- if(error)return toast(error.message);
- toast("Reacción añadida.");
+const reaction=prompt("Escribe una reacción emoji:","❤️");
+if(!reaction)return;
+const {error}=await db.from("bridge_message_reactions").insert({
+message_id:id,user_id:https://www.google.com/url?q=http://me.id&source=gmail&ust=1797002506417000&sa=E,reaction
+});
+if(error)return toast(error.message);
+toast("Reacción añadida.");
 }
 
 async function deleteMessage(id){
- if(!confirm("¿Eliminar este mensaje para todos?"))return;
- const {error}=await db.from("bridge_messages")
- .update({deleted_for_everyone:true}).eq("id",id);
- if(error)return toast(error.message);
- currentMessages=currentMessages.filter(m=>m.id!==id);
- paintMessages();
- toast("Mensaje eliminado.");
+if(!confirm("¿Eliminar este mensaje para todos?"))return;
+const {error}=await db.from("bridge_messages")
+.update({deleted_for_everyone:true}).eq("id",id);
+if(error)return toast(error.message);
+currentMessages=currentMessages.filter(m=>https://www.google.com/url?q=http://m.id&source=gmail&ust=1797002506417000&sa=E!==id);
+paintMessages();
+toast("Mensaje eliminado.");
 }
 
 /* PERSONAS */
 async function renderPeople(){
- $("main").innerHTML=pageHeader("Personas","Encuentra usuarios de Bridge Chat.")+
- `<input id="peopleSearch" class="field" placeholder="Buscar por nombre o
+$("main").innerHTML=pageHeader("Personas","Encuentra usuarios de Bridge
+Chat.")+
+`<input id="peopleSearch" class="field" placeholder="Buscar por nombre o
 usuario..." oninput="filterPeople()">
- <div id="peopleList" class="card"><div class="empty">Cargando
+<div id="peopleList" class="card"><div class="empty">Cargando
 personas...</div></div>`;
- const {data,error}=await db.from("bridge_profiles")
- .select("id,username,display_name,bio,avatar_url,verified")
- .neq("id",me.id).order("created_at",{ascending:false}).limit(100);
- if(error){
-  $("peopleList").innerHTML=`<div
+const {data,error}=await db.from("bridge_profiles")
+.select("id,username,display_name,bio,avatar_url,verified")
+.neq("id",https://www.google.com/url?q=http://me.id&source=gmail&ust=1797002506417000&sa=E).order("created_at",{ascending:false}).limit(100);
+if(error){
+$("peopleList").innerHTML=`<div
 class="notice">${esc(error.message)}</div>`;
-  return;
- }
- peopleCache=data||[];
- const blocked=await db.from("bridge_user_blocks").select("blocked_id").eq("blocker_id",me.id);
- window.blockedUserIds=(blocked.data||[]).map(x=>x.blocked_id);
- paintPeople(peopleCache.filter(u=>!window.blockedUserIds.includes(u.id)));
+return;
+}
+peopleCache=data||[];
+const blocked=await
+db.from("bridge_user_blocks").select("blocked_id").eq("blocker_id",https://www.google.com/url?q=http://me.id&source=gmail&ust=1797002506417000&sa=E);
+window.blockedUserIds=(blocked.data||[]).map(x=>x.blocked_id);
+paintPeople(peopleCache.filter(u=>!window.blockedUserIds.includes(https://www.google.com/url?q=http://u.id&source=gmail&ust=1797002506417000&sa=E)));
 }
 
 function paintPeople(list){
- $("peopleList").innerHTML=list.length?list.map(u=>`
- <div class="user-row">
-  <div class="avatar">${esc(initials(u.display_name))}</div>
-  <div class="grow">
-   <strong>${esc(u.display_name)}</strong>
-   ${u.verified?'<i class="fa-solid fa-circle-check" style="color:var(--gold)"></i>':''}
-   <div class="muted smalltext">@${esc(u.username)} ·
+$("peopleList").innerHTML=list.length?list.map(u=>`
+<div class="user-row">
+<div class="avatar">${esc(initials(u.display_name))}</div>
+<div class="grow">
+<strong>${esc(u.display_name)}</strong>
+${u.verified?'<i class="fa-solid fa-circle-check"
+style="color:var(--gold)"></i>':''}
+<div class="muted smalltext">@${esc(u.username)} ·
 ${esc(u.bio||"")}</div>
-  </div>
-  <button class="btn small"
+</div>
+<button class="btn small"
 onclick="startChatWith('${esc(u.username)}')">Mensaje</button>
-  <button class="btn small secondary" onclick="toggleBlockUser('${u.id}')">${(window.blockedUserIds||[]).includes(u.id)?'Desbloquear':'Bloquear'}</button>
- </div>`).join(""):'<div class="empty">No hay otros usuarios disponibles.</div>';
+<button class="btn small secondary" onclick="toggleBlockUser('${https://www.google.com/url?q=http://u.id&source=gmail&ust=1797002506417000&sa=E
+}')">${(window.blockedUserIds||[]).includes(https://www.google.com/url?q=http://u.id&source=gmail&ust=1797002506417000&sa=E
+)?'Desbloquear':'Bloquear'}</button>
+</div>`).join(""):'<div class="empty">No hay otros usuarios
+disponibles.</div>';
 }
 
 function filterPeople(){
- const q=String($("peopleSearch")?.value||"").toLowerCase();
- paintPeople(peopleCache.filter(u=>
-  String((u?.username||"")+" "+(u?.display_name||"")).toLowerCase().includes(q)
- ));
+const q=String($("peopleSearch")?.value||"").toLowerCase();
+paintPeople(peopleCache.filter(u=>
+String((u?.username||"")+"
+"+(u?.display_name||"")).toLowerCase().includes(q)
+));
 }
 
 async function startChatWith(username){
- const {data:user,error}=await db.from("bridge_profiles")
- .select("id,username")
- .eq("username",username.trim().replace(/^@/,"").toLowerCase())
- .maybeSingle();
- if(error)return toast(error.message);
- if(!user)return toast("Usuario no encontrado.");
- await go("chats");
- await newChatPromptForUser(user);
+const {data:user,error}=await db.from("bridge_profiles")
+.select("id,username")
+.eq("username",username.trim().replace(/^@/,"").toLowerCase())
+.maybeSingle();
+if(error)return toast(error.message);
+if(!user)return toast("Usuario no encontrado.");
+await go("chats");
+await newChatPromptForUser(user);
 }
 
 async function newChatPromptForUser(user){
- const {data:mine}=await db.from("bridge_chat_members")
- .select("chat_id").eq("user_id",me.id);
- const ids=(mine||[]).map(x=>x.chat_id);
- if(ids.length){
-  const {data:shared}=await db.from("bridge_chat_members")
-  .select("chat_id").eq("user_id",user.id).in("chat_id",ids);
-  if(shared?.length){
-   const {data:c}=await db.from("bridge_chats")
-   .select("id,chat_type").eq("id",shared[0].chat_id)
-   .eq("chat_type","private").maybeSingle();
-   if(c){await loadChats();return openChat(c.id);}
-  }
- }
- const {data:chat,error}=await db.from("bridge_chats")
- .insert({chat_type:"private",created_by:me.id}).select().single();
- if(error)return toast(error.message);
- const {error:e}=await db.from("bridge_chat_members").insert([
-  {chat_id:chat.id,user_id:me.id,member_role:"owner"},
-  {chat_id:chat.id,user_id:user.id,member_role:"member"}
- ]);
- if(e)return toast(e.message);
- await loadChats();
- openChat(chat.id);
+const {data:mine}=await db.from("bridge_chat_members")
+.select("chat_id").eq("user_id",https://www.google.com/url?q=http://me.id&source=gmail&ust=1797002506417000&sa=E);
+const ids=(mine||[]).map(x=>x.chat_id);
+if(ids.length){
+const {data:shared}=await db.from("bridge_chat_members")
+.select("chat_id").eq("user_id",https://www.google.com/url?q=http://user.id&source=gmail&ust=1797002506418000&sa=E).in("chat_id",ids);
+if(shared?.length){
+const {data:c}=await db.from("bridge_chats")
+.select("id,chat_type").eq("id",shared[0].chat_id)
+.eq("chat_type","private").maybeSingle();
+if(c){await loadChats();return openChat(https://www.google.com/url?q=http://c.id&source=gmail&ust=1797002506418000&sa=E);}
+}
+}
+const {data:chat,error}=await db.from("bridge_chats")
+.insert({chat_type:"private",created_by:https://www.google.com/url?q=http://me.id&source=gmail&ust=1797002506418000&sa=E}).select().single();
+if(error)return toast(error.message);
+const {error:e}=await db.from("bridge_chat_members").insert([
+{chat_id:https://www.google.com/url?q=http://chat.id&source=gmail&ust=1797002506418000&sa=E,user_id:https://www.google.com/url?q=http://me.id&source=gmail&ust=1797002506418000&sa=E,member_role:"owner"},
+{chat_id:https://www.google.com/url?q=http://chat.id&source=gmail&ust=1797002506418000&sa=E,user_id:https://www.google.com/url?q=http://user.id&source=gmail&ust=1797002506418000&sa=E,member_role:"member"}
+]);
+if(e)return toast(e.message);
+await loadChats();
+openChat(https://www.google.com/url?q=http://chat.id&source=gmail&ust=1797002506418000&sa=E);
 }
 
 /* GUARDADOS */
 async function renderSaved(){
- $("main").innerHTML=pageHeader("Mensajes guardados","Tus mensajes favoritos.")+
- `<div id="savedList" class="card">Cargando...</div>`;
- const {data,error}=await db.from("bridge_saved_messages")
- .select("*,bridge_messages(id,content,created_at,chat_id)")
- .eq("user_id",me.id).order("created_at",{ascending:false}).limit(100);
- if(error){
-  $("savedList").textContent=error.message;
-  return;
- }
- $("savedList").innerHTML=data?.length?data.map(x=>`
- <div class="user-row">
-  <div class="grow">${esc(x.bridge_messages?.content||"Mensaje no disponible")}
-   <div class="muted smalltext">${dateText(x.created_at)}</div>
-  </div>
-  <button class="btn small secondary" onclick="unsaveMessage('${x.id
+$("main").innerHTML=pageHeader("Mensajes guardados","Tus mensajes
+favoritos.")+
+`<div id="savedList" class="card">Cargando...</div>`;
+const {data,error}=await db.from("bridge_saved_messages")
+.select("*,bridge_messages(id,content,created_at,chat_id)")
+.eq("user_id",https://www.google.com/url?q=http://me.id&source=gmail&ust=1797002506418000&sa=E).order("created_at",{ascending:false}).limit(100);
+if(error){
+$("savedList").textContent=error.message;
+return;
+}
+$("savedList").innerHTML=data?.length?data.map(x=>`
+<div class="user-row">
+<div class="grow">${esc(x.bridge_messages?.content||"Mensaje no
+disponible")}
+<div class="muted smalltext">${dateText(x.created_at)}</div>
+</div>
+<button class="btn small secondary" onclick="unsaveMessage('${https://www.google.com/url?q=http://x.id&source=gmail&ust=1797002506418000&sa=E
 }')">Quitar</button>
- </div>`).join(""):'<div class="empty">Todavía no tienes mensajes guardados.</div>';
+</div>`).join(""):'<div class="empty">Todavía no tienes mensajes
+guardados.</div>';
 }
 
 async function unsaveMessage(id){
- const {error}=await db.from("bridge_saved_messages").delete().eq("id",id);
- if(error)return toast(error.message);
- renderSaved();
+const {error}=await db.from("bridge_saved_messages").delete().eq("id",id);
+if(error)return toast(error.message);
+renderSaved();
 }
 
 /* NOTIFICACIONES */
 async function renderNotifications(){
- $("main").innerHTML=pageHeader("Notificaciones","Avisos de tu actividad.")+
- `<div id="notificationsList" class="card">Cargando...</div>`;
- const {data,error}=await db.from("bridge_notifications")
- .select("*").eq("user_id",me.id)
- .order("created_at",{ascending:false}).limit(100);
- if(error){
-  $("notificationsList").textContent=error.message;
-  return;
- }
- $("notificationsList").innerHTML=data?.length?data.map(n=>`
- <div class="user-row">
-  <div class="avatar small"><i class="fa-regular fa-bell"></i></div>
-  <div class="grow">
-   <strong>${esc(n.title)}</strong>
-   <div>${esc(n.content||"")}</div>
-   <div class="muted smalltext">${dateText(n.created_at)} ${n.is_read?"· Leída":"· Nueva"}</div>
-  </div>
-  ${!n.is_read?`<button class="btn small" onclick="readNotification('${n.id
+$("main").innerHTML=pageHeader("Notificaciones","Avisos de tu actividad.")+
+`<div id="notificationsList" class="card">Cargando...</div>`;
+const {data,error}=await db.from("bridge_notifications")
+.select("*").eq("user_id",https://www.google.com/url?q=http://me.id&source=gmail&ust=1797002506418000&sa=E)
+.order("created_at",{ascending:false}).limit(100);
+if(error){
+$("notificationsList").textContent=error.message;
+return;
+}
+$("notificationsList").innerHTML=data?.length?data.map(n=>`
+<div class="user-row">
+<div class="avatar small"><i class="fa-regular fa-bell"></i></div>
+<div class="grow">
+<strong>${esc(n.title)}</strong>
+<div>${esc(n.content||"")}</div>
+<div class="muted smalltext">${dateText(n.created_at)} ${n.is_read?"·
+Leída":"· Nueva"}</div>
+</div>
+${!n.is_read?`<button class="btn small" onclick="readNotification('${https://www.google.com/url?q=http://n.id&source=gmail&ust=1797002506418000&sa=E
 }')">Leída</button>`:""}
- </div>`).join(""):'<div class="empty">No tienes notificaciones.</div>';
+</div>`).join(""):'<div class="empty">No tienes notificaciones.</div>';
 }
 
 async function readNotification(id){
- const {error}=await db.from("bridge_notifications")
- .update({is_read:true}).eq("id",id);
- if(error)return toast(error.message);
- renderNotifications();
+const {error}=await db.from("bridge_notifications")
+.update({is_read:true}).eq("id",id);
+if(error)return toast(error.message);
+renderNotifications();
 }
 
 /* CONTINUARÁ EN LA PARTE 4 */
 /* PERFIL Y AJUSTES */
 async function renderProfile(){
- $("main").innerHTML=pageHeader("Mi perfil","Tu identidad en Bridge Chat.")+
- `<div class="card">
-  <div class="row">
-   <div class="avatar large">${esc(initials(me.display_name))}</div>
-   <div>
-    <h2 style="margin:0">${esc(me.display_name)}</h2>
-    <div class="muted">@${esc(me.username)}</div>
-    ${me.verified?'<span style="color:var(--gold)">Cuenta verificada ✓</span>':""}
-   </div>
-  </div>
-  <label class="smalltext muted">Nombre visible</label>
-  <input id="profileName" class="field" value="${esc(me.display_name)}">
-  <label class="smalltext muted">Biografía</label>
-  <textarea id="profileBio" class="field">${esc(me.bio||"")}</textarea>
-  <button class="btn" onclick="saveProfile()">Guardar perfil</button>
- </div>
- <div class="card">
-  <h3>Estado de cuenta</h3>
-  <div class="muted smalltext">Rol: ${esc(me.role)} · Creada:
+$("main").innerHTML=pageHeader("Mi perfil","Tu identidad en Bridge Chat.")+
+`<div class="card">
+<div class="row">
+<div class="avatar large">${esc(initials(me.display_name))}</div>
+<div>
+<h2 style="margin:0">${esc(me.display_name)}</h2>
+<div class="muted">@${esc(me.username)}</div>
+${me.verified?'<span style="color:var(--gold)">Cuenta verificada
+✓</span>':""}
+</div>
+</div>
+<label class="smalltext muted">Nombre visible</label>
+<input id="profileName" class="field" value="${esc(me.display_name)}">
+<label class="smalltext muted">Biografía</label>
+<textarea id="profileBio" class="field">${esc(me.bio||"")}</textarea>
+<button class="btn" onclick="saveProfile()">Guardar perfil</button>
+</div>
+<div class="card">
+<h3>Estado de cuenta</h3>
+<div class="muted smalltext">Rol: ${esc(me.role)} · Creada:
 ${dateText(me.created_at)}</div>
- </div>`;
+</div>`;
 }
 
 async function saveProfile(){
- const display_name=$("profileName").value.trim()||me.username;
- const bio=$("profileBio").value.trim();
- const {data,error}=await db.from("bridge_profiles")
- .update({display_name,bio}).eq("id",me.id).select().single();
- if(error)return toast(error.message);
- me=data;
- $("sideName").textContent=me.display_name;
- toast("Perfil actualizado.");
- renderProfile();
+const display_name=$("profileName").value.trim()||me.username;
+const bio=$("profileBio").value.trim();
+const {data,error}=await db.from("bridge_profiles")
+.update({display_name,bio}).eq("id",https://www.google.com/url?q=http://me.id&source=gmail&ust=1797002506418000&sa=E).select().single();
+if(error)return toast(error.message);
+me=data;
+$("sideName").textContent=me.display_name;
+toast("Perfil actualizado.");
+renderProfile();
 }
 
 /* ADMINISTRACIÓN */
 async function adminLog(action,type=null,id=null,details={}){
- if(!isAdmin())return;
- const {error}=await db.from("bridge_admin_logs").insert({
-  admin_id:me.id,action,target_type:type,target_id:id,details
- });
- if(error)console.warn("No se pudo guardar el registro administrativo:",error.message);
+if(!isAdmin())return;
+const {error}=await db.from("bridge_admin_logs").insert({
+admin_id:https://www.google.com/url?q=http://me.id&source=gmail&ust=1797002506418000&sa=E,action,target_type:type,target_id:id,details
+});
+if(error)console.warn("No se pudo guardar el registro
+administrativo:",error.message);
 }
 
 async function renderAdmin(){
- if(!isAdmin())return go("feed");
- $("main").innerHTML=pageHeader("Resumen general","Panel de administración de Bridge Chat.")+
- `<div id="adminStats" class="stat-grid"><div
+if(!isAdmin())return go("feed");
+$("main").innerHTML=pageHeader("Resumen general","Panel de administración
+de Bridge Chat.")+
+`<div id="adminStats" class="stat-grid"><div
 class="stat">Cargando...</div></div>
- <h3>Estadísticas ampliadas</h3><div id="adminActivityStats" class="stat-grid"><div class="stat">Cargando...</div></div>
- <div class="card">
-  <h3>Herramientas administrativas</h3>
-  <div class="row" style="flex-wrap:wrap">
-   <button class="btn" onclick="go('adminUsers')">Usuarios</button>
-   <button class="btn secondary" onclick="go('adminPosts')">Moderación del
+<h3>Estadísticas ampliadas</h3><div id="adminActivityStats"
+class="stat-grid"><div class="stat">Cargando...</div></div>
+<div class="card">
+<h3>Herramientas administrativas</h3>
+<div class="row" style="flex-wrap:wrap">
+<button class="btn" onclick="go('adminUsers')">Usuarios</button>
+<button class="btn secondary" onclick="go('adminPosts')">Moderación del
 muro</button>
-   <button class="btn secondary"
+<button class="btn secondary"
 onclick="go('adminReports')">Denuncias</button>
-  </div>
- </div>`;
- const [u,p,r,m]=await Promise.all([
-  db.from("bridge_profiles").select("id",{count:"exact",head:true}),
-  db.from("bridge_posts").select("id",{count:"exact",head:true}),
+</div>
+</div>`;
+const [u,p,r,m]=await Promise.all([
+db.from("bridge_profiles").select("id",{count:"exact",head:true}),
+db.from("bridge_posts").select("id",{count:"exact",head:true}),
 
 db.from("bridge_reports").select("id",{count:"exact",head:true}).eq("status","pending"),
-  db.from("bridge_messages").select("id",{count:"exact",head:true})
- ]);
- $("adminStats").innerHTML=[
-  ["Usuarios",u.count],
-  ["Publicaciones",p.count],
-  ["Denuncias pendientes",r.count],
-  ["Mensajes",m.count]
- ].map(x=>`<div class="stat"><strong>${x[1]??"—"}</strong><span
+db.from("bridge_messages").select("id",{count:"exact",head:true})
+]);
+$("adminStats").innerHTML=[
+["Usuarios",u.count],
+["Publicaciones",p.count],
+["Denuncias pendientes",r.count],
+["Mensajes",m.count]
+].map(x=>`<div class="stat"><strong>${x[1]??"—"}</strong><span
 class="muted smalltext">${x[0]}</span></div>`).join("");
- await loadAdminActivityStats();
+await loadAdminActivityStats();
 }
 
 async function renderAdminUsers(){
- if(!isAdmin())return go("feed");
- $("main").innerHTML=pageHeader("Usuarios","Consulta y administra las cuentas.")+
- `<input id="adminUserSearch" class="field" placeholder="Buscar usuario..."
+if(!isAdmin())return go("feed");
+$("main").innerHTML=pageHeader("Usuarios","Consulta y administra las
+cuentas.")+
+`<input id="adminUserSearch" class="field" placeholder="Buscar usuario..."
 oninput="filterAdminUsers()">
- <div id="adminUsersList" class="card">Cargando usuarios...</div>`;
- const {data,error}=await db.from("bridge_profiles")
- .select("*").order("created_at",{ascending:false}).limit(300);
- if(error){
-  $("adminUsersList").textContent=error.message;
-  return;
- }
- window.adminUserCache=data||[];
- paintAdminUsers(window.adminUserCache);
+<div id="adminUsersList" class="card">Cargando usuarios...</div>`;
+const {data,error}=await db.from("bridge_profiles")
+.select("*").order("created_at",{ascending:false}).limit(300);
+if(error){
+$("adminUsersList").textContent=error.message;
+return;
+}
+window.adminUserCache=data||[];
+paintAdminUsers(window.adminUserCache);
 }
 
 function paintAdminUsers(list){
- $("adminUsersList").innerHTML=list.map(u=>`
- <div class="user-row">
-  <div class="avatar">${esc(initials(u.display_name))}</div>
-  <div class="grow">
-   <strong>${esc(u.display_name)}</strong>
-   <div class="muted smalltext">@${esc(u.username)} · ${esc(u.role)}</div>
-  </div>
-  <div class="row" style="flex-wrap:wrap;justify-content:flex-end">
-   ${u.id!==ADMIN_UID?
-    `<button class="btn small secondary" onclick="toggleUserBlock('${u.id
+$("adminUsersList").innerHTML=list.map(u=>`
+<div class="user-row">
+<div class="avatar">${esc(initials(u.display_name))}</div>
+<div class="grow">
+<strong>${esc(u.display_name)}</strong>
+<div class="muted smalltext">@${esc(u.username)} · ${esc(u.role)}</div>
+</div>
+<div class="row" style="flex-wrap:wrap;justify-content:flex-end">
+${https://www.google.com/url?q=http://u.id&source=gmail&ust=1797002506418000&sa=E!==ADMIN_UID?
+`<button class="btn small secondary" onclick="toggleUserBlock('${https://www.google.com/url?q=http://u.id&source=gmail&ust=1797002506418000&sa=E
 }',${!u.is_blocked})">${u.is_blocked?"Desbloquear":"Bloquear"}</button>`:
-    "<span class='muted smalltext'>Administrador principal</span>"}
-  </div>
- </div>`).join("");
+"<span class='muted smalltext'>Administrador principal</span>"}
+</div>
+</div>`).join("");
 }
 
 function filterAdminUsers(){
- const q=String($("adminUserSearch")?.value||"").toLowerCase();
- paintAdminUsers(window.adminUserCache.filter(u=>
-  String((u?.username||"")+" "+(u?.display_name||"")).toLowerCase().includes(q)
- ));
+const q=String($("adminUserSearch")?.value||"").toLowerCase();
+paintAdminUsers(window.adminUserCache.filter(u=>
+String((u?.username||"")+"
+"+(u?.display_name||"")).toLowerCase().includes(q)
+));
 }
 
 async function toggleUserBlock(id,value){
- if(!isAdmin()||id===ADMIN_UID)return;
- const {error}=await db.from("bridge_profiles")
- .update({is_blocked:value}).eq("id",id);
- if(error)return toast(error.message);
- await adminLog(value?"Bloquear usuario":"Desbloquear usuario","user",id);
- toast(value?"Usuario bloqueado":"Usuario desbloqueado");
- renderAdminUsers();
+if(!isAdmin()||id===ADMIN_UID)return;
+const {error}=await db.from("bridge_profiles")
+.update({is_blocked:value}).eq("id",id);
+if(error)return toast(error.message);
+await adminLog(value?"Bloquear usuario":"Desbloquear usuario","user",id);
+toast(value?"Usuario bloqueado":"Usuario desbloqueado");
+renderAdminUsers();
 }
 
 async function renderAdminPosts(){
- if(!isAdmin())return go("feed");
- $("main").innerHTML=pageHeader("Moderación del muro","Revisa y oculta publicaciones.")+
- `<div id="adminPostsList" class="card">Cargando...</div>`;
- const {data,error}=await db.from("bridge_posts")
- .select("*")
- .order("created_at",{ascending:false}).limit(100);
- if(error){
-  $("adminPostsList").textContent=error.message;
-  return;
- }
- const authorIds=[...new Set((data||[]).map(p=>p.user_id).filter(Boolean))];
- let authorProfiles=[];
- if(authorIds.length){
-  const profilesResult=await db.from("bridge_profiles").select("id,username,display_name")
-   .in("id",authorIds);
-  if(profilesResult.error)console.warn("No se pudieron cargar perfiles de moderación:",profilesResult.error.message);
-  else authorProfiles=profilesResult.data||[];
- }
- const profilesById=new Map(authorProfiles.map(profile=>[profile.id,profile]));
- const postsWithProfiles=(data||[]).map(post=>({...post,bridge_profiles:profilesById.get(post.user_id)||{}}));
- $("adminPostsList").innerHTML=postsWithProfiles.length?postsWithProfiles.map(p=>`
- <div class="user-row">
-  <div class="grow">
+if(!isAdmin())return go("feed");
+$("main").innerHTML=pageHeader("Moderación del muro","Revisa y oculta
+publicaciones.")+
+`<div id="adminPostsList" class="card">Cargando...</div>`;
+const {data,error}=await db.from("bridge_posts")
+.select("*")
+.order("created_at",{ascending:false}).limit(100);
+if(error){
+$("adminPostsList").textContent=error.message;
+return;
+}
+const authorIds=[...new Set((data||[]).map(p=>p.user_id).filter(Boolean))];
+let authorProfiles=[];
+if(authorIds.length){
+const profilesResult=await
+db.from("bridge_profiles").select("id,username,display_name")
+.in("id",authorIds);
+if(profilesResult.error)console.warn("No se pudieron cargar perfiles de
+moderación:",profilesResult.error.message);
+else authorProfiles=profilesResult.data||[];
+}
+const profilesById=new Map(authorProfiles.map(profile=>[https://www.google.com/url?q=http://profile.id&source=gmail&ust=1797002506418000&sa=E
+,profile]));
+const
+postsWithProfiles=(data||[]).map(post=>({...post,bridge_profiles:profilesById.get(post.user_id)||{}}));
+$("adminPostsList").innerHTML=postsWithProfiles.length?postsWithProfiles.map(p=>`
+<div class="user-row">
+<div class="grow">
 
- <strong>${esc(p.bridge_profiles?.display_name||p.bridge_profiles?.username)}</strong>
-   <p>${esc(p.content)}</p>
-   <span class="muted smalltext">${dateText(p.created_at)} ·
+<strong>${esc(p.bridge_profiles?.display_name||p.bridge_profiles?.username)}</strong>
+<p>${esc(p.content)}</p>
+<span class="muted smalltext">${dateText(p.created_at)} ·
 ${p.is_hidden?"Oculta":"Visible"}</span>
-  </div>
-  <button class="btn small secondary" onclick="hidePost('${p.id
+</div>
+<button class="btn small secondary" onclick="hidePost('${https://www.google.com/url?q=http://p.id&source=gmail&ust=1797002506418000&sa=E
 }',${!p.is_hidden})">${p.is_hidden?"Mostrar":"Ocultar"}</button>
- </div>`).join(""):'<div class="empty">No hay publicaciones.</div>';
+</div>`).join(""):'<div class="empty">No hay publicaciones.</div>';
 }
 
 async function hidePost(id,value){
- const {error}=await db.from("bridge_posts")
- .update({is_hidden:value}).eq("id",id);
- if(error)return toast(error.message);
- await adminLog(value?"Ocultar publicación":"Mostrar publicación","post",id);
- renderAdminPosts();
+const {error}=await db.from("bridge_posts")
+.update({is_hidden:value}).eq("id",id);
+if(error)return toast(error.message);
+await adminLog(value?"Ocultar publicación":"Mostrar
+publicación","post",id);
+renderAdminPosts();
 }
 
 async function renderAdminReports(){
- if(!isAdmin())return go("feed");
- $("main").innerHTML=pageHeader("Denuncias","Revisa los reportes de la comunidad.")+
- `<div id="adminReportsList" class="card">Cargando...</div>`;
- const {data,error}=await db.from("bridge_reports")
- .select("*").order("created_at",{ascending:false}).limit(100);
- if(error){
-  $("adminReportsList").textContent=error.message;
-  return;
- }
- $("adminReportsList").innerHTML=data?.length?data.map(r=>`
- <div class="user-row">
-  <div class="grow">
-   <strong>${esc(r.target_type)} · ${esc(r.reason)}</strong>
-   <p class="muted smalltext">${esc(r.details||"Sin detalles")} ·
+if(!isAdmin())return go("feed");
+$("main").innerHTML=pageHeader("Denuncias","Revisa los reportes de la
+comunidad.")+
+`<div id="adminReportsList" class="card">Cargando...</div>`;
+const {data,error}=await db.from("bridge_reports")
+.select("*").order("created_at",{ascending:false}).limit(100);
+if(error){
+$("adminReportsList").textContent=error.message;
+return;
+}
+$("adminReportsList").innerHTML=data?.length?data.map(r=>`
+<div class="user-row">
+<div class="grow">
+<strong>${esc(r.target_type)} · ${esc(r.reason)}</strong>
+<p class="muted smalltext">${esc(r.details||"Sin detalles")} ·
 ${dateText(r.created_at)}</p>
-   <span class="muted smalltext">Estado: ${esc(r.status)}</span>
-  </div>
-  <button class="btn small" onclick="resolveReport('${r.id
+<span class="muted smalltext">Estado: ${esc(r.status)}</span>
+</div>
+<button class="btn small" onclick="resolveReport('${https://www.google.com/url?q=http://r.id&source=gmail&ust=1797002506418000&sa=E
 }')">Resolver</button>
- </div>`).join(""):'<div class="empty">No hay denuncias.</div>';
+</div>`).join(""):'<div class="empty">No hay denuncias.</div>';
 }
 
 async function resolveReport(id){
- const {error}=await db.from("bridge_reports")
- .update({
-  status:"resolved",
-  reviewed_by:me.id
- }).eq("id",id);
- if(error)return toast(error.message);
- await adminLog("Resolver denuncia","report",id);
- renderAdminReports();
+const {error}=await db.from("bridge_reports")
+.update({
+status:"resolved",
+reviewed_by:https://www.google.com/url?q=http://me.id&source=gmail&ust=1797002506418000&sa=E
+}).eq("id",id);
+if(error)return toast(error.message);
+await adminLog("Resolver denuncia","report",id);
+renderAdminReports();
 }
 
 /* NUEVE MEJORAS: historias, comunidades, encuestas, fijados, bloqueos,
-   avisos, estadísticas, personalización y mercado. */
+avisos, estadísticas, personalización y mercado. */
 async function loadFeedExtras(){
- const [a,st]=await Promise.all([
-  db.from('bridge_announcements').select('id,title,content,starts_at').eq('is_active',true).lte('starts_at',new Date().toISOString()).order('created_at',{ascending:false}).limit(5),
-  db.from('bridge_stories').select('id,user_id,content,expires_at,created_at').gt('expires_at',new Date().toISOString()).order('created_at',{ascending:false}).limit(30)
- ]);
- const storyRows=st.data||[];const storyProfiles=await fetchProfilesByIds(storyRows.map(x=>x.user_id));storyRows.forEach(x=>x.bridge_profiles=storyProfiles.map.get(x.user_id)||{});
- if($('activeAnnouncements'))$('activeAnnouncements').innerHTML=(a.data||[]).map(x=>`<div class="notice"><strong>${esc(x.title)}</strong><div>${esc(x.content)}</div></div>`).join('');
- if($('storyStrip'))$('storyStrip').innerHTML=`<div class="row between"><strong>Historias · 24 h</strong><button class="btn small" onclick="createStory()">+ Mi historia</button></div><div class="row" style="overflow:auto;gap:8px;padding-top:10px">${storyRows.map(x=>`<button class="btn secondary" onclick="viewStory('${x.id}')">${esc(x.bridge_profiles?.display_name||x.bridge_profiles?.username||'Usuario')}<br><small>${esc((x.content||'').slice(0,30))}</small></button>`).join('')||'<span class="muted">Aún no hay historias.</span>'}</div>`;
+const [a,st]=await Promise.all([
+
+db.from('bridge_announcements').select('id,title,content,starts_at').eq('is_active',true).lte('starts_at',new
+Date().toISOString()).order('created_at',{ascending:false}).limit(5),
+
+db.from('bridge_stories').select('id,user_id,content,expires_at,created_at').gt('expires_at',new
+Date().toISOString()).order('created_at',{ascending:false}).limit(30)
+]);
+const storyRows=st.data||[];const storyProfiles=await
+fetchProfilesByIds(storyRows.map(x=>x.user_id));storyRows.forEach(x=>x.bridge_profiles=storyProfiles.map.get(x.user_id)||{});
+if($('activeAnnouncements'))$('activeAnnouncements').innerHTML=(a.data||[]).map(x=>`<div
+class="notice"><strong>${esc(x.title)}</strong><div>${esc(x.content)}</div></div>`).join('');
+if($('storyStrip'))$('storyStrip').innerHTML=`<div class="row
+between"><strong>Historias · 24 h</strong><button class="btn small"
+onclick="createStory()">+ Mi historia</button></div><div class="row"
+style="overflow:auto;gap:8px;padding-top:10px">${storyRows.map(x=>`<button
+class="btn secondary" onclick="viewStory('${https://www.google.com/url?q=http://x.id&source=gmail&ust=1797002506418000&sa=E}')">${esc(x.bridge_profiles?.display_name||x.bridge_profiles?.username||'Usuario')}<br><small>${esc((x.content||'').slice(0,30))}</small></button>`).join('')||'<span
+class="muted">Aún no hay historias.</span>'}</div>`;
 }
-async function renderStories(){ $('main').innerHTML=pageHeader('Historias','Contenido que caduca después de 24 horas.')+`<div class="card"><button class="btn" onclick="createStory()">Crear historia</button></div><div id="storiesList" class="card">Cargando...</div>`;const {data,error}=await db.from('bridge_stories').select('*').gt('expires_at',new Date().toISOString()).order('created_at',{ascending:false}).limit(100);if(error)return $('storiesList').textContent=error.message;const rows=data||[];const profiles=await fetchProfilesByIds(rows.map(x=>x.user_id));rows.forEach(x=>x.bridge_profiles=profiles.map.get(x.user_id)||{});$('storiesList').innerHTML=rows.map(x=>`<div class="user-row"><div class="grow"><b>${esc(x.bridge_profiles?.display_name||x.bridge_profiles?.username||'Usuario')}</b><p>${esc(x.content||'')}</p><small class="muted">Caduca ${dateText(x.expires_at)}</small></div>${x.user_id===me.id||isAdmin()?`<button class="btn small danger" onclick="deleteStory('${x.id}')">Eliminar</button>`:''}</div>`).join('')||'No hay historias activas.';}
-async function createStory(){const content=prompt('Texto de tu historia (máximo 500 caracteres):');if(!content?.trim())return;const {error}=await db.from('bridge_stories').insert({user_id:me.id,content:content.trim().slice(0,500)});if(error)return toast(error.message);toast('Historia publicada por 24 horas.');page==='stories'?renderStories():loadFeedExtras();}
-async function viewStory(id){const {data,error}=await db.from('bridge_stories').select('*').eq('id',id).maybeSingle();if(error||!data)return toast('Historia no disponible.');const profiles=await fetchProfilesByIds([data.user_id]);const profile=profiles.map.get(data.user_id)||{};alert((profile.display_name||profile.username||'Usuario')+'\n\n'+data.content);}
-async function deleteStory(id){if(!confirm('¿Eliminar historia?'))return;const {error}=await db.from('bridge_stories').delete().eq('id',id);if(error)return toast(error.message);renderStories();}
+async function renderStories(){
+$('main').innerHTML=pageHeader('Historias','Contenido que caduca después de
+24 horas.')+`<div class="card"><button class="btn"
+onclick="createStory()">Crear historia</button></div><div id="storiesList"
+class="card">Cargando...</div>`;const {data,error}=await
+db.from('bridge_stories').select('*').gt('expires_at',new
+Date().toISOString()).order('created_at',{ascending:false}).limit(100);if(error)return
+$('storiesList').textContent=error.message;const rows=data||[];const
+profiles=await
+fetchProfilesByIds(rows.map(x=>x.user_id));rows.forEach(x=>x.bridge_profiles=profiles.map.get(x.user_id)||{});$('storiesList').innerHTML=rows.map(x=>`<div
+class="user-row"><div
+class="grow"><b>${esc(x.bridge_profiles?.display_name||x.bridge_profiles?.username||'Usuario')}</b><p>${esc(x.content||'')}</p><small
+class="muted">Caduca ${dateText(x.expires_at)}</small></div>${x.user_id===
+https://www.google.com/url?q=http://me.id&source=gmail&ust=1797002506418000&sa=E||isAdmin()?`<button class="btn small danger" onclick="deleteStory('${
+https://www.google.com/url?q=http://x.id&source=gmail&ust=1797002506418000&sa=E}')">Eliminar</button>`:''}</div>`).join('')||'No hay historias
+activas.';}
+async function createStory(){const content=prompt('Texto de tu historia
+(máximo 500 caracteres):');if(!content?.trim())return;const {error}=await
+db.from('bridge_stories').insert({user_id:https://www.google.com/url?q=http://me.id&source=gmail&ust=1797002506418000&sa=E,content:content.trim().slice(0,500)});if(error)return
+toast(error.message);toast('Historia publicada por 24
+horas.');page==='stories'?renderStories():loadFeedExtras();}
+async function viewStory(id){const {data,error}=await
+db.from('bridge_stories').select('*').eq('id',id).maybeSingle();if(error||!data)return
+toast('Historia no disponible.');const profiles=await
+fetchProfilesByIds([data.user_id]);const
+profile=profiles.map.get(data.user_id)||{};alert((profile.display_name||profile.username||'Usuario')+'\n\n'+data.content);}
+async function deleteStory(id){if(!confirm('¿Eliminar
+historia?'))return;const {error}=await
+db.from('bridge_stories').delete().eq('id',id);if(error)return
+toast(error.message);renderStories();}
 
-async function renderDiscover(){ $('main').innerHTML=pageHeader('Grupos, canales y comunidades','Descubre y crea espacios públicos.')+`<div class="card"><button class="btn" onclick="createPublicSpace()">Crear espacio</button></div><div id="publicSpaces" class="card">Cargando...</div>`;const {data,error}=await db.from('bridge_chats').select('id,chat_type,title,is_public,join_approval,rules,created_at').eq('is_public',true).in('chat_type',['group','channel','community']).order('created_at',{ascending:false}).limit(100);if(error)return $('publicSpaces').textContent=error.message;$('publicSpaces').innerHTML=(data||[]).map(c=>`<div class="user-row"><div class="grow"><b>${esc(c.title||'Sin nombre')}</b><div class="muted smalltext">${esc(c.chat_type)} · ${c.join_approval?'Requiere aprobación':'Abierto'}</div><p>${esc(c.rules||'')}</p></div><button class="btn small" onclick="joinPublicSpace('${c.id}',${!!c.join_approval})">${c.join_approval?'Requiere aprobación':'Unirme'}</button></div>`).join('')||'No hay espacios públicos todavía.';}
-async function createPublicSpace(){const title=prompt('Nombre del grupo, canal o comunidad:');if(!title?.trim())return;const t=(prompt('Escribe GRUPO, CANAL o COMUNIDAD','GRUPO')||'GRUPO').toLowerCase();const chat_type=t.startsWith('ca')?'channel':t.startsWith('com')?'community':'group';const rules=prompt('Descripción o reglas (opcional):')||'';const join_approval=confirm('¿Requerir aprobación para unirse?');const {data,error}=await db.from('bridge_chats').insert({chat_type,title:title.trim(),created_by:me.id,is_public:true,join_approval,rules}).select().single();if(error)return toast(error.message);const {error:e}=await db.from('bridge_chat_members').insert({chat_id:data.id,user_id:me.id,member_role:'owner'});if(e)return toast(e.message);toast('Espacio creado.');renderDiscover();}
-async function joinPublicSpace(id,approval){if(approval)return toast('Este espacio requiere aprobación del creador. La solicitud automática aún no está disponible.');const {data}=await db.from('bridge_chat_members').select('chat_id').eq('chat_id',id).eq('user_id',me.id).maybeSingle();if(data)return toast('Ya formas parte.');const {error}=await db.from('bridge_chat_members').insert({chat_id:id,user_id:me.id,member_role:'member'});if(error)return toast(error.message);toast('Te has unido.');loadChats();}
+async function renderDiscover(){ $('main').innerHTML=pageHeader('Grupos,
+canales y comunidades','Descubre y crea espacios públicos.')+`<div
+class="card"><button class="btn" onclick="createPublicSpace()">Crear
+espacio</button></div><div id="publicSpaces"
+class="card">Cargando...</div>`;const {data,error}=await
+db.from('bridge_chats').select('id,chat_type,title,is_public,join_approval,rules,created_at').eq('is_public',true).in('chat_type',['group','channel','community']).order('created_at',{ascending:false}).limit(100);if(error)return
+$('publicSpaces').textContent=error.message;$('publicSpaces').innerHTML=(data||[]).map(c=>`<div
+class="user-row"><div class="grow"><b>${esc(c.title||'Sin nombre')}</b><div
+class="muted smalltext">${esc(c.chat_type)} · ${c.join_approval?'Requiere
+aprobación':'Abierto'}</div><p>${esc(c.rules||'')}</p></div><button
+class="btn small" onclick="joinPublicSpace('${https://www.google.com/url?q=http://c.id&source=gmail&ust=1797002506419000&sa=E}',${!!c.join_approval})">${c.join_approval?'Requiere
+aprobación':'Unirme'}</button></div>`).join('')||'No hay espacios públicos
+todavía.';}
+async function createPublicSpace(){const title=prompt('Nombre del grupo,
+canal o comunidad:');if(!title?.trim())return;const t=(prompt('Escribe
+GRUPO, CANAL o COMUNIDAD','GRUPO')||'GRUPO').toLowerCase();const
+chat_type=t.startsWith('ca')?'channel':t.startsWith('com')?'community':'group';const
+rules=prompt('Descripción o reglas (opcional):')||'';const
+join_approval=confirm('¿Requerir aprobación para unirse?');const
+{data,error}=await
+db.from('bridge_chats').insert({chat_type,title:title.trim(),created_by:
+https://www.google.com/url?q=http://me.id&source=gmail&ust=1797002506419000&sa=E,is_public:true,join_approval,rules}).select().single();if(error)return
+toast(error.message);const {error:e}=await
+db.from('bridge_chat_members').insert({chat_id:https://www.google.com/url?q=http://data.id&source=gmail&ust=1797002506419000&sa=E,user_id:https://www.google.com/url?q=http://me.id&source=gmail&ust=1797002506419000&sa=E,member_role:'owner'});if(e)return
+toast(e.message);toast('Espacio creado.');renderDiscover();}
+async function joinPublicSpace(id,approval){if(approval)return toast('Este
+espacio requiere aprobación del creador. La solicitud automática aún no
+está disponible.');const {data}=await
+db.from('bridge_chat_members').select('chat_id').eq('chat_id',id).eq('user_id',
+https://www.google.com/url?q=http://me.id&source=gmail&ust=1797002506419000&sa=E).maybeSingle();if(data)return toast('Ya formas parte.');const
+{error}=await db.from('bridge_chat_members').insert({chat_id:id,user_id:
+https://www.google.com/url?q=http://me.id&source=gmail&ust=1797002506419000&sa=E,member_role:'member'});if(error)return toast(error.message);toast('Te
+has unido.');loadChats();}
 
-async function renderPolls(){ $('main').innerHTML=pageHeader('Encuestas','Crea preguntas y vota.')+`<div class="card"><h3>Nueva encuesta</h3><input id="pollQuestion" class="field" placeholder="Pregunta"><input id="pollOpt1" class="field" placeholder="Opción 1"><input id="pollOpt2" class="field" placeholder="Opción 2"><input id="pollOpt3" class="field" placeholder="Opción 3 (opcional)"><input id="pollOpt4" class="field" placeholder="Opción 4 (opcional)"><button class="btn" onclick="createPoll()">Publicar encuesta</button></div><div id="pollList">Cargando...</div>`;const {data,error}=await db.from('bridge_polls').select('*,bridge_poll_options(id,option_text,position)').order('created_at',{ascending:false}).limit(50);if(error)return $('pollList').textContent=error.message;const pollRows=data||[];const pollProfiles=await fetchProfilesByIds(pollRows.map(x=>x.created_by));pollRows.forEach(x=>x.bridge_profiles=pollProfiles.map.get(x.created_by)||{});const ids=pollRows.map(x=>x.id);let votes=[];if(ids.length){const v=await db.from('bridge_poll_votes').select('poll_id,option_id,user_id').in('poll_id',ids);votes=v.data||[];}$('pollList').innerHTML=pollRows.map(p=>{const mine=votes.find(v=>v.poll_id===p.id&&v.user_id===me.id),total=votes.filter(v=>v.poll_id===p.id).length;return `<div class="card"><b>${esc(p.question)}</b><div class="muted smalltext">${esc(p.bridge_profiles?.display_name||p.bridge_profiles?.username||'Usuario')} · ${total} votos</div>${(p.bridge_poll_options||[]).sort((a,b)=>a.position-b.position).map(o=>{const n=votes.filter(v=>v.option_id===o.id).length;return `<div class="row between" style="padding:8px 0"><span>${esc(o.option_text)} · ${total?Math.round(n*100/total):0}%</span>${mine?'<small>Votado</small>':`<button class="btn small" onclick="votePoll('${p.id}','${o.id}')">Votar</button>`}</div>`}).join('')}${p.created_by===me.id||isAdmin()?`<button class="btn small secondary" onclick="closePoll('${p.id}')">Cerrar encuesta</button>`:''}</div>`}).join('')||'No hay encuestas.';}
-async function createPoll(){const question=$('pollQuestion').value.trim(),options=[$('pollOpt1').value,$('pollOpt2').value,$('pollOpt3').value,$('pollOpt4').value].map(x=>x.trim()).filter(Boolean);if(!question||options.length<2)return toast('Escribe una pregunta y dos opciones.');const {data,error}=await db.from('bridge_polls').insert({created_by:me.id,question}).select().single();if(error)return toast(error.message);const {error:e}=await db.from('bridge_poll_options').insert(options.map((option_text,position)=>({poll_id:data.id,option_text,position})));if(e)return toast(e.message);toast('Encuesta publicada.');renderPolls();}
-async function votePoll(poll_id,option_id){const {data:p}=await db.from('bridge_polls').select('is_closed,closes_at').eq('id',poll_id).maybeSingle();if(!p||p.is_closed||(p.closes_at&&new Date(p.closes_at)<new Date()))return toast('Encuesta cerrada.');const {error}=await db.from('bridge_poll_votes').insert({poll_id,option_id,user_id:me.id});if(error)return toast(error.message);toast('Voto registrado.');renderPolls();}
-async function closePoll(id){const {error}=await db.from('bridge_polls').update({is_closed:true}).eq('id',id);if(error)return toast(error.message);renderPolls();}
+async function renderPolls(){
+$('main').innerHTML=pageHeader('Encuestas','Crea preguntas y vota.')+`<div
+class="card"><h3>Nueva encuesta</h3><input id="pollQuestion" class="field"
+placeholder="Pregunta"><input id="pollOpt1" class="field"
+placeholder="Opción 1"><input id="pollOpt2" class="field"
+placeholder="Opción 2"><input id="pollOpt3" class="field"
+placeholder="Opción 3 (opcional)"><input id="pollOpt4" class="field"
+placeholder="Opción 4 (opcional)"><button class="btn"
+onclick="createPoll()">Publicar encuesta</button></div><div
+id="pollList">Cargando...</div>`;const {data,error}=await
+db.from('bridge_polls').select('*,bridge_poll_options(id,option_text,position)').order('created_at',{ascending:false}).limit(50);if(error)return
+$('pollList').textContent=error.message;const pollRows=data||[];const
+pollProfiles=await
+fetchProfilesByIds(pollRows.map(x=>x.created_by));pollRows.forEach(x=>x.bridge_profiles=pollProfiles.map.get(x.created_by)||{});const
+ids=pollRows.map(x=>https://www.google.com/url?q=http://x.id&source=gmail&ust=1797002506419000&sa=E);let votes=[];if(ids.length){const v=await
+db.from('bridge_poll_votes').select('poll_id,option_id,user_id').in('poll_id',ids);votes=v.data||[];}$('pollList').innerHTML=pollRows.map(p=>{const
+mine=votes.find(v=>v.poll_id===https://www.google.com/url?q=http://p.id&source=gmail&ust=1797002506419000&sa=E&&v.user_id===https://www.google.com/url?q=http://me.id&source=gmail&ust=1797002506419000&sa=E
+),total=votes.filter(v=>v.poll_id===https://www.google.com/url?q=http://p.id&source=gmail&ust=1797002506419000&sa=E).length;return `<div
+class="card"><b>${esc(p.question)}</b><div class="muted
+smalltext">${esc(p.bridge_profiles?.display_name||p.bridge_profiles?.username||'Usuario')}
+· ${total}
+votos</div>${(p.bridge_poll_options||[]).sort((a,b)=>a.position-b.position).map(o=>{const
+n=votes.filter(v=>v.option_id===https://www.google.com/url?q=http://o.id&source=gmail&ust=1797002506419000&sa=E).length;return `<div class="row
+between" style="padding:8px 0"><span>${esc(o.option_text)} ·
+${total?Math.round(n*100/total):0}%</span>${mine?'<small>Votado</small>':`<button
+class="btn small" onclick="votePoll('${https://www.google.com/url?q=http://p.id&source=gmail&ust=1797002506419000&sa=E}','${https://www.google.com/url?q=http://o.id&source=gmail&ust=1797002506419000&sa=E
+}')">Votar</button>`}</div>`}).join('')}${p.created_by===https://www.google.com/url?q=http://me.id&source=gmail&ust=1797002506419000&sa=E||isAdmin()?`<button
+class="btn small secondary" onclick="closePoll('${https://www.google.com/url?q=http://p.id&source=gmail&ust=1797002506419000&sa=E}')">Cerrar
+encuesta</button>`:''}</div>`}).join('')||'No hay encuestas.';}
+async function createPoll(){const
+question=$('pollQuestion').value.trim(),options=[$('pollOpt1').value,$('pollOpt2').value,$('pollOpt3').value,$('pollOpt4').value].map(x=>x.trim()).filter(Boolean);if(!question||options.length<2)return
+toast('Escribe una pregunta y dos opciones.');const {data,error}=await
+db.from('bridge_polls').insert({created_by:https://www.google.com/url?q=http://me.id&source=gmail&ust=1797002506419000&sa=E,question}).select().single();if(error)return
+toast(error.message);const {error:e}=await
+db.from('bridge_poll_options').insert(options.map((option_text,position)=>({poll_id:
+https://www.google.com/url?q=http://data.id&source=gmail&ust=1797002506419000&sa=E,option_text,position})));if(e)return
+toast(e.message);toast('Encuesta publicada.');renderPolls();}
+async function votePoll(poll_id,option_id){const {data:p}=await
+db.from('bridge_polls').select('is_closed,closes_at').eq('id',poll_id).maybeSingle();if(!p||p.is_closed||(p.closes_at&&new
+Date(p.closes_at)<new Date()))return toast('Encuesta cerrada.');const
+{error}=await
+db.from('bridge_poll_votes').insert({poll_id,option_id,user_id:https://www.google.com/url?q=http://me.id&source=gmail&ust=1797002506419000&sa=E});if(error)return
+toast(error.message);toast('Voto registrado.');renderPolls();}
+async function closePoll(id){const {error}=await
+db.from('bridge_polls').update({is_closed:true}).eq('id',id);if(error)return
+toast(error.message);renderPolls();}
 
-async function togglePostPin(id,value){if(!isAdmin())return;const {error}=await db.from('bridge_posts').update({is_pinned:value,pinned_at:value?new Date().toISOString():null,pinned_by:value?me.id:null}).eq('id',id);if(error)return toast(error.message);toast(value?'Publicación fijada':'Publicación desfijada');renderFeed();}
-async function toggleMessagePin(id,value){if(!isAdmin())return;const {error}=await db.from('bridge_messages').update({is_pinned:value,pinned_at:value?new Date().toISOString():null,pinned_by:value?me.id:null}).eq('id',id);if(error)return toast(error.message);if(activeChat)loadMessages(activeChat.id);}
-async function saveMessage(id){const {data,error:q}=await db.from('bridge_saved_messages').select('id').eq('user_id',me.id).eq('message_id',id).maybeSingle();if(q)return toast(q.message);if(data)return toast('Ya está guardado.');const {error}=await db.from('bridge_saved_messages').insert({user_id:me.id,message_id:id});if(error)return toast(error.message);toast('Mensaje guardado.');}
-async function toggleBlockUser(id){if(id===me.id)return;const {data,error:q}=await db.from('bridge_user_blocks').select('id').eq('blocker_id',me.id).eq('blocked_id',id).maybeSingle();if(q)return toast(q.message);if(data){const {error}=await db.from('bridge_user_blocks').delete().eq('id',data.id);if(error)return toast(error.message);window.blockedUserIds=(window.blockedUserIds||[]).filter(x=>x!==id);toast('Usuario desbloqueado.');}else{const {error}=await db.from('bridge_user_blocks').insert({blocker_id:me.id,blocked_id:id});if(error)return toast(error.message);window.blockedUserIds=[...(window.blockedUserIds||[]),id];toast('Usuario bloqueado.');}if(page==='people')renderPeople();}
+async function togglePostPin(id,value){if(!isAdmin())return;const
+{error}=await
+db.from('bridge_posts').update({is_pinned:value,pinned_at:value?new
+Date().toISOString():null,pinned_by:value?me.id:null}).eq('id',id);if(error)return
+toast(error.message);toast(value?'Publicación fijada':'Publicación
+desfijada');renderFeed();}
+async function toggleMessagePin(id,value){if(!isAdmin())return;const
+{error}=await
+db.from('bridge_messages').update({is_pinned:value,pinned_at:value?new
+Date().toISOString():null,pinned_by:value?me.id:null}).eq('id',id);if(error)return
+toast(error.message);if(activeChat)loadMessages(activeChat.id);}
+async function saveMessage(id){const {data,error:q}=await
+db.from('bridge_saved_messages').select('id').eq('user_id',https://www.google.com/url?q=http://me.id&source=gmail&ust=1797002506419000&sa=E).eq('message_id',id).maybeSingle();if(q)return
+toast(q.message);if(data)return toast('Ya está guardado.');const
+{error}=await db.from('bridge_saved_messages').insert({user_id:https://www.google.com/url?q=http://me.id&source=gmail&ust=1797002506419000&sa=E,message_id:id});if(error)return
+toast(error.message);toast('Mensaje guardado.');}
+async function toggleBlockUser(id){if(id===https://www.google.com/url?q=http://me.id&source=gmail&ust=1797002506419000&sa=E)return;const
+{data,error:q}=await
+db.from('bridge_user_blocks').select('id').eq('blocker_id',https://www.google.com/url?q=http://me.id&source=gmail&ust=1797002506419000&sa=E).eq('blocked_id',id).maybeSingle();if(q)return
+toast(q.message);if(data){const {error}=await
+db.from('bridge_user_blocks').delete().eq('id',https://www.google.com/url?q=http://data.id&source=gmail&ust=1797002506419000&sa=E);if(error)return
+toast(error.message);window.blockedUserIds=(window.blockedUserIds||[]).filter(x=>x!==id);toast('Usuario
+desbloqueado.');}else{const {error}=await
+db.from('bridge_user_blocks').insert({blocker_id:https://www.google.com/url?q=http://me.id&source=gmail&ust=1797002506419000&sa=E,blocked_id:id});if(error)return
+toast(error.message);window.blockedUserIds=[...(window.blockedUserIds||[]),id];toast('Usuario
+bloqueado.');}if(page==='people')renderPeople();}
 
-async function renderAdminAnnouncements(){if(!isAdmin())return go('feed');$('main').innerHTML=pageHeader('Avisos globales','Comunicaciones oficiales para la comunidad.')+`<div class="card"><input id="announcementTitle" class="field" placeholder="Título"><textarea id="announcementContent" class="field" placeholder="Contenido"></textarea><button class="btn" onclick="createAnnouncement()">Publicar aviso</button></div><div id="announcementList" class="card">Cargando...</div>`;const {data,error}=await db.from('bridge_announcements').select('*').order('created_at',{ascending:false}).limit(100);if(error)return $('announcementList').textContent=error.message;$('announcementList').innerHTML=(data||[]).map(a=>`<div class="user-row"><div class="grow"><b>${esc(a.title)}</b><p>${esc(a.content)}</p><small>${a.is_active?'Activo':'Inactivo'}</small></div><button class="btn small secondary" onclick="toggleAnnouncement('${a.id}',${!a.is_active})">${a.is_active?'Desactivar':'Activar'}</button><button class="btn small danger" onclick="deleteAnnouncement('${a.id}')">Eliminar</button></div>`).join('')||'No hay avisos.';}
-async function createAnnouncement(){const title=$('announcementTitle').value.trim(),content=$('announcementContent').value.trim();if(!title||!content)return toast('Completa ambos campos.');const {error}=await db.from('bridge_announcements').insert({created_by:me.id,title,content});if(error)return toast(error.message);renderAdminAnnouncements();}
-async function toggleAnnouncement(id,is_active){const {error}=await db.from('bridge_announcements').update({is_active,updated_at:new Date().toISOString()}).eq('id',id);if(error)return toast(error.message);renderAdminAnnouncements();}
-async function deleteAnnouncement(id){if(!confirm('¿Eliminar aviso?'))return;const {error}=await db.from('bridge_announcements').delete().eq('id',id);if(error)return toast(error.message);renderAdminAnnouncements();}
+async function renderAdminAnnouncements(){if(!isAdmin())return
+go('feed');$('main').innerHTML=pageHeader('Avisos globales','Comunicaciones
+oficiales para la comunidad.')+`<div class="card"><input
+id="announcementTitle" class="field" placeholder="Título"><textarea
+id="announcementContent" class="field"
+placeholder="Contenido"></textarea><button class="btn"
+onclick="createAnnouncement()">Publicar aviso</button></div><div
+id="announcementList" class="card">Cargando...</div>`;const
+{data,error}=await
+db.from('bridge_announcements').select('*').order('created_at',{ascending:false}).limit(100);if(error)return
+$('announcementList').textContent=error.message;$('announcementList').innerHTML=(data||[]).map(a=>`<div
+class="user-row"><div
+class="grow"><b>${esc(a.title)}</b><p>${esc(a.content)}</p><small>${a.is_active?'Activo':'Inactivo'}</small></div><button
+class="btn small secondary" onclick="toggleAnnouncement('${https://www.google.com/url?q=http://a.id&source=gmail&ust=1797002506419000&sa=E}',${!a.is_active})">${a.is_active?'Desactivar':'Activar'}</button><button
+class="btn small danger" onclick="deleteAnnouncement('${https://www.google.com/url?q=http://a.id&source=gmail&ust=1797002506419000&sa=E}')">Eliminar</button></div>`).join('')||'No
+hay avisos.';}
+async function createAnnouncement(){const
+title=$('announcementTitle').value.trim(),content=$('announcementContent').value.trim();if(!title||!content)return
+toast('Completa ambos campos.');const {error}=await
+db.from('bridge_announcements').insert({created_by:https://www.google.com/url?q=http://me.id&source=gmail&ust=1797002506419000&sa=E,title,content});if(error)return
+toast(error.message);renderAdminAnnouncements();}
+async function toggleAnnouncement(id,is_active){const {error}=await
+db.from('bridge_announcements').update({is_active,updated_at:new
+Date().toISOString()}).eq('id',id);if(error)return
+toast(error.message);renderAdminAnnouncements();}
+async function deleteAnnouncement(id){if(!confirm('¿Eliminar
+aviso?'))return;const {error}=await
+db.from('bridge_announcements').delete().eq('id',id);if(error)return
+toast(error.message);renderAdminAnnouncements();}
 
-async function renderMarket(){ $('main').innerHTML=pageHeader('Mercado Bridge','Productos, servicios y anuncios de la comunidad.')+`<div class="card"><h3>Publicar</h3><input id="marketTitle" class="field" placeholder="Título"><textarea id="marketDescription" class="field" placeholder="Descripción"></textarea><div class="row"><select id="marketType" class="field"><option value="product">Producto</option><option value="service">Servicio</option><option value="ad">Anuncio</option></select><input id="marketPrice" class="field" type="number" min="0" step="0.01" placeholder="Precio"></div><div class="row"><select id="marketCurrency" class="field"><option>USD</option><option>EUR</option><option>CUP</option><option>RUB</option></select><input id="marketContact" class="field" placeholder="Contacto"></div><button class="btn" onclick="createMarketListing()">Publicar en el mercado</button></div><div id="marketList">Cargando...</div>`;const {data,error}=await db.from('bridge_marketplace').select('*').eq('status','active').order('created_at',{ascending:false}).limit(100);if(error)return $('marketList').textContent=error.message;const marketRows=data||[];const marketProfiles=await fetchProfilesByIds(marketRows.map(x=>x.user_id));marketRows.forEach(x=>x.bridge_profiles=marketProfiles.map.get(x.user_id)||{});$('marketList').innerHTML=marketRows.map(x=>`<div class="card"><b>${esc(x.title)}</b><p>${esc(x.description)}</p><strong>${x.price===null?'Consultar':esc(x.price)+' '+esc(x.currency)}</strong><div class="muted smalltext">${esc(x.bridge_profiles?.display_name||x.bridge_profiles?.username||'Usuario')} · ${dateText(x.created_at)}</div>${x.contact_info?`<p>Contacto: ${esc(x.contact_info)}</p>`:''}${x.user_id===me.id||isAdmin()?`<button class="btn small secondary" onclick="pauseMarketListing('${x.id}')">Pausar anuncio</button>`:''}</div>`).join('')||'No hay anuncios activos.';}
-async function createMarketListing(){const title=$('marketTitle').value.trim(),description=$('marketDescription').value.trim(),raw=$('marketPrice').value,price=raw===''?null:Number(raw);if(!title||!description)return toast('Completa título y descripción.');if(price!==null&&(!Number.isFinite(price)||price<0))return toast('Precio no válido.');const {error}=await db.from('bridge_marketplace').insert({user_id:me.id,listing_type:$('marketType').value,title,description,price,currency:$('marketCurrency').value,contact_info:$('marketContact').value.trim()||null});if(error)return toast(error.message);toast('Publicado.');renderMarket();}
-async function pauseMarketListing(id){const {error}=await db.from('bridge_marketplace').update({status:'paused',updated_at:new Date().toISOString()}).eq('id',id);if(error)return toast(error.message);renderMarket();}
+async function renderMarket(){ $('main').innerHTML=pageHeader('Mercado
+Bridge','Productos, servicios y anuncios de la comunidad.')+`<div
+class="card"><h3>Publicar</h3><input id="marketTitle" class="field"
+placeholder="Título"><textarea id="marketDescription" class="field"
+placeholder="Descripción"></textarea><div class="row"><select
+id="marketType" class="field"><option
+value="product">Producto</option><option
+value="service">Servicio</option><option
+value="ad">Anuncio</option></select><input id="marketPrice" class="field"
+type="number" min="0" step="0.01" placeholder="Precio"></div><div
+class="row"><select id="marketCurrency"
+class="field"><option>USD</option><option>EUR</option><option>CUP</option><option>RUB</option></select><input
+id="marketContact" class="field" placeholder="Contacto"></div><button
+class="btn" onclick="createMarketListing()">Publicar en el
+mercado</button></div><div id="marketList">Cargando...</div>`;const
+{data,error}=await
+db.from('bridge_marketplace').select('*').eq('status','active').order('created_at',{ascending:false}).limit(100);if(error)return
+$('marketList').textContent=error.message;const marketRows=data||[];const
+marketProfiles=await
+fetchProfilesByIds(marketRows.map(x=>x.user_id));marketRows.forEach(x=>x.bridge_profiles=marketProfiles.map.get(x.user_id)||{});$('marketList').innerHTML=marketRows.map(x=>`<div
+class="card"><b>${esc(x.title)}</b><p>${esc(x.description)}</p><strong>${x.price===null?'Consultar':esc(x.price)+'
+'+esc(x.currency)}</strong><div class="muted
+smalltext">${esc(x.bridge_profiles?.display_name||x.bridge_profiles?.username||'Usuario')}
+· ${dateText(x.created_at)}</div>${x.contact_info?`<p>Contacto:
+${esc(x.contact_info)}</p>`:''}${x.user_id===https://www.google.com/url?q=http://me.id&source=gmail&ust=1797002506419000&sa=E||isAdmin()?`<button
+class="btn small secondary" onclick="pauseMarketListing('${https://www.google.com/url?q=http://x.id&source=gmail&ust=1797002506419000&sa=E}')">Pausar
+anuncio</button>`:''}</div>`).join('')||'No hay anuncios activos.';}
+async function createMarketListing(){const
+title=$('marketTitle').value.trim(),description=$('marketDescription').value.trim(),raw=$('marketPrice').value,price=raw===''?null:Number(raw);if(!title||!description)return
+toast('Completa título y
+descripción.');if(price!==null&&(!Number.isFinite(price)||price<0))return
+toast('Precio no válido.');const {error}=await
+db.from('bridge_marketplace').insert({user_id:https://www.google.com/url?q=http://me.id&source=gmail&ust=1797002506419000&sa=E,listing_type:$('marketType').value,title,description,price,currency:$('marketCurrency').value,contact_info:$('marketContact').value.trim()||null});if(error)return
+toast(error.message);toast('Publicado.');renderMarket();}
+async function pauseMarketListing(id){const {error}=await
+db.from('bridge_marketplace').update({status:'paused',updated_at:new
+Date().toISOString()}).eq('id',id);if(error)return
+toast(error.message);renderMarket();}
 
-async function loadUserSettings(){const {data,error}=await db.from('bridge_user_settings').select('*').eq('user_id',me.id).maybeSingle();if(error){console.warn(error.message);return null;}return data;}
-function applyUserSettings(x){if(!x)return;document.documentElement.style.setProperty('--gold',x.accent_color||'#e8c477');document.documentElement.dataset.theme=x.theme||'dark';document.body.style.color=x.theme==='light'?'#21182a':'var(--text)';document.body.style.backgroundColor=x.theme==='light'?'#f4f1fa':'#0c0a14';document.body.style.fontSize=x.font_size==='large'?'17px':x.font_size==='small'?'14px':'16px';document.body.classList.toggle('compact-mode',!!x.compact_mode);if(x.background_url)document.body.style.backgroundImage=`linear-gradient(#0c0a14cc,#0c0a14cc),url("${String(x.background_url).replace(/["\\]/g,'')}")`;else document.body.style.backgroundImage='none';}
-async function renderSettings(){const cfg=await loadUserSettings();$('main').innerHTML=pageHeader('Configuración','Apariencia, preferencias y privacidad.')+`<div class="card"><h3>Personalización</h3><label>Tema</label><select id="settingTheme" class="field"><option value="dark">Oscuro</option><option value="light">Claro</option></select><label>Color de acento</label><input id="settingAccent" type="color" class="field" value="#e8c477"><label>Imagen de fondo (URL)</label><input id="settingBackground" class="field" placeholder="https://..."><label>Tamaño de texto</label><select id="settingFont" class="field"><option value="small">Pequeño</option><option value="medium">Mediano</option><option value="large">Grande</option></select><label><input id="settingCompact" type="checkbox"> Modo compacto</label><p><button class="btn" onclick="saveUserSettings()">Guardar</button></p></div><div class="card"><h3>Cuenta</h3><p class="muted">@${esc(me.username)}</p><button class="btn secondary" onclick="logout()">Cerrar sesión</button></div>`;if(cfg){$('settingTheme').value=cfg.theme||'dark';$('settingAccent').value=cfg.accent_color||'#e8c477';$('settingBackground').value=cfg.background_url||'';$('settingFont').value=cfg.font_size||'medium';$('settingCompact').checked=!!cfg.compact_mode;applyUserSettings(cfg);}}
-async function saveUserSettings(){const theme=$('settingTheme').value,accent_color=$('settingAccent').value,background_url=$('settingBackground').value.trim()||null,font_size=$('settingFont').value,compact_mode=$('settingCompact').checked;const {error}=await db.from('bridge_user_settings').upsert({user_id:me.id,theme,accent_color,background_url,font_size,compact_mode,updated_at:new Date().toISOString()},{onConflict:'user_id'});if(error)return toast(error.message);applyUserSettings({theme,accent_color,background_url,font_size,compact_mode});toast('Preferencias guardadas.');}
-async function loadAdminActivityStats(){if(!isAdmin())return;const {data,error}=await db.rpc('bridge_admin_activity_stats');if(error){console.warn(error.message);return;}const box=$('adminActivityStats');if(box)box.innerHTML=(data||[]).map(x=>`<div class="stat"><strong>${esc(x.metric_value)}</strong><span class="muted smalltext">${esc(x.metric.replaceAll('_',' '))}</span></div>`).join('');}
+async function loadUserSettings(){const {data,error}=await
+db.from('bridge_user_settings').select('*').eq('user_id',https://www.google.com/url?q=http://me.id&source=gmail&ust=1797002506419000&sa=E).maybeSingle();if(error){console.warn(error.message);return
+null;}return data;}
+function
+applyUserSettings(x){if(!x)return;document.documentElement.style.setProperty('--gold',x.accent_color||'#e8c477');document.documentElement.dataset.theme=x.theme||'dark';document.body.style.color=x.theme==='light'?'#21182a':'var(--text)';document.body.style.backgroundColor=x.theme==='light'?'#f4f1fa':'#0c0a14';document.body.style.fontSize=x.font_size==='large'?'17px':x.font_size==='small'?'14px':'16px';document.body.classList.toggle('compact-mode',!!x.compact_mode);if(x.background_url)document.body.style.backgroundImage=`linear-gradient(#0c0a14cc,#0c0a14cc),url("${String(x.background_url).replace(/["\\]/g,'')}")`;else
+document.body.style.backgroundImage='none';}
+async function renderSettings(){const cfg=await
+loadUserSettings();$('main').innerHTML=pageHeader('Configuración','Apariencia,
+preferencias y privacidad.')+`<div
+class="card"><h3>Personalización</h3><label>Tema</label><select
+id="settingTheme" class="field"><option value="dark">Oscuro</option><option
+value="light">Claro</option></select><label>Color de acento</label><input
+id="settingAccent" type="color" class="field" value="#e8c477"><label>Imagen
+de fondo (URL)</label><input id="settingBackground" class="field"
+placeholder="https://..."><label>Tamaño de texto</label><select
+id="settingFont" class="field"><option
+value="small">Pequeño</option><option
+value="medium">Mediano</option><option
+value="large">Grande</option></select><label><input id="settingCompact"
+type="checkbox"> Modo compacto</label><p><button class="btn"
+onclick="saveUserSettings()">Guardar</button></p></div><div
+class="card"><h3>Cuenta</h3><p
+class="muted">@${esc(me.username)}</p><button class="btn secondary"
+onclick="logout()">Cerrar
+sesión</button></div>`;if(cfg){$('settingTheme').value=cfg.theme||'dark';$('settingAccent').value=cfg.accent_color||'#e8c477';$('settingBackground').value=cfg.background_url||'';$('settingFont').value=cfg.font_size||'medium';$('settingCompact').checked=!!cfg.compact_mode;applyUserSettings(cfg);}}
+async function saveUserSettings(){const
+theme=$('settingTheme').value,accent_color=$('settingAccent').value,background_url=$('settingBackground').value.trim()||null,font_size=$('settingFont').value,compact_mode=$('settingCompact').checked;const
+{error}=await db.from('bridge_user_settings').upsert({user_id:https://www.google.com/url?q=http://me.id&source=gmail&ust=1797002506419000&sa=E,theme,accent_color,background_url,font_size,compact_mode,updated_at:new
+Date().toISOString()},{onConflict:'user_id'});if(error)return
+toast(error.message);applyUserSettings({theme,accent_color,background_url,font_size,compact_mode});toast('Preferencias
+guardadas.');}
+async function loadAdminActivityStats(){if(!isAdmin())return;const
+{data,error}=await
+db.rpc('bridge_admin_activity_stats');if(error){console.warn(error.message);return;}const
+box=$('adminActivityStats');if(box)box.innerHTML=(data||[]).map(x=>`<div
+class="stat"><strong>${esc(x.metric_value)}</strong><span class="muted
+smalltext">${esc(x.metric.replaceAll('_',' '))}</span></div>`).join('');}
 
 /* INICIALIZACIÓN SEGURA Y CORREGIDA */
 function initializeBridge(){
 
- /* PRIMERO: conectar los formularios.
-    Esto ocurre ANTES de comprobar Supabase.
-    Así nunca se permite el envío HTML nativo ni la recarga involuntaria. */
+/* PRIMERO: conectar los formularios.
+Esto ocurre ANTES de comprobar Supabase.
+Así nunca se permite el envío HTML nativo ni la recarga involuntaria. */
 
- const loginForm=$("loginFormElement");
- const registerForm=$("registerFormElement");
+const loginForm=$("loginFormElement");
+const registerForm=$("registerFormElement");
 
- if(loginForm){
-  loginForm.addEventListener("submit",handleLoginSubmit);
- }
- if(registerForm){
-  registerForm.addEventListener("submit",handleRegisterSubmit);
- }
+if(loginForm){
+loginForm.addEventListener("submit",handleLoginSubmit);
+}
+if(registerForm){
+registerForm.addEventListener("submit",handleRegisterSubmit);
+}
 
- /* SEGUNDO: comprobar que la biblioteca de Supabase está disponible. */
- if(!window.supabase?.createClient){
-  setError("No se pudo cargar Supabase. Comprueba Internet y vuelve a intentarlo.");
-  return;
- }
+/* SEGUNDO: comprobar que la biblioteca de Supabase está disponible. */
+if(!window.supabase?.createClient){
+setError("No se pudo cargar Supabase. Comprueba Internet y vuelve a
+intentarlo.");
+return;
+}
 
- /* TERCERO: crear el cliente de Supabase. */
- try{
-  db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{
-   auth:{
-    persistSession:true,
-    autoRefreshToken:true,
-    detectSessionInUrl:true,
-    storage:window.localStorage
-   }
-  });
- }catch(error){
-  console.error("No se pudo inicializar Supabase:",error);
-  setError("No se pudo iniciar el servicio de autenticación: "+friendlyAuthError(error));
-  return;
- }
+/* TERCERO: crear el cliente de Supabase. */
+try{
+db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{
+auth:{
+persistSession:true,
+autoRefreshToken:true,
+detectSessionInUrl:true,
+storage:window.localStorage
+}
+});
+}catch(error){
+console.error("No se pudo inicializar Supabase:",error);
+setError("No se pudo iniciar el servicio de autenticación:
+"+friendlyAuthError(error));
+return;
+}
 
- /* CUARTO: escuchar los cambios de sesión.
-    El inicio de sesión manual ejecuta boot() directamente.
-    Evitamos lanzar un segundo boot simultáneo desde este evento. */
+/* CUARTO: escuchar los cambios de sesión.
+El inicio de sesión manual ejecuta boot() directamente.
+Evitamos lanzar un segundo boot simultáneo desde este evento. */
 
- db.auth.onAuthStateChange((event,newSession)=>{
-  session=newSession;
+db.auth.onAuthStateChange((event,newSession)=>{
+session=newSession;
 
-  if(event==="SIGNED_OUT"){
-   me=null;
-   activeChat=null;
-   currentMessages=[];
-   currentChats=[];
-   chatLoadToken++;
-   $("app").classList.add("hidden");
-   $("authScreen").classList.remove("hidden");
-  }
- });
+if(event==="SIGNED_OUT"){
+me=null;
+activeChat=null;
+currentMessages=[];
+currentChats=[];
+chatLoadToken++;
+$("app").classList.add("hidden");
+$("authScreen").classList.remove("hidden");
+}
+});
 
- /* QUINTO: recuperar la sesión persistente. */
- db.auth.getSession().then(({data,error})=>{
-  if(error)throw error;
-  session=data.session;
-  if(session)boot();
- }).catch(error=>{
-  console.error("Error recuperando sesión:",error);
-  setError("No se pudo recuperar la sesión: "+friendlyAuthError(error));
- });
+/* QUINTO: recuperar la sesión persistente. */
+db.auth.getSession().then(({data,error})=>{
+if(error)throw error;
+session=data.session;
+if(session)boot();
+}).catch(error=>{
+console.error("Error recuperando sesión:",error);
+setError("No se pudo recuperar la sesión: "+friendlyAuthError(error));
+});
 }
 
 /* ARRANQUE */
 if(document.readyState==="loading"){
- document.addEventListener("DOMContentLoaded",initializeBridge);
+document.addEventListener("DOMContentLoaded",initializeBridge);
 }else{
- initializeBridge();
+initializeBridge();
 }
 </script>
 </body>
