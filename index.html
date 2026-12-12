@@ -2,596 +2,753 @@
 <html lang="es">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <title>Bridge Chat</title>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
-:root{--bg:#0e1621;--bg2:#17212b;--bg3:#22313f;--txt:#eef3f7;--mut:#8aa0b0;--acc:#4fc3f7;--acc2:#1f8fe0;--me:#2b5278;--ok:#3ddc84;--bad:#ff5c5c;--borde:#2a3a48}
-body.claro{--bg:#eef2f6;--bg2:#ffffff;--bg3:#dde6ee;--txt:#17212b;--mut:#5d7180;--acc:#1f8fe0;--acc2:#0f6fbe;--me:#cfe8ff;--borde:#d3dde5}
-*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
-body{background:var(--bg);color:var(--txt);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;height:100vh;overflow:hidden}
-.ic svg{width:22px;height:22px;display:block}
-.ic-sm svg{width:17px;height:17px;display:block}
-button{font:inherit;border:none;background:none;color:inherit;cursor:pointer}
-input,textarea{font:inherit;color:var(--txt);background:var(--bg3);border:1px solid var(--borde);border-radius:12px;padding:13px 15px;width:100%;outline:none}
-input:focus,textarea:focus{border-color:var(--acc)}
-/* ---- PANTALLA DE ACCESO ---- */
-#auth{position:fixed;inset:0;display:flex;flex-direction:column;justify-content:center;align-items:center;padding:28px;background:linear-gradient(160deg,#0e1621 0%,#132537 60%,#0e1621 100%);z-index:50}
-body.claro #auth{background:linear-gradient(160deg,#eef2f6,#dcebf8 60%,#eef2f6)}
-.logo{display:flex;align-items:center;gap:12px;margin-bottom:10px}
-.logo svg{width:52px;height:52px}
-.logo h1{font-size:30px;font-weight:800;letter-spacing:.5px}
-.tag{color:var(--mut);margin-bottom:26px;text-align:center}
-#auth .caja{width:100%;max-width:380px;display:flex;flex-direction:column;gap:12px}
-.btn{background:linear-gradient(135deg,var(--acc2),var(--acc));color:#fff;border-radius:14px;padding:14px;font-weight:700;font-size:16px;box-shadow:0 6px 18px rgba(31,143,224,.35);display:flex;align-items:center;justify-content:center;gap:9px}
-.btn.sec{background:var(--bg3);color:var(--txt);box-shadow:none;border:1px solid var(--borde)}
-.btn:active{transform:scale(.98)}
-#aviso{max-width:380px;margin-top:14px;background:rgba(255,92,92,.14);border:1px solid var(--bad);color:#ffb3b3;border-radius:12px;padding:11px 14px;font-size:13.5px;display:none;white-space:pre-wrap}
-#infoBox{max-width:380px;margin-top:10px;background:rgba(79,195,247,.12);border:1px solid var(--acc);color:#bfe6fb;border-radius:12px;padding:11px 14px;font-size:13.5px;display:none;white-space:pre-wrap}
-/* ---- APP ---- */
-#app{display:none;height:100vh;flex-direction:column}
-header.top{background:var(--bg2);border-bottom:1px solid var(--borde);padding:12px 14px;display:flex;align-items:center;gap:12px;z-index:5}
-header.top .tt{flex:1;font-weight:800;font-size:17px}
-header.top .sub{font-size:11px;color:var(--ok);display:block;font-weight:400}
-#main{flex:1;overflow-y:auto;padding:12px}
-/* salas */
-.sala{display:flex;align-items:center;gap:13px;background:var(--bg2);border:1px solid var(--borde);border-radius:16px;padding:13px 15px;margin-bottom:10px}
-.sala .av{width:48px;height:48px;border-radius:14px;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:18px;color:#fff;flex-shrink:0}
-.sala .info{flex:1;min-width:0}
-.sala .info b{display:block;font-size:15.5px}
-.sala .info span{font-size:12.5px;color:var(--mut)}
-.fab{position:fixed;right:18px;bottom:86px;width:56px;height:56px;border-radius:50%;background:linear-gradient(135deg,var(--acc2),var(--acc));color:#fff;display:flex;align-items:center;justify-content:center;box-shadow:0 8px 22px rgba(31,143,224,.5);z-index:6}
-/* chat */
-#chatView{display:none;flex-direction:column;height:100vh}
-#msgs{flex:1;overflow-y:auto;padding:12px;display:flex;flex-direction:column;gap:8px}
-.burb{max-width:82%;border-radius:16px;padding:9px 12px;background:var(--bg3);border:1px solid var(--borde);word-wrap:break-word;position:relative;animation:ap .18s ease}
-.burb.propio{align-self:flex-end;background:var(--me);border-color:transparent}
-@keyframes ap{from{opacity:0;transform:translateY(6px)}to{opacity:1}}
-.burb .quien{font-size:11.5px;color:var(--acc);font-weight:700;margin-bottom:3px}
-.burb .cita{border-left:3px solid var(--acc);background:rgba(0,0,0,.18);border-radius:6px;padding:5px 8px;font-size:12px;color:var(--mut);margin-bottom:5px}
-.burb .cita b{display:block;color:var(--acc);font-size:11.5px}
-.burb img{max-width:100%;border-radius:10px;margin-top:4px}
-.burb .mini{font-size:10.5px;color:var(--mut);text-align:right;margin-top:3px}
-.reacs{display:flex;gap:4px;margin-top:4px;flex-wrap:wrap}
-.reacs span{background:var(--bg2);border-radius:10px;padding:1px 7px;font-size:13px;cursor:pointer}
-.sistem{text-align:center;color:var(--mut);font-size:12px;margin:4px 0}
-/* composer */
-.compo{background:var(--bg2);border-top:1px solid var(--borde);padding:8px 10px;display:flex;align-items:flex-end;gap:6px}
-.compo textarea{flex:1;resize:none;max-height:110px;border-radius:20px;padding:10px 15px;min-height:42px}
-.iconoBtn{width:42px;height:42px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:var(--mut);flex-shrink:0}
-.iconoBtn:active{background:var(--bg3)}
-#enviar{background:linear-gradient(135deg,var(--acc2),var(--acc));color:#fff}
-/* nav inferior */
-nav.bottom{background:var(--bg2);border-top:1px solid var(--borde);display:flex;padding:6px 4px calc(6px + env(safe-area-inset-bottom))}
-nav.bottom button{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px 0;color:var(--mut);font-size:10.5px;border-radius:12px}
-nav.bottom button.act{color:var(--acc)}
-/* menu lateral */
-#drawer{position:fixed;inset:0;z-index:20;display:none}
-#drawer .fondo{position:absolute;inset:0;background:rgba(0,0,0,.55)}
-#drawer .panel{position:absolute;left:0;top:0;bottom:0;width:78%;max-width:320px;background:var(--bg2);padding:18px;display:flex;flex-direction:column;gap:4px;animation:desl .2s ease;border-right:1px solid var(--borde)}
-@keyframes desl{from{transform:translateX(-100%)}to{transform:translateX(0)}}
-#drawer .panel .cab{display:flex;align-items:center;gap:12px;padding:10px 6px 18px;border-bottom:1px solid var(--borde);margin-bottom:10px}
-#drawer .panel .av2{width:50px;height:50px;border-radius:50%;background:linear-gradient(135deg,var(--acc2),var(--acc));display:flex;align-items:center;justify-content:center;font-weight:800;font-size:20px;color:#fff}
-.mItem{display:flex;align-items:center;gap:14px;padding:13px 10px;border-radius:12px;font-size:15px}
-.mItem:active{background:var(--bg3)}
-/* historias */
-.hRing{width:64px;height:64px;border-radius:50%;padding:3px;background:conic-gradient(var(--acc),#a86ef7,var(--acc));margin:0 auto}
-.hRing .dentro{width:100%;height:100%;border-radius:50%;background:var(--bg3);display:flex;align-items:center;justify-content:center;font-weight:800;color:#fff;border:3px solid var(--bg)}
-#visor{position:fixed;inset:0;background:#000;z-index:40;display:none;flex-direction:column;justify-content:center}
-#visor .barras{position:absolute;top:10px;left:10px;right:10px;display:flex;gap:5px}
-#visor .barras div{flex:1;height:3px;background:rgba(255,255,255,.3);border-radius:2px;overflow:hidden}
-#visor .barras div i{display:block;height:100%;background:#fff;width:0}
-#visor .contenido{text-align:center;padding:20px;color:#fff}
-#visor .contenido p{font-size:22px;font-weight:600;margin-bottom:14px}
-/* modales */
-.modal{position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:30;display:none;align-items:flex-end;justify-content:center}
-.modal .tarjeta{background:var(--bg2);width:100%;max-width:460px;border-radius:22px 22px 0 0;padding:18px 16px calc(18px + env(safe-area-inset-bottom));max-height:78vh;overflow-y:auto}
-.modal.centrado{align-items:center;padding:20px}
-.modal.centrado .tarjeta{border-radius:22px}
-.modal h3{font-size:17px;margin-bottom:12px;display:flex;align-items:center;gap:9px}
-.aItem{display:flex;align-items:center;gap:14px;padding:13px 8px;border-radius:12px;font-size:15px;width:100%;text-align:left}
-.aItem:active{background:var(--bg3)}
-.aItem.rojo{color:var(--bad)}
-.filaUsr{display:flex;align-items:center;gap:11px;padding:11px 6px;border-bottom:1px solid var(--borde)}
-.filaUsr .datos{flex:1;min-width:0}
-.filaUsr .datos b{display:block;font-size:14.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.filaUsr .datos span{font-size:11.5px;color:var(--mut)}
-.chips{display:flex;gap:6px}
-.chips button{background:var(--bg3);border-radius:10px;padding:7px 10px;font-size:12px}
-.chips button.act{background:var(--acc2);color:#fff}
-.chips button.rojo{color:var(--bad)}
-/* toast */
-#toast{position:fixed;left:50%;bottom:100px;transform:translateX(-50%);background:var(--bg3);border:1px solid var(--borde);color:var(--txt);padding:11px 18px;border-radius:14px;font-size:13.5px;z-index:60;display:none;max-width:88%;text-align:center;white-space:pre-wrap}
-.stickGrid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
-.stickGrid button{font-size:34px;padding:10px;border-radius:14px;background:var(--bg3)}
-.historiasFila{display:flex;gap:14px;overflow-x:auto;padding:6px 2px 14px}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+:root{--bg1:#0f0c29;--bg2:#302b63;--bg3:#24243e;--panel:rgba(255,255,255,.06);--panel2:rgba(255,255,255,.10);--borde:rgba(255,255,255,.10);--texto:#eef0ff;--texto2:#a9adcf;--acento1:#7c4dff;--acento2:#448aff;--burbuja:linear-gradient(135deg,#7c4dff,#448aff);--mia:linear-gradient(135deg,#7c4dff,#448aff)}
+body.claro{--panel:rgba(255,255,255,.75);--panel2:rgba(255,255,255,.9);--borde:rgba(20,20,60,.10);--texto:#1d2040;--texto2:#5a5e85;--bg1:#e8eaff;--bg2:#f4f1ff;--bg3:#dfe4ff}
+body{font-family:'Segoe UI',system-ui,-apple-system,sans-serif;background:linear-gradient(135deg,var(--bg1),var(--bg2),var(--bg3));color:var(--texto);height:100vh;overflow:hidden;transition:background .4s}
+.cristal{background:var(--panel);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid var(--borde)}
+.pantalla{position:fixed;inset:0;display:none;align-items:center;justify-content:center;padding:20px;overflow:auto}
+.pantalla.activa{display:flex}
+.tarjeta{width:100%;max-width:400px;padding:34px 28px;border-radius:24px;animation:aparecer .45s cubic-bezier(.2,.8,.2,1)}
+@keyframes aparecer{from{opacity:0;transform:translateY(24px) scale(.97)}to{opacity:1;transform:none}}
+.logo{width:72px;height:72px;border-radius:22px;margin:0 auto 16px;background:linear-gradient(135deg,#7c4dff,#448aff);display:flex;align-items:center;justify-content:center;box-shadow:0 12px 34px rgba(124,77,255,.45)}
+.logo svg{width:38px;height:38px;fill:#fff}
+h1{font-size:24px;text-align:center;margin-bottom:4px;font-weight:700}
+.sub{text-align:center;color:var(--texto2);font-size:14px;margin-bottom:22px}
+input[type=text],input[type=email],input[type=password],select,textarea{width:100%;padding:13px 16px;border-radius:14px;border:1px solid var(--borde);background:var(--panel2);color:var(--texto);font-size:15px;outline:none;margin-bottom:12px;transition:border .2s}
+input:focus{border-color:var(--acento1)}
+.boton{width:100%;padding:14px;border:none;border-radius:14px;background:var(--mia);color:#fff;font-size:16px;font-weight:600;cursor:pointer;transition:transform .15s,box-shadow .2s;box-shadow:0 8px 22px rgba(124,77,255,.35)}
+.boton:active{transform:scale(.97)}
+.boton.sec{background:var(--panel2);color:var(--texto);box-shadow:none;border:1px solid var(--borde)}
+.enlace{text-align:center;margin-top:16px;color:var(--acento2);cursor:pointer;font-size:14px}
+.error-caja{display:none;background:rgba(255,60,80,.14);border:1px solid rgba(255,60,80,.4);color:#ff8fa0;padding:12px 14px;border-radius:12px;font-size:13px;margin-bottom:14px;word-break:break-word}
+.info-caja{display:none;background:rgba(68,138,255,.14);border:1px solid rgba(68,138,255,.4);color:#9cc4ff;padding:12px 14px;border-radius:12px;font-size:13px;margin-bottom:14px;word-break:break-word}
+#app{position:fixed;inset:0;display:none;grid-template-columns:340px 1fr}
+#app.activa{display:grid}
+@media(max-width:760px){#app{grid-template-columns:1fr}.lista-panel{display:none}#app.en-chat .lista-panel{display:none}#app.en-chat .zona-chat{display:flex}}
+.lista-panel{display:flex;flex-direction:column;border-right:1px solid var(--borde);background:var(--panel)}
+@media(max-width:760px){.lista-panel{background:none}}
+.cabecera-panel{padding:16px 16px 10px;display:flex;align-items:center;gap:12px}
+.avatar{width:44px;height:44px;border-radius:50%;background:linear-gradient(135deg,#7c4dff,#448aff);display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;font-size:17px;flex-shrink:0;overflow:hidden}
+.avatar img{width:100%;height:100%;object-fit:cover}
+.nombre-usuario{flex:1;min-width:0}
+.nombre-usuario b{display:block;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nombre-usuario span{font-size:12px;color:var(--texto2)}
+.icono-btn{width:40px;height:40px;border-radius:12px;border:1px solid var(--borde);background:var(--panel2);cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:transform .15s}
+.icono-btn:active{transform:scale(.92)}
+.icono-btn svg{width:20px;height:20px;fill:var(--texto)}
+.historias-fila{display:flex;gap:12px;overflow-x:auto;padding:10px 16px;scrollbar-width:none}
+.historias-fila::-webkit-scrollbar{display:none}
+.historia{display:flex;flex-direction:column;align-items:center;gap:4px;cursor:pointer;flex-shrink:0}
+.anillo{width:58px;height:58px;border-radius:50%;padding:3px;background:linear-gradient(135deg,#ff9a44,#ff2d78,#a445ff)}
+.anillo.visto{background:var(--borde)}
+.anillo .avatar{width:100%;height:100%}
+.historia span{font-size:11px;color:var(--texto2);max-width:64px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.buscador{margin:4px 14px}
+.buscador input{margin:0;padding:11px 40px 11px 14px;border-radius:12px;background:var(--panel2)}
+.busqueda-caja{position:relative}
+.busqueda-caja svg{position:absolute;right:12px;top:50%;transform:translateY(-50%);width:18px;height:18px;fill:var(--texto2)}
+.lista-salas{flex:1;overflow-y:auto;padding:6px}
+.sala-item{display:flex;align-items:center;gap:12px;padding:11px 12px;border-radius:14px;cursor:pointer;transition:background .2s;animation:aparecer .3s}
+.sala-item:hover{background:var(--panel2)}
+.sala-item.activa{background:linear-gradient(135deg,rgba(124,77,255,.25),rgba(68,138,255,.25))}
+.sala-info{flex:1;min-width:0}
+.sala-info b{display:block;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sala-info span{font-size:12.5px;color:var(--texto2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
+.zona-chat{display:flex;flex-direction:column;min-width:0}
+.cabecera-chat{display:flex;align-items:center;gap:12px;padding:10px 14px;border-bottom:1px solid var(--borde)}
+.btn-atras{width:38px;height:38px;border-radius:50%;border:1px solid var(--borde);background:var(--panel2);cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.btn-atras svg{width:20px;height:20px;fill:var(--texto)}
+.zona-mensajes{flex:1;overflow-y:auto;padding:16px 14px;display:flex;flex-direction:column;gap:8px}
+.fila-msj{display:flex;gap:8px;max-width:82%;animation:aparecer .25s}
+.fila-msj.mia{align-self:flex-end;flex-direction:row-reverse}
+.burbuja{padding:9px 13px;border-radius:18px;background:var(--panel2);border:1px solid var(--borde);font-size:14.5px;line-height:1.45;word-break:break-word;position:relative}
+.fila-msj.mia .burbuja{background:var(--mia);color:#fff;border:none;border-bottom-right-radius:6px}
+.fila-msj.ajena .burbuja{border-bottom-left-radius:6px}
+.burbuja .quien{font-size:12px;font-weight:700;color:#ffd98a;margin-bottom:2px}
+.burbuja .hora{font-size:10.5px;opacity:.65;text-align:right;margin-top:3px;display:flex;align-items:center;gap:4px;justify-content:flex-end}
+.burbuja img.foto-msj{max-width:240px;border-radius:12px;display:block;margin:4px 0}
+.burbuja a{color:inherit}
+.respuesta-caja{border-left:3px solid #ffd98a;background:rgba(255,255,255,.10);padding:5px 9px;border-radius:8px;font-size:12.5px;margin-bottom:5px;cursor:pointer}
+.respuesta-caja b{display:block;font-size:11.5px}
+.reacciones-fila{display:flex;gap:4px;margin-top:5px;flex-wrap:wrap}
+.reaccion{font-size:12.5px;background:rgba(255,255,255,.14);border-radius:10px;padding:2px 8px;cursor:pointer}
+.fila-msj.mia .reaccion{background:rgba(0,0,0,.18)}
+.reproductor-voz{display:flex;align-items:center;gap:8px}
+.reproductor-voz audio{height:34px;max-width:180px}
+.rejilla-stickers{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;padding:10px}
+.sticker{font-size:38px;text-align:center;padding:8px;border-radius:14px;cursor:pointer;transition:transform .15s;background:var(--panel2)}
+.sticker:active{transform:scale(1.25)}
+.barra-escribir{display:flex;align-items:flex-end;gap:8px;padding:10px 12px;border-top:1px solid var(--borde)}
+.entrada{flex:1;max-height:120px;overflow-y:auto;padding:12px 14px;border-radius:20px;border:1px solid var(--borde);background:var(--panel2);color:var(--texto);font-size:15px;outline:none;line-height:1.4}
+.barra-escribir .icono-btn{width:44px;height:44px;border-radius:50%}
+.barra-escribir .enviar{background:var(--mia);border:none;box-shadow:0 6px 16px rgba(124,77,255,.4)}
+.barra-escribir .enviar svg{fill:#fff}
+.menu-adjs{display:flex;gap:6px;padding:0 12px 8px;flex-wrap:wrap}
+.menu-adjs .icono-btn{width:42px;height:42px;border-radius:14px}
+.modal-fondo{position:fixed;inset:0;background:rgba(5,5,20,.6);backdrop-filter:blur(4px);display:none;align-items:flex-end;justify-content:center;z-index:60;padding:14px}
+.modal-fondo.activo{display:flex}
+.modal{width:100%;max-width:420px;border-radius:22px;padding:8px 6px 10px;background:var(--panel2);backdrop-filter:blur(20px);border:1px solid var(--borde);animation:subir .3s cubic-bezier(.2,.8,.2,1)}
+@keyframes subir{from{transform:translateY(40px);opacity:0}to{transform:none;opacity:1}}
+.modal .item{display:flex;align-items:center;gap:12px;padding:13px 16px;border-radius:14px;cursor:pointer;font-size:15px}
+.modal .item:active{background:var(--panel2)}
+.modal .item svg{width:20px;height:20px;fill:var(--texto)}
+.modal .item.rojo{color:#ff8fa0}
+.modal .item.rojo svg{fill:#ff8fa0}
+.modal-centro{position:fixed;inset:0;background:rgba(5,5,20,.65);backdrop-filter:blur(6px);display:none;align-items:center;justify-content:center;z-index:70;padding:18px}
+.modal-centro.activo{display:flex}
+.modal-caja{width:100%;max-width:380px;border-radius:20px;padding:24px 20px;background:var(--panel2);backdrop-filter:blur(20px);border:1px solid var(--borde);max-height:82vh;overflow-y:auto}
+.modal-caja h3{margin-bottom:14px;font-size:18px}
+.gaveta{position:fixed;top:0;left:0;bottom:0;width:290px;max-width:84%;z-index:80;transform:translateX(-105%);transition:transform .3s cubic-bezier(.2,.8,.2,1);display:flex;flex-direction:column;padding:18px 14px;border-right:1px solid var(--borde);border-radius:0 22px 22px 0}
+.gaveta.abierta{transform:none}
+.gaveta-fondo{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:79;display:none}
+.gaveta-fondo.activo{display:block}
+.gaveta .item{display:flex;align-items:center;gap:12px;padding:13px 12px;border-radius:14px;cursor:pointer;font-size:15px}
+.gaveta .item svg{width:20px;height:20px;fill:var(--texto)}
+.gaveta .item.rojo{color:#ff8fa0}.gaveta .item.rojo svg{fill:#ff8fa0}
+.fila-historia{padding:14px;border-radius:18px;background:var(--panel2);margin-bottom:10px;display:flex;gap:12px;align-items:center}
+.visor-historia{position:fixed;inset:0;background:#000;z-index:90;display:none;align-items:center;justify-content:center}
+.visor-historia.activo{display:flex}
+.visor-historia img{max-width:100%;max-height:80vh;border-radius:12px}
+.barra-historia{position:fixed;top:14px;left:14px;right:14px;display:flex;gap:6px}
+.barra-historia div{flex:1;height:3.5px;border-radius:4px;background:rgba(255,255,255,.3);overflow:hidden}
+.barra-historia div i{display:block;height:100%;background:#fff;animation:progreso 8s linear forwards}
+@keyframes progreso{from{width:0}to{width:100%}}
+.cerrar-visor{position:fixed;top:10px;right:10px;width:40px;height:40px;border-radius:50%;background:rgba(255,255,255,.15);border:none;color:#fff;font-size:20px;cursor:pointer;z-index:95}
+.paneles-admin{padding:10px 4px;max-height:60vh;overflow-y:auto}
+.fila-perfil{display:flex;align-items:center;gap:10px;padding:10px;border-radius:14px;background:var(--panel2);margin-bottom:8px}
+.fila-perfil .mini{width:38px;height:38px;border-radius:50%;background:var(--mia);display:flex;align-items:center;justify-content:center;font-weight:700;color:#fff;flex-shrink:0;overflow:hidden}
+.fila-perfil .mini img{width:100%;height:100%;object-fit:cover}
+.fila-perfil .datos{flex:1;min-width:0}
+.fila-perfil .datos b{display:block;font-size:14px}
+.fila-perfil .datos span{font-size:11.5px;color:var(--texto2)}
+.mini-btn{padding:7px 10px;border-radius:10px;border:1px solid var(--borde);background:var(--panel);color:var(--texto);font-size:12px;cursor:pointer;flex-shrink:0}
+.mini-btn.danger{color:#ff8fa0;border-color:rgba(255,80,100,.4)}
+.mini-btn.activo{background:var(--mia);color:#fff;border:none}
+.cargando{position:fixed;inset:0;background:rgba(5,5,20,.5);display:none;align-items:center;justify-content:center;z-index:99}
+.cargando.activo{display:flex}
+.esfera{width:44px;height:44px;border:4px solid rgba(255,255,255,.2);border-top-color:#7c4dff;border-radius:50%;animation:girar .8s linear infinite}
+@keyframes girar{to{transform:rotate(360deg)}}
+.aviso-flotante{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--panel2);backdrop-filter:blur(14px);border:1px solid var(--borde);padding:11px 20px;border-radius:14px;z-index:100;font-size:14px;animation:aparecer .3s;display:none;max-width:88vw;text-align:center}
+.aviso-flotante.activo{display:block}
 </style>
 </head>
 <body>
 
-<div id="auth">
-  <div class="logo">
-    <svg viewBox="0 0 24 24" fill="none" stroke="#4fc3f7" stroke-width="1.8" stroke-linecap="round"><path d="M8.4 10.6 4 12l4.4 1.4L10.6 18l1.4-4.4L16.4 12 12 10.6 10.6 6z"/><path d="M4 4.5 4.8 6.5 6.8 7.3 4.8 8.1 4 10.1 3.2 8.1 1.2 7.3 3.2 6.5z" fill="#4fc3f7" stroke="none"/><path d="M19 15.5l.5 1.4 1.4.5-1.4.5-.5 1.4-.5-1.4-1.4-.5 1.4-.5z" fill="#4fc3f7" stroke="none"/><path d="M3 20c3-2 6-2 9 0s6 2 9 0"/></svg>
+<!-- PANTALLA DE CONFIGURACIÓN -->
+<div id="pantallaConfig" class="pantalla activa">
+  <div class="tarjeta cristal">
+    <div class="logo"><svg viewBox="0 0 24 24"><path d="M12 3C6.5 3 2 6.9 2 11.7c0 2.7 1.4 5.1 3.6 6.7L4.5 21l3.9-2.1c1.1.3 2.3.5 3.6.5 5.5 0 10-3.9 10-8.7S17.5 3 12 3z"/></svg></div>
+    <h1>Configuración inicial</h1>
+    <p class="sub">Solo se hace una vez en este dispositivo</p>
+    <div class="error-caja" id="errorConfig"></div>
+    <input type="text" id="cfgUrl" placeholder="URL de Supabase">
+    <input type="text" id="cfgKey" placeholder="Clave anon public (Supabase → Settings → API)">
+    <input type="email" id="cfgAdmin" placeholder="Tu correo (serás el administrador)">
+    <button class="boton" onclick="guardarConfig()">Guardar</button>
+    <p class="sub" style="margin-top:14px;font-size:12.5px">La clave anon la encuentras en Supabase → Settings (icono de engranaje) → API → «Project API keys» → copia la que dice <b>anon public</b>. No es la clave de base de datos ni la contraseña.</p>
+  </div>
+</div>
+
+<!-- PANTALLA DE ACCESO -->
+<div id="pantallaAuth" class="pantalla">
+  <div class="tarjeta cristal">
+    <div class="logo"><svg viewBox="0 0 24 24"><path d="M12 3C6.5 3 2 6.9 2 11.7c0 2.7 1.4 5.1 3.6 6.7L4.5 21l3.9-2.1c1.1.3 2.3.5 3.6.5 5.5 0 10-3.9 10-8.7S17.5 3 12 3z"/></svg></div>
     <h1>Bridge Chat</h1>
+    <p class="sub">Mensajería premium con historias, grupos y notas de voz</p>
+    <div class="error-caja" id="errorAuth"></div>
+    <div class="info-caja" id="infoAuth"></div>
+    <input type="email" id="authCorreo" placeholder="Correo electrónico" autocomplete="email">
+    <input type="password" id="authClave" placeholder="Contraseña (mínimo 6 caracteres)" autocomplete="current-password">
+    <button class="boton" id="botonAuth" onclick="enviarAuth()">Entrar</button>
+    <div class="enlace" id="cambiarModo" onclick="cambiarModo()">¿No tienes cuenta? Crear una</div>
   </div>
-  <p class="tag">Conecta con quien importa · rápido, seguro y con estilo</p>
-  <div class="caja">
-    <input id="aEmail" type="email" placeholder="Correo electrónico" autocomplete="off">
-    <input id="aPass" type="password" placeholder="Contraseña (mínimo 6 caracteres)">
-    <button class="btn" onclick="entrar()"><span class="ic-sm" id="icEnt"></span>Entrar</button>
-    <button class="btn sec" onclick="crearCuenta()"><span class="ic-sm" id="icReg"></span>Crear cuenta nueva</button>
-  </div>
-  <div id="infoBox"></div>
-  <div id="aviso"></div>
 </div>
 
+<!-- APP -->
 <div id="app">
-  <header class="top">
-    <button class="iconoBtn" onclick="abrirDrawer()"><span class="ic" id="icMenu"></span></button>
-    <div class="tt" id="tituloApp">Bridge Chat <span class="sub">Conectado</span></div>
-    <button class="iconoBtn" onclick="verVista('historias')" id="btnCam"><span class="ic" id="icCam"></span></button>
-  </header>
+  <div class="lista-panel">
+    <div class="cabecera-panel">
+      <div class="avatar" id="miAvatar" onclick="abrirGaveta()"></div>
+      <div class="nombre-usuario"><b id="miNombre">…</b><span id="miRol"></span></div>
+      <button class="icono-btn" onclick="abrirGaveta()"><svg viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg></button>
+    </div>
+    <div class="historias-fila" id="historiasFila"></div>
+    <div class="buscador busqueda-caja">
+      <input type="text" id="buscador" placeholder="Buscar chats" oninput="dibujarSalas()">
+      <svg viewBox="0 0 24 24"><path d="M15.5 14h-.8l-.3-.3a6.5 6.5 0 1 0-.7.7l.3.3v.8l5 5 1.5-1.5-5-5zm-6 0a4.5 4.5 0 1 1 0-9 4.5 4.5 0 0 1 0 9z"/></svg>
+    </div>
+    <div class="lista-salas" id="listaSalas"></div>
+  </div>
 
-  <div id="main"></div>
-
-  <nav class="bottom">
-    <button id="tab-chats" onclick="verVista('chats')"><span class="ic" id="icChats"></span>Chats</button>
-    <button id="tab-grupos" onclick="verVista('grupos')"><span class="ic" id="icGrupos"></span>Grupos</button>
-    <button id="tab-historias" onclick="verVista('historias')"><span class="ic" id="icHist"></span>Historias</button>
-    <button id="tab-ajustes" onclick="verVista('ajustes')"><span class="ic" id="icAjus"></span>Ajustes</button>
-  </nav>
-</div>
-
-<div id="chatView">
-  <header class="top">
-    <button class="iconoBtn" onclick="salirChat()"><span class="ic" id="icBack"></span></button>
-    <div class="tt" id="tituloChat">Chat</div>
-  </header>
-  <div id="msgs"></div>
-  <div class="compo">
-    <button class="iconoBtn" onclick="menuAdjuntos()"><span class="ic" id="icClip"></span></button>
-    <textarea id="txt" rows="1" placeholder="Escribe un mensaje..." onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();enviarMsg()}"></textarea>
-    <button class="iconoBtn" id="enviar" onclick="enviarMsg()"><span class="ic" id="icSend"></span></button>
+  <div class="zona-chat" id="zonaChat">
+    <div class="cabecera-chat" id="cabeceraChat" style="display:none">
+      <button class="btn-atras" onclick="atras()"><svg viewBox="0 0 24 24"><path d="M20 11H7.8l5.6-5.6L12 4l-8 8 8 8 1.4-1.4L7.8 13H20z"/></svg></button>
+      <div class="avatar" id="avatarChat"></div>
+      <div class="nombre-usuario"><b id="nombreChat">Chat</b><span id="subChat"></span></div>
+      <button class="icono-btn" onclick="exportarChat()" title="Exportar chat"><svg viewBox="0 0 24 24"><path d="M19 9h-4V3H9v6H5l7 7zM5 18v2h14v-2z"/></svg></button>
+    </div>
+    <div class="zona-mensajes" id="zonaMensajes"></div>
+    <div class="menu-adjs" id="menuAdjs" style="display:none">
+      <button class="icono-btn" onclick="tomarFoto()" title="Foto o archivo"><svg viewBox="0 0 24 24"><path d="M12 15.2a3.2 3.2 0 1 0 0-6.4 3.2 3.2 0 0 0 0 6.4zM9 3 7.2 5H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-3.2L15 3zm3 15.2A5.2 5.2 0 1 1 12 7.8a5.2 5.2 0 0 1 0 10.4z"/></svg></button>
+      <button class="icono-btn" onclick="enviarUbicacion()" title="Ubicación"><svg viewBox="0 0 24 24"><path d="M12 2a7 7 0 0 0-7 7c0 5.2 7 13 7 13s7-7.8 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6a2.5 2.5 0 0 1 0 5.5z"/></svg></button>
+      <button class="icono-btn" onclick="mostrarStickers()" title="Stickers"><svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 1 0 10 10A10 10 0 0 0 12 2zm-3.5 8a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3zm7 0a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3zM12 18a5 5 0 0 1-4.6-3h9.2A5 5 0 0 1 12 18z"/></svg></button>
+      <button class="icono-btn" onclick="grabarVoz()" title="Nota de voz (mantener no hace falta, toca para grabar)"><svg viewBox="0 0 24 24"><path d="M12 15a3 3 0 0 0 3-3V6a3 3 0 1 0-6 0v6a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.9V22h2v-3.1A7 7 0 0 0 19 12z"/></svg></button>
+    </div>
+    <div class="barra-escribir" id="barraEscribir" style="display:none">
+      <button class="icono-btn" onclick="alternarAdjs()" title="Adjuntar"><svg viewBox="0 0 24 24"><path d="M21.4 11.6 12.5 20.5a6 6 0 0 1-8.5-8.5l8.5-8.5a4 4 0 0 1 5.7 5.7l-8.5 8.5a2 2 0 0 1-2.8-2.8l7.8-7.8 1.4 1.4-7.8 7.8a0 0 0 1 0 0 0l7.8-7.8a2 2 0 1 0-2.8-2.8l-8.5 8.5a4 4 0 1 0 5.7 5.7l8.9-8.9z" transform="scale(.9)"/></svg></button>
+      <div class="entrada" id="entrada" contenteditable="true" oninput="cambiarBoton()"></div>
+      <button class="icono-btn enviar" id="botonEnviar" onclick="botonPrincipal()"><svg id="iconoEnviar" viewBox="0 0 24 24"><path d="M2 21 23 12 2 3v7l15 2-15 2z"/></svg></button>
+    </div>
   </div>
 </div>
 
-<div id="drawer"><div class="fondo" onclick="cerrarDrawer()"></div><div class="panel">
-  <div class="cab"><div class="av2" id="avInicial">B</div><div><b id="menuNombre">Usuario</b><br><span style="font-size:12px;color:var(--mut)" id="menuRol">usuario</span></div></div>
-  <button class="mItem" onclick="irGuardados()"><span class="ic" id="icPin2"></span>Mensajes guardados</button>
-  <button class="mItem" onclick="modalGrupo()"><span class="ic" id="icPlus"></span>Crear grupo</button>
-  <button class="mItem" onclick="cambiarTema()"><span class="ic" id="icTema"></span>Tema claro</button>
-  <button class="mItem" onclick="exportar()"><span class="ic" id="icDesc"></span>Exportar chats</button>
-  <button class="mItem" id="btnAdminMenu" style="display:none" onclick="panelAdmin()"><span class="ic" id="icShield"></span>Panel de administración</button>
-  <button class="mItem rojo" style="color:var(--bad)" onclick="salir()"><span class="ic" id="icOut"></span>Salir</button>
-</div></div>
-
-<div class="modal" id="mAdj"><div class="tarjeta">
-  <h3><span class="ic" id="icClip2"></span>Adjuntar</h3>
-  <button class="aItem" onclick="adjuntar('foto')"><span class="ic" id="icImg"></span>Foto o imagen</button>
-  <button class="aItem" onclick="adjuntar('archivo')"><span class="ic" id="icFile"></span>Archivo</button>
-  <button class="aItem" onclick="adjuntar('ubicacion')"><span class="ic" id="icMap"></span>Ubicación</button>
-  <button class="aItem" onclick="adjuntar('voz')"><span class="ic" id="icMic"></span>Nota de voz</button>
-  <button class="aItem" onclick="adjuntar('stickers')"><span class="ic" id="icSmile"></span>Stickers</button>
-  <button class="aItem rojo" style="color:var(--bad)" onclick="cerrarModales()"><span class="ic" id="icX"></span>Cancelar</button>
-  <input type="file" id="fInput" accept="image/*" style="display:none">
-  <input type="file" id="fInput2" style="display:none">
-</div></div>
-
-<div class="modal" id="mAcc"><div class="tarjeta">
-  <h3 id="accTitulo">Mensaje</h3>
-  <div id="accCuerpo"></div>
-  <div style="display:flex;gap:8px;justify-content:center;margin:12px 0" id="accReacs"></div>
-  <button class="aItem rojo" style="color:var(--bad)" onclick="cerrarModales()"><span class="ic" id="icX2"></span>Cancelar</button>
-</div></div>
-
-<div class="modal" id="mGrupo"><div class="tarjeta">
-  <h3><span class="ic" id="icPlus2"></span>Crear grupo</h3>
-  <input id="gNombre" placeholder="Nombre del grupo">
-  <button class="btn" style="margin-top:12px" onclick="crearGrupo()">Crear</button>
-  <button class="aItem rojo" style="color:var(--bad);margin-top:6px" onclick="cerrarModales()"><span class="ic" id="icX3"></span>Cancelar</button>
-</div></div>
-
-<div class="modal centrado" id="mStickers"><div class="tarjeta">
-  <h3><span class="ic" id="icSmile2"></span>Stickers</h3>
-  <div class="stickGrid" id="stickGrid"></div>
-</div></div>
-
-<div class="modal centrado" id="mAdmin"><div class="tarjeta">
-  <h3><span class="ic" id="icShield2"></span>Panel de administración</h3>
-  <div id="adminLista"></div>
-  <button class="aItem rojo" style="color:var(--bad)" onclick="cerrarModales()"><span class="ic" id="icX4"></span>Cerrar</button>
-</div></div>
-
-<div id="visor">
-  <div class="barras" id="hBarras"></div>
-  <div class="contenido" id="hContenido"></div>
-  <div style="display:flex;gap:10px;justify-content:center;padding:16px" id="hReacs"></div>
-  <button class="btn sec" style="margin:0 auto;max-width:200px" onclick="cerrarVisor()">Cerrar</button>
+<!-- GAVETA LATERAL -->
+<div class="gaveta-fondo" id="gavetaFondo" onclick="cerrarGaveta()"></div>
+<div class="gaveta cristal" id="gaveta">
+  <div style="display:flex;align-items:center;gap:12px;padding:6px 6px 16px">
+    <div class="avatar" id="gavetaAvatar"></div>
+    <div class="nombre-usuario"><b id="gavetaNombre"></b><span id="gavetaCorreo"></span></div>
+  </div>
+  <div class="item" onclick="crearGrupo()"><svg viewBox="0 0 24 24"><path d="M15 12a4 4 0 1 0-4-4 4 4 0 0 0 4 4zm-9-2V7H4v3H1v2h3v3h2v-3h3V9zm9 4c-2.7 0-8 1.3-8 4v2h16v-2c0-2.7-5.3-4-8-4z"/></svg> Nuevo grupo</div>
+  <div class="item" onclick="cambiarTema()"><svg viewBox="0 0 24 24"><path d="M12 18a6 6 0 1 1 0-12c1 0 2 .3 2.8.7A5 5 0 1 0 12 18a5 5 0 0 0 2.8-.7c-.8.4-1.8.7-2.8.7zM12 2a10 10 0 1 0 10 10A10 10 0 0 0 12 2z"/></svg> Tema claro / oscuro</div>
+  <div class="item" onclick="panelAdmin()" id="itemAdmin" style="display:none"><svg viewBox="0 0 24 24"><path d="M12 1 3 5v6c0 5.5 3.8 10.7 9 12 5.2-1.3 9-6.5 9-12V5zm0 6a2.5 2.5 0 0 1 2.5 2.5A2.5 2.5 0 0 1 12 12a2.5 2.5 0 0 1-2.5-2.5A2.5 2.5 0 0 1 12 7zm0 10c-1.7 0-3.2-.9-4-2.2.1-1.3 2.6-2 4-2s3.9.7 4 2.2c-.8 1.3-2.3 2.2-4 2.2z"/></svg> Panel de administración</div>
+  <div class="item" onclick="exportarChat()"><svg viewBox="0 0 24 24"><path d="M19 9h-4V3H9v6H5l7 7zM5 18v2h14v-2z"/></svg> Exportar chat actual</div>
+  <div class="item rojo" onclick="salir()"><svg viewBox="0 0 24 24"><path d="M17 8l-1.4 1.4L17.2 11H9V2H7v9h8.2l-1.6 1.6L17 16l4-4zM4 5h3V3H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h3v-2H4z"/></svg> Salir</div>
 </div>
 
-<div id="toast"></div>
+<!-- MODALES -->
+<div class="modal-fondo" id="fondoAccion" onclick="cerrarModales()"><div class="modal" id="modalAccion"></div></div>
+<div class="modal-fondo" id="fondoStickers" onclick="cerrarModales()"><div class="modal"><div class="rejilla-stickers" id="rejillaStickers"></div></div></div>
+<div class="modal-centro" id="fondoPregunta"><div class="modal-caja"><h3 id="preguntaTitulo"></h3><input type="text" id="preguntaValor" placeholder="Escribe aquí" style="display:none"><div class="error-caja" id="errorPregunta"></div><div style="display:flex;gap:10px"><button class="boton sec" style="flex:1" onclick="cerrarModales()">Cancelar</button><button class="boton" style="flex:1" id="preguntaOk" onclick="responderPregunta()">Aceptar</button></div></div></div>
+<div class="modal-centro" id="fondoAdmin"><div class="modal-caja"><h3>Panel de administración</h3><div class="paneles-admin" id="panelesAdmin"></div><button class="boton sec" style="margin-top:10px" onclick="cerrarModales()">Cerrar</button></div></div>
+
+<!-- VISOR DE HISTORIAS -->
+<div class="visor-historia" id="visorHistoria">
+  <div class="barra-historia" id="barraHistoria"></div>
+  <button class="cerrar-visor" onclick="cerrarHistoria()">✕</button>
+  <img id="imagenHistoria" alt="">
+  <div id="textoHistoria" style="position:fixed;bottom:80px;left:20px;right:20px;text-align:center;color:#fff;font-size:17px;text-shadow:0 2px 8px #000"></div>
+</div>
+
+<div class="cargando" id="cargando"><div class="esfera"></div></div>
+<div class="aviso-flotante" id="aviso"></div>
 
 <script>
-const SB_URL='https://uypowqvwaiaifrbbbhzi.supabase.co';
-const SB_KEY='sb_publishable_Q66GEjrlqemGaaeRuQd6XQ_Ik6T_3CW';
-const ADMIN_UID='2825ea45-75d3-4d71-b58e-50ff52b59f54';
-let sb=null, usuario=null, salaActual='general', ultCargado=0, chatAbierto=false, temporizador=null, canal=null;
-
-const IC={
-menu:'<path d="M3 12h18M3 6h18M3 18h18"/>',
-cam:'<path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/>',
-chats:'<path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8z"/>',
-grupos:'<path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>',
-hist:'<path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/>',
-ajus:'<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>',
-back:'<path d="M19 12H5"/><path d="M12 19l-7-7 7-7"/>',
-clip:'<path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48"/>',
-send:'<path d="M22 2L11 13"/><path d="M22 2l-7 20-4-9-9-4z"/>',
-img:'<rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/>',
-file:'<path d="M13 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M13 2v7h7"/>',
-map:'<path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/>',
-mic:'<path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><path d="M12 19v4"/><path d="M8 23h8"/>',
-smile:'<circle cx="12" cy="12" r="10"/><path d="M8 14s1.5 2 4 2 4-2 4-2"/><path d="M9 9h.01"/><path d="M15 9h.01"/>',
-pin:'<path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/>',
-plus:'<path d="M12 5v14"/><path d="M5 12h14"/>',
-sun:'<circle cx="12" cy="12" r="5"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/>',
-moon:'<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>',
-desc:'<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M7 10l5 5 5-5"/><path d="M12 15V3"/>',
-shield:'<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>',
-out:'<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="M16 17l5-5-5-5"/><path d="M21 12H9"/>',
-x:'<path d="M18 6L6 18"/><path d="M6 6l12 12"/>',
-trash:'<path d="M3 6h18"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/>',
-edit:'<path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.12 2.12 0 0 1 3 3L12 15l-4 1 1-4z"/>',
-reply:'<path d="M9 14L4 9l5-5"/><path d="M20 20v-7a4 4 0 0 0-4-4H4"/>',
-check:'<path d="M20 6L9 17l-5-5"/>',
-user:'<path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>',
-star:'<path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01z"/>'
-};
-function svg(n){return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">'+IC[n]+'</svg>';}
-function ponerIconos(){document.querySelectorAll('[id^=ic]').forEach(e=>{const k=e.id.slice(2).toLowerCase();if(IC[k])e.innerHTML=svg(k);});}
-
-const $=id=>document.getElementById(id);
-function toast(m){const t=$('toast');t.textContent=m;t.style.display='block';clearTimeout(t._to);t._to=setTimeout(()=>t.style.display='none',3200);}
-function aviso(m){const a=$('aviso');a.textContent=m;a.style.display='block';}
-function info(m){const i=$('infoBox');i.textContent=m;i.style.display='block';}
-function esc(s){return (s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
-
-function initSB(){
-  if(!window.supabase){aviso('No se pudo cargar la librería de Supabase. Revisa tu conexión a internet (el CDN debe poder abrirse) y recarga.');return;}
-  try{ sb=supabase.createClient(SB_URL,SB_KEY); }
-  catch(e){ aviso('Error al iniciar Supabase: '+e.message); return; }
-  sb.auth.getSession().then(({data})=>{
-    if(data && data.session){ iniciar(data.user); }
-  }).catch(e=>aviso('Error de sesión: '+e.message));
+'use strict';
+/* ============ CONFIGURACIÓN ============ */
+var APP={url:'',key:'',token:'',user:null,perfil:null,salas:[],salaActiva:null,mensajes:[],respuestaA:null,editando:null,temporizador:null,adminEmail:'',historias:[],historiasVistas:[]};
+function cargarConfig(){try{APP.url=localStorage.getItem('bc_url')||'';APP.key=localStorage.getItem('bc_key')||'';APP.adminEmail=(localStorage.getItem('bc_admin')||'').toLowerCase();APP.token=localStorage.getItem('bc_token')||'';var u=localStorage.getItem('bc_user');APP.user=u?JSON.parse(u):null;APP.historiasVistas=JSON.parse(localStorage.getItem('bc_vistas')||'[]');}catch(e){}}
+function guardarConfig(){
+  var u=document.getElementById('cfgUrl').value.trim().replace(/\/+$/,'');
+  var k=document.getElementById('cfgKey').value.trim();
+  var a=document.getElementById('cfgAdmin').value.trim().toLowerCase();
+  var caja=document.getElementById('errorConfig');caja.style.display='none';
+  if(!u||u.indexOf('http')!==0){caja.textContent='La URL debe empezar por https:// (la copias de Supabase → Settings → API → Project URL).';caja.style.display='block';return;}
+  if(!k){caja.textContent='Falta la clave anon public. Está en Supabase → Settings → API.';caja.style.display='block';return;}
+  localStorage.setItem('bc_url',u);localStorage.setItem('bc_key',k);localStorage.setItem('bc_admin',a);
+  APP.url=u;APP.key=k;APP.adminEmail=a;
+  document.getElementById('pantallaConfig').classList.remove('activa');
+  iniciar();
 }
-
-async function entrar(){
-  $('aviso').style.display='none';$('infoBox').style.display='none';
-  const email=$('aEmail').value.trim(), pass=$('aPass').value;
-  if(!email||!pass){aviso('Escribe tu correo y tu contraseña.');return;}
+/* ============ CAPA DE PETICIONES ============ */
+async function sb(metodo,ruta,cuerpo,extra){
+  var h={'apikey':APP.key,'Content-Type':'application/json'};
+  if(APP.token)h['Authorization']='Bearer '+APP.token;
+  if(extra)for(var x in extra)h[x]=extra[x];
+  var r;
+  try{r=await fetch(APP.url+ruta,{method:metodo,headers:h,body:cuerpo!==undefined&&cuerpo!==null?JSON.stringify(cuerpo):undefined});}
+  catch(e){throw new Error('No se pudo conectar con Supabase. Revisa tu internet o la URL: '+e.message);}
+  if(!r.ok){var t=await r.text();var msg=t;try{var j=JSON.parse(t);msg=j.msg||j.message||j.error_description||j.error||t;}catch(e2){}
+    throw new Error('HTTP '+r.status+' — '+String(msg).slice(0,400));}
+  if(r.status===204)return null;
+  var ct=r.headers.get('content-type')||'';
+  if(ct.indexOf('json')>=0)return await r.json();
+  return await r.text();
+}
+async function subirArchivo(archivo){
+  var ext='bin';if(archivo.name&&archivo.name.indexOf('.')>=0)ext=archivo.name.split('.').pop();
+  var tipo=archivo.type||'application/octet-stream';
+  if(ext==='bin'&&archivo.name){if(archivo.name.indexOf('.')>=0)ext=archivo.name.split('.').pop();}
+  var ruta='u/'+APP.user.id+'/'+Date.now()+'_'+Math.floor(Math.random()*9999)+'.'+ext;
+  var r=await fetch(APP.url+'/storage/v1/object/archivos/'+ruta,{method:'POST',headers:{'apikey':APP.key,'Authorization':'Bearer '+APP.token,'Content-Type':tipo},body:archivo});
+  if(!r.ok){var t=await r.text();throw new Error('Subida falló: HTTP '+r.status+' — '+t.slice(0,300));}
+  return APP.url+'/storage/v1/object/public/archivos/'+ruta;
+}
+/* ============ UTILIDADES ============ */
+function $(id){return document.getElementById(id);}
+function mostrarError(id,texto){var c=$(id);if(c){c.textContent=texto;c.style.display='block';}}
+function ocultarError(id){var c=$(id);if(c)c.style.display='none';}
+function cargar(on){$('cargando').classList.toggle('activo',!!on);}
+function aviso(t){var a=$('aviso');a.textContent=t;a.classList.add('activo');setTimeout(function(){a.classList.remove('activo');},3200);}
+function esc(t){var d=document.createElement('div');d.textContent=t||'';return d.innerHTML;}
+function inicial(t){return (t||'').trim().charAt(0).toUpperCase()||'?';}
+function hora(t){try{var f=new Date(t);return f.getHours().toString().padStart(2,'0')+':'+f.getMinutes().toString().padStart(2,'0');}catch(e){return '';}}
+function esAdmin(){return APP.perfil&&(APP.perfil.rol==='admin'||(APP.perfil.correo&&APP.adminEmail&&APP.perfil.correo.toLowerCase()===APP.adminEmail));}
+/* ============ MODOS DE AUTENTICACIÓN ============ */
+var modoRegistro=false;
+function cambiarModo(){modoRegistro=!modoRegistro;$('cambiarModo').textContent=modoRegistro?'¿Ya tienes cuenta? Entrar':'¿No tienes cuenta? Crear una';$('botonAuth').textContent=modoRegistro?'Crear cuenta':'Entrar';ocultarError('errorAuth');ocultarError('infoAuth');}
+async function enviarAuth(){
+  ocultarError('errorAuth');ocultarError('infoAuth');
+  var correo=$('authCorreo').value.trim(),clave=$('authClave').value;
+  if(!correo||!clave){mostrarError('errorAuth','Escribe tu correo y contraseña.');return;}
+  if(modoRegistro&&clave.length<6){mostrarError('errorAuth','La contraseña debe tener al menos 6 caracteres.');return;}
+  cargar(true);
   try{
-    const {data,error}=await sb.auth.signInWithPassword({email,password:pass});
-    if(error){aviso('Entrar: '+error.message);return;}
-    if(data.user) iniciar(data.user);
-  }catch(e){aviso('Error de red: '+e.message);}
+    if(modoRegistro){
+      var r=await sb('POST','/auth/v1/signup',{email:correo,password:clave});
+      if(r&&r.user&&!r.session&&r.user.identities&&r.user.identities.length===0){
+        cargar(false);$('infoAuth').textContent='Supabase pidió confirmar el correo: revisa tu bandeja (y la carpeta de spam). Después de confirmar, entra aquí con el mismo correo y contraseña. Si no quieres confirmar: Supabase → Authentication → Providers → Email → Confirm email: OFF.';$('infoAuth').style.display='block';return;}
+      if(r&&r.session){guardarSesion(r.session,r.user);}else if(r&&r.user){guardarSesion(null,r.user);}
+      else{throw new Error('Respuesta inesperada del registro.');}
+    }else{
+      var s=await sb('POST','/auth/v1/token?grant_type=password',{email:correo,password:clave});
+      guardarSesion(s,s.user);
+    }
+    await asegurarPerfil();
+    abrirApp();
+  }catch(e){cargar(false);mostrarError('errorAuth',e.message);}
 }
-
-async function crearCuenta(){
-  $('aviso').style.display='none';$('infoBox').style.display='none';
-  const email=$('aEmail').value.trim(), pass=$('aPass').value;
-  if(!email||pass.length<6){aviso('Necesitas un correo y una contraseña de al menos 6 caracteres.');return;}
+function guardarSesion(sesion,usuario){
+  APP.user=usuario;
+  if(sesion){APP.token=sesion.access_token;localStorage.setItem('bc_token',sesion.access_token);
+    if(sesion.refresh_token)localStorage.setItem('bc_refresh',sesion.refresh_token);}
+  localStorage.setItem('bc_user',JSON.stringify({id:usuario.id,correo:usuario.email}));
+}
+async function asegurarPerfil(){
+  if(!APP.user)throw new Error('No hay sesión.');
   try{
-    const {data,error}=await sb.auth.signUp({email,password:pass});
-    if(error){aviso('Crear cuenta: '+error.message);return;}
-    if(data.session&&data.user){ iniciar(data.user); }
-    else{ info('Cuenta creada. Supabase pidió CONFIRMAR EL CORREO: revisa tu bandeja (y la carpeta de spam) y pulsa el enlace. Si no quieres confirmar, en supabase.com → Authentication → Providers → Email → desactiva "Confirm email".'); }
-  }catch(e){aviso('Error de red: '+e.message);}
-}
-
-async function iniciar(user){
-  usuario={id:user.id,correo:user.email||'',nombre:user.email?user.email.split('@')[0]:'Usuario',rol:'usuario'};
-  const {data,error}=await sb.from('usuarios').select('*').eq('id',user.id).maybeSingle();
-  if(error){toast('Aviso: '+error.message);}
-  if(data){ usuario.nombre=data.nombre||usuario.nombre; usuario.rol=data.rol||'usuario'; if(data.bloqueado){toast('Tu cuenta está bloqueada.');await salir();return;} }
-  else{
-    const rol=(user.id===ADMIN_UID)?'admin':'usuario';
-    const {error:e2}=await sb.from('usuarios').insert({id:user.id,correo:usuario.correo,nombre:usuario.nombre,rol:rol,bloqueado:false});
-    if(e2) toast('No se pudo registrar el perfil: '+e2.message);
-    usuario.rol=rol;
+    var p=await sb('GET','/rest/v1/perfiles?select=*&id=eq.'+APP.user.id);
+    if(p&&p.length){APP.perfil=p[0];}
+    else{
+      var esAdm=APP.adminEmail&&(APP.user.correo||'').toLowerCase()===APP.adminEmail;
+      var nuevo=await sb('POST','/rest/v1/perfiles',{id:APP.user.id,nombre:(APP.user.correo||'Usuario').split('@')[0],correo:APP.user.correo||'',rol:esAdm?'admin':'user',estado:'activo'},{'Prefer':'return=representation'});
+      APP.perfil=nuevo&&nuevo[0]?nuevo[0]:null;
+    }
+  }catch(e){
+    if(String(e.message).indexOf('409')<0)throw e;
+    var p2=await sb('GET','/rest/v1/perfiles?select=*&id=eq.'+APP.user.id);
+    APP.perfil=p2&&p2[0]?p2[0]:null;
   }
-  if(user.id===ADMIN_UID) usuario.rol='admin';
-  $('auth').style.display='none'; $('app').style.display='flex';
-  $('avInicial').textContent=(usuario.nombre[0]||'B').toUpperCase();
-  $('menuNombre').textContent=usuario.nombre;
-  $('menuRol').textContent=usuario.rol;
-  $('btnAdminMenu').style.display=(usuario.rol==='admin')?'flex':'none';
-  verVista('chats');
-  iniciarRealtime();
+  if(!APP.perfil)throw new Error('No se pudo crear el perfil: ejecuta supabase.sql en el SQL Editor.');
+  if(APP.perfil.estado==='bloqueado'){cerrarSesion();throw new Error('Tu cuenta está bloqueada por el administrador.');}
+  $('miNombre').textContent=APP.perfil.nombre||'Sin nombre';
+  $('gavetaNombre').textContent=APP.perfil.nombre||'Sin nombre';
+  $('gavetaCorreo').textContent=APP.perfil.correo||'';
+  $('miRol').textContent=esAdmin()?'Administrador':'Miembro';
+  var av=APP.perfil.foto_url?'<img src="'+esc(APP.perfil.foto_url)+'">':inicial(APP.perfil.nombre);
+  $('miAvatar').innerHTML=av;$('gavetaAvatar').innerHTML=av;
+  $('itemAdmin').style.display=esAdmin()?'flex':'none';
 }
-
-async function salir(){ try{await sb.auth.signOut();}catch(e){} usuario=null; $('app').style.display='none';$('chatView').style.display='none';$('auth').style.display='flex'; }
-
-let vistaActual='chats';
-function verVista(v){
-  vistaActual=v;
-  ['chats','grupos','historias','ajustes'].forEach(t=>$('tab-'+t).classList.toggle('act',t===v));
-  const m=$('main');
-  if(v==='chats') listarSalas();
-  if(v==='grupos') listarGrupos();
-  if(v==='historias') vistaHistorias();
-  if(v==='ajustes') vistaAjustes();
-  m.scrollTop=0;
+function cerrarSesion(){APP.token='';APP.user=null;APP.perfil=null;localStorage.removeItem('bc_token');localStorage.removeItem('bc_user');if(APP.temporizador)clearInterval(APP.temporizador);}
+function salir(){if(!confirm('¿Salir de la cuenta?'))return;cerrarSesion();location.reload();}
+/* ============ APLICACIÓN ============ */
+async function iniciar(){
+  if(!APP.url||!APP.key){$('pantallaConfig').classList.add('activa');$('pantallaAuth').classList.remove('activa');return;}
+  $('pantallaConfig').classList.remove('activa');
+  if(APP.token&&APP.user){
+    try{await asegurarPerfil();await abrirApp();return;}
+    catch(e){mostrarError('errorAuth','Tu sesión expiró: '+e.message+' Entra de nuevo.');$('pantallaAuth').classList.add('activa');return;}
+  }
+  $('pantallaAuth').classList.add('activa');
 }
-function abrirDrawer(){$('drawer').style.display='block';}
-function cerrarDrawer(){$('drawer').style.display='none';}
-function cambiarTema(){document.body.classList.toggle('claro');$('icTema').innerHTML=document.body.classList.contains('claro')?svg('moon'):svg('sun');}
-function irGuardados(){cerrarDrawer();abrirChat('guardados','Mensajes guardados');}
-function modalGrupo(){cerrarDrawer();$('mGrupo').style.display='flex';}
-async function crearGrupo(){
-  const n=$('gNombre').value.trim();
-  if(!n){toast('Escribe un nombre para el grupo.');return;}
-  const {error}=await sb.from('grupos').insert({nombre:n,creador:usuario.nombre});
-  if(error){toast('No se pudo crear: '+error.message);return;}
-  $('gNombre').value='';cerrarModales();verVista('grupos');toast('Grupo creado');
+async function abrirApp(){
+  ocultarError('errorAuth');ocultarError('infoAuth');
+  $('pantallaAuth').classList.remove('activa');
+  $('app').classList.add('activa');
+  await cargarSalas();
+  await cargarHistorias();
+  if(APP.temporizador)clearInterval(APP.temporizador);
+  APP.temporizador=setInterval(async function(){if(APP.salaActiva)await refrescarMensajes();},6000);
 }
-
-async function listarSalas(){
-  let grupos=[];
-  const {data,error}=await sb.from('grupos').select('*').order('id',{ascending:false});
-  if(!error&&data) grupos=data;
-  let html='';
-  html+='<div class="sala" onclick="abrirChat(\'general\',\'General\')"><div class="av" style="background:linear-gradient(135deg,#4fc3f7,#1f8fe0)"><span class="ic-sm">'+svg('chats')+'</span></div><div class="info"><b>General</b><span>Todos los usuarios</span></div></div>';
-  html+='<div class="sala" onclick="abrirChat(\'guardados\',\'Mensajes guardados\')"><div class="av" style="background:linear-gradient(135deg,#f7b34f,#e08b1f)"><span class="ic-sm">'+svg('pin')+'</span></div><div class="info"><b>Mensajes guardados</b><span>Solo tú los ves</span></div></div>';
-  grupos.forEach(g=>{
-    html+='<div class="sala" onclick="abrirChat(\'grupo_'+g.id+'\','+JSON.stringify(esc(g.nombre)).replace(/"/g,'&quot;')+')"><div class="av" style="background:linear-gradient(135deg,#a86ef7,#7c3aed)"><span class="ic-sm">'+svg('grupos')+'</span></div><div class="info"><b>'+esc(g.nombre)+'</b><span>Grupo</span></div></div>';
-  });
-  $('main').innerHTML=html;
-}
-async function listarGrupos(){
-  const {data,error}=await sb.from('grupos').select('*').order('id',{ascending:false});
-  let html='<button class="btn" style="margin-bottom:14px" onclick="modalGrupo()"><span class="ic-sm">'+svg('plus')+'</span>Crear grupo</button>';
-  if(error){ html+='<p class="sistem">No se pudieron cargar los grupos: '+esc(error.message)+'</p>'; }
-  (data||[]).forEach(g=>{
-    html+='<div class="sala" onclick="abrirChat(\'grupo_'+g.id+'\','+JSON.stringify(esc(g.nombre)).replace(/"/g,'&quot;')+')"><div class="av" style="background:linear-gradient(135deg,#a86ef7,#7c3aed)"><span class="ic-sm">'+svg('grupos')+'</span></div><div class="info"><b>'+esc(g.nombre)+'</b><span>Grupo</span></div></div>';
-  });
-  $('main').innerHTML=html;
-}
-
-async function abrirChat(sala,nombre){
-  salaActual=sala; chatAbierto=true;
-  $('tituloChat').textContent=nombre;
-  $('app').style.display='none'; $('chatView').style.display='flex';
-  $('msgs').innerHTML='<p class="sistem">Cargando...</p>';
-  await cargarMensajes();
-  clearInterval(temporizador);
-  temporizador=setInterval(()=>{ if(chatAbierto) cargarMensajes(); },6000);
-}
-function salirChat(){chatAbierto=false;clearInterval(temporizador);$('chatView').style.display='none';$('app').style.display='flex';verVista('chats');}
-
-async function cargarMensajes(){
-  const {data,error}=await sb.from('mensajes').select('*').eq('sala',salaActual).order('id',{ascending:true}).limit(200);
-  if(error){ $('msgs').innerHTML='<p class="sistem">Error al cargar: '+esc(error.message)+'</p>'; return; }
-  const m=$('msgs'); const abajo=m.scrollTop+m.clientHeight>=m.scrollHeight-40;
-  m.innerHTML=(data||[]).map(pintar).join('')||'<p class="sistem">Aún no hay mensajes. Escribe el primero.</p>';
-  if(abajo||true) m.scrollTop=m.scrollHeight;
-  const {data:err}=await sb.from('mensajes').select('*').limit(1);
-  if(err){ toast('Sin conexión con Supabase: '+err.message); }
-}
-
-function pintar(m){
-  const propio=m.user_id===usuario.id;
-  let cuerpo='';
-  if(m.tipo==='foto'&&m.media_url) cuerpo='<img src="'+esc(m.media_url)+'" loading="lazy" onclick="window.open(\''+esc(m.media_url)+'\',\'_blank\')">';
-  else if(m.tipo==='archivo'&&m.media_url) cuerpo='<a href="'+esc(m.media_url)+'" target="_blank" style="color:var(--acc)">'+(svg('file')?'':'')+esc(m.texto||'Archivo')+'</a>';
-  else if(m.tipo==='ubicacion'&&m.texto){ const c=m.texto.split(','); cuerpo='<a href="https://maps.google.com/?q='+esc(m.texto)+'" target="_blank" style="color:var(--acc)">'+svg('map').replace('class="x"','')+'Ver ubicación en el mapa</a>'; }
-  else if(m.tipo==='voz'&&m.media_url) cuerpo='<audio controls src="'+esc(m.media_url)+'" style="max-width:100%"></audio>';
-  else cuerpo=esc(m.texto).replace(/\n/g,'<br>');
-  let citas='';
-  if(m.cita_texto) citas='<div class="cita"><b>'+esc(m.cita_autor||'Respondiendo')+'</b>'+esc(m.cita_texto).slice(0,120)+'</div>';
-  let reacs='';
-  if(m.reacciones&&typeof m.reacciones==='object'){ const e=Object.entries(m.reacciones).filter(([,v])=>Array.isArray(v)&&v.length); if(e.length) reacs='<div class="reacs">'+e.map(([k,v])=>'<span onclick="reaccionar('+m.id+',\''+k+'\')">'+k+' '+(v.length>1?v.length:'')+'</span>').join('')+'</div>'; }
-  return '<div class="burb'+(propio?' propio':'')+'" onclick="acciones('+m.id+')">'+(propio?'':'<div class="quien">'+esc(m.usuario)+'</div>')+citas+cuerpo+reacs+'<div class="mini">'+new Date(m.creado_en).toLocaleTimeString('es',{hour:'2-digit',minute:'2-digit'})+'</div></div>';
-}
-
-let mensajeSel=null, listaCache=[];
-async function acciones(id){
-  const {data,error}=await sb.from('mensajes').select('*').eq('id',id).maybeSingle();
-  if(error||!data){toast('No se encontró el mensaje');return;}
-  mensajeSel=data;
-  $('accTitulo').textContent='Acciones';
-  let btns='';
-  btns+='<button class="aItem" onclick="responder()"><span class="ic" id="icRe"></span>Responder</button>';
-  btns+='<button class="aItem" onclick="guardarMsg()"><span class="ic" id="icPi"></span>Guardar en guardados</button>';
-  if(data.user_id===usuario.id||usuario.rol==='admin') btns+='<button class="aItem" onclick="editarMsg()"><span class="ic" id="icEd"></span>Editar</button>';
-  if(data.user_id===usuario.id||usuario.rol==='admin') btns+='<button class="aItem" style="color:var(--bad)" onclick="borrarMsg()"><span class="ic" id="icTr"></span>Borrar</button>';
-  $('accCuerpo').innerHTML=btns;
-  const ems=['👍','❤️','😂','😮','😢','🔥'];
-  $('accReacs').innerHTML=ems.map(e=>'<button style="font-size:24px;padding:6px" onclick="reaccionar('+id+',\''+e+'\')">'+e+'</button>').join('');
-  $('mAcc').style.display='flex';
-  ponerIconos();
-}
-function cerrarModales(){document.querySelectorAll('.modal').forEach(m=>m.style.display='none');}
-function responder(){ cerrarModales(); $('txt').dataset.responder=JSON.stringify({autor:mensajeSel.usuario,texto:(mensajeSel.texto||'').slice(0,120)}); $('txt').placeholder='Respondiendo a '+mensajeSel.usuario+'...'; $('txt').focus(); }
-async function guardarMsg(){ const {error}=await sb.from('mensajes').insert({sala:'guardados',user_id:usuario.id,usuario:usuario.nombre,texto:mensajeSel.texto,tipo:mensajeSel.tipo,media_url:mensajeSel.media_url,cita_autor:mensajeSel.usuario,cita_texto:mensajeSel.texto}); cerrarModales(); toast(error?'No se pudo guardar: '+error.message:'Guardado en Mensajes guardados'); }
-function editarMsg(){ cerrarModales(); $('txt').dataset.editar=mensajeSel.id; $('txt').value=mensajeSel.texto||''; $('txt').focus(); }
-async function borrarMsg(){ const {error}=await sb.from('mensajes').delete().eq('id',mensajeSel.id); cerrarModales(); if(error)toast('No se pudo borrar: '+error.message); else{await cargarMensajes();toast('Borrado');} }
-async function reaccionar(id,emoji){
-  const {data,error}=await sb.from('mensajes').select('reacciones').eq('id',id).maybeSingle();
-  if(error||!data){cerrarModales();return;}
-  let r=data.reacciones||{};
-  r[emoji]=r[emoji]||[];
-  if(r[emoji].includes(usuario.id)) r[emoji]=r[emoji].filter(u=>u!==usuario.id); else r[emoji].push(usuario.id);
-  if(!r[emoji].length) delete r[emoji];
-  await sb.from('mensajes').update({reacciones:r}).eq('id',id);
-  cerrarModales(); cargarMensajes();
-}
-
-async function enviarMsg(){
-  const t=$('txt'); const texto=t.value.trim();
-  if(!texto) return;
-  let citaA=null,citaT=null;
-  if(t.dataset.responder){ const r=JSON.parse(t.dataset.responder); citaA=r.autor; citaT=r.texto; delete t.dataset.responder; t.placeholder='Escribe un mensaje...'; }
-  if(t.dataset.editar){ const id=t.dataset.editar; delete t.dataset.editar; const {error}=await sb.from('mensajes').update({texto:texto}).eq('id',id); if(error)toast('No se pudo editar: '+error.message); t.value=''; cargarMensajes(); return; }
-  const {error}=await sb.from('mensajes').insert({sala:salaActual,user_id:usuario.id,usuario:usuario.nombre,texto:texto,tipo:'texto',cita_autor:citaA,cita_texto:citaT});
-  if(error){toast('No se pudo enviar: '+error.message);return;}
-  t.value='';
-  cargarMensajes();
-}
-
-function menuAdjuntos(){$('mAdj').style.display='flex';}
-function adjuntar(tipo){
-  cerrarModales();
-  if(tipo==='foto'){ $('fInput').setAttribute('accept','image/*'); $('fInput').onchange=e=>subirArchivo(e.target.files[0],'foto'); $('fInput').click(); }
-  else if(tipo==='archivo'){ $('fInput2').onchange=e=>subirArchivo(e.target.files[0],'archivo'); $('fInput2').click(); }
-  else if(tipo==='ubicacion'){ navigator.geolocation.getCurrentPosition(p=>{ sb.from('mensajes').insert({sala:salaActual,user_id:usuario.id,usuario:usuario.nombre,tipo:'ubicacion',texto:p.coords.latitude+','+p.coords.longitude}).then(({error})=>{ if(error)toast('Error: '+error.message); else cargarMensajes(); }); },e=>toast('No se pudo obtener la ubicación')); }
-  else if(tipo==='voz'){ grabarVoz(); }
-  else if(tipo==='stickers'){ abrirStickers(); }
-}
-async function subirArchivo(file,tipo){
-  if(!file) return;
-  if(file.size>10*1024*1024){toast('El archivo supera 10 MB');return;}
-  toast('Subiendo...');
-  const ext=(file.name.split('.').pop()||'bin').toLowerCase();
-  const ruta='chat/'+usuario.id+'/'+Date.now()+'_'+Math.random().toString(36).slice(2)+'.'+ext;
-  const {error}=await sb.storage.from('archivos').upload(ruta,file,{upsert:true});
-  if(error){toast('No se pudo subir: '+error.message+' (¿creaste el depósito público "archivos"?)');return;}
-  const {data:pub}=sb.storage.from('archivos').getPublicUrl(ruta);
-  const {error:e2}=await sb.from('mensajes').insert({sala:salaActual,user_id:usuario.id,usuario:usuario.nombre,tipo:tipo,texto:tipo==='foto'?'Foto':(tipo==='archivo'?file.name:'Archivo'),media_url:pub.publicUrl});
-  if(e2){toast('Error al guardar: '+e2.message);return;}
-  cargarMensajes(); toast('Enviado');
-}
-function abrirStickers(){
-  const ems=['😀','😂','🥰','😍','😎','🤔','😭','😡','👍','🙏','🔥','🎉','❤️','💯','🤝','👋','🌟','🎈','🍕','⚽','🚀','🌙','☕','🎁'];
-  $('stickGrid').innerHTML=ems.map(e=>'<button onclick="enviarSticker(\''+e+'\')">'+e+'</button>').join('');
-  $('mStickers').style.display='flex';
-}
-async function enviarSticker(e){ cerrarModales(); const {error}=await sb.from('mensajes').insert({sala:salaActual,user_id:usuario.id,usuario:usuario.nombre,texto:e,tipo:'texto'}); if(error)toast(error.message); else cargarMensajes(); }
-
-let grabadora=null;
-async function grabarVoz(){
+async function cargarSalas(){
+  cargar(true);
   try{
-    const flujo=await navigator.mediaDevices.getUserMedia({audio:true});
-    grabadora=new MediaRecorder(flujo);
-    const partes=[];
-    grabadora.ondataavailable=e=>partes.push(e.data);
-    grabadora.onstop=async()=>{
-      flujo.getTracks().forEach(t=>t.stop());
-      const blob=new Blob(partes,{type:'audio/webm'});
-      const ruta='chat/'+usuario.id+'/voz_'+Date.now()+'.webm';
-      const {error}=await sb.storage.from('archivos').upload(ruta,blob,{upsert:true});
-      if(error){toast('No se pudo subir la nota de voz: '+error.message);return;}
-      const {data:pub}=sb.storage.from('archivos').getPublicUrl(ruta);
-      await sb.from('mensajes').insert({sala:salaActual,user_id:usuario.id,usuario:usuario.nombre,tipo:'voz',texto:'Nota de voz',media_url:pub.publicUrl});
-      cargarMensajes(); toast('Nota de voz enviada');
-    };
-    grabadora.start(); toast('Grabando... pulsa de nuevo para terminar');
-    $('enviar').onclick=()=>{ if(grabadora&&grabadora.state==='recording') grabadora.stop(); $('enviar').onclick=enviarMsg; };
-  }catch(e){toast('No se pudo usar el micrófono: '+e.message);}
+    var filas=await sb('GET','/rest/v1/salas_miembros?select=sala:salas(id,nombre,tipo)&usuario_id=eq.'+APP.user.id);
+    APP.salas=(filas||[]).map(function(f){return f.sala;}).filter(function(s){return s;});
+    if(!APP.salas.some(function(s){return s.tipo==='guardados';})){
+      var g=await sb('POST','/rest/v1/salas',{nombre:'Mensajes guardados 📌',tipo:'guardados',creado_por:APP.user.id},{'Prefer':'return=representation'});
+      if(g&&g[0]){APP.salas.push(g[0]);await sb('POST','/rest/v1/salas_miembros',{sala_id:g[0].id,usuario_id:APP.user.id});}
+    }
+    dibujarSalas();
+  }catch(e){aviso('Error cargando chats: '+e.message);}
+  cargar(false);
 }
-
-/* ---- HISTORIAS ---- */
-async function vistaHistorias(){
-  const {data,error}=await sb.from('historias').select('*').gte('creado_en',new Date(Date.now()-86400000).toISOString()).order('id',{ascending:false});
-  let html='<div class="historiasFila" id="filaH"></div>';
-  html+='<textarea id="hTexto" rows="2" placeholder="Escribe tu historia (dura 24 horas)..."></textarea>';
-  html+='<button class="btn" style="margin-top:10px" onclick="publicarHistoria()"><span class="ic-sm">'+svg('star')+'</span>Publicar historia</button>';
-  html+='<p class="sistem" style="margin-top:10px">'+(error?'No se pudieron cargar las historias: '+esc(error.message):(data||[]).length+' historias activas')+'</p>';
-  $('main').innerHTML=html;
-  pintarFilaH(data||[]);
+function dibujarSalas(){
+  var q=($('buscador').value||'').toLowerCase();
+  var cont=$('listaSalas');cont.innerHTML='';
+  var orden={guardados:0,general:1};
+  APP.salas.slice().sort(function(a,b){var oa=orden[a.tipo]!==undefined?orden[a.tipo]:2,ob=orden[b.tipo]!==undefined?orden[b.tipo]:2;return oa-ob;}).forEach(function(s){
+    if(q&&s.nombre.toLowerCase().indexOf(q)<0)return;
+    var d=document.createElement('div');d.className='sala-item'+(APP.salaActiva&&APP.salaActiva.id===s.id?' activa':'');
+    var ico=s.tipo==='guardados'?'📌':(s.tipo==='general'?'🌐':inicial(s.nombre));
+    var htmlIco=(s.tipo==='guardados'||s.tipo==='general')?'<div class="avatar" style="font-size:19px">'+ico+'</div>':'<div class="avatar">'+ico+'</div>';
+    d.innerHTML=htmlIco+'<div class="sala-info"><b>'+esc(s.nombre)+'</b><span id="prev-'+s.id+'"></span></div>';
+    d.onclick=function(){abrirSala(s);};
+    cont.appendChild(d);
+  });
 }
-function pintarFilaH(data){
-  $('filaH').innerHTML=(data||[]).map(h=>'<div style="text-align:center;cursor:pointer" onclick="abrirHistorias(\''+h.usuario.replace(/'/g,"")+'\')"><div class="hRing"><div class="dentro">'+esc((h.usuario||'B')[0]).toUpperCase()+'</div></div><div style="font-size:11px;margin-top:5px;color:var(--mut)">'+esc(h.usuario).slice(0,10)+'</div></div>').join('')||'<p class="sistem">Sin historias aún. ¡Publica la primera!</p>';
+async function abrirSala(s){
+  APP.salaActiva=s;APP.mensajes=[];APP.respuestaA=null;APP.editando=null;
+  if(window.innerWidth<=760){$('app').classList.add('en-chat');history.pushState({chat:true},'');}
+  $('app').classList.add('en-chat');
+  $('cabeceraChat').style.display='flex';
+  $('nombreChat').textContent=s.nombre;
+  $('subChat').textContent=s.tipo==='general'?'Sala general':(s.tipo==='guardados'?'Solo para ti':'Grupo');
+  $('avatarChat').innerHTML=(s.tipo==='general'||s.tipo==='guardados')?'<span style="font-size:19px">'+(s.tipo==='guardados'?'📌':'🌐')+'</span>':inicial(s.nombre);
+  dibujarSalas();await refrescarMensajes();
 }
-let historiasCache=[];
-async function abrirHistorias(nombre){
-  const {data}=await sb.from('historias').select('*').gte('creado_en',new Date(Date.now()-86400000).toISOString()).order('id',{ascending:true});
-  historiasCache=(data||[]).filter(h=>h.usuario===nombre);
-  if(!historiasCache.length){toast('Sin historias de este usuario');return;}
-  mostrarHistoria(0);
+function atras(){
+  $('app').classList.remove('en-chat');APP.salaActiva=null;$('cabeceraChat').style.display='none';
+  $('zonaMensajes').innerHTML='';$('barraEscribir').style.display='none';cerrarModales();
 }
-function mostrarHistoria(i){
-  if(i>=historiasCache.length){cerrarVisor();return;}
-  const h=historiasCache[i];
-  $('hBarras').innerHTML=historiasCache.map((_,j)=>'<div><i style="width:'+(j<i?100:0)+'%"></i></div>').join('');
-  $('hContenido').innerHTML='<div style="font-size:12px;color:#9fd8f7;margin-bottom:12px">'+esc(h.usuario)+' · hace un momento</div>'+(h.media_url?'<img src="'+esc(h.media_url)+'" style="max-height:45vh;border-radius:14px;margin-bottom:12px">':'')+'<p>'+esc(h.texto||'')+'</p>';
-  const ems=['👍','❤️','🔥','😂'];
-  $('hReacs').innerHTML=ems.map(e=>'<button style="font-size:26px" onclick="reaccionarH('+h.id+',\''+e+'\')">'+e+'</button>').join('');
-  $('visor').style.display='flex';
-  const barra=$('hBarras').children[i].firstElementChild;
-  let p=0; const iv=setInterval(()=>{p+=2;barra.style.width=p+'%';if(p>=100){clearInterval(iv);mostrarHistoria(i+1);}},100);
-  $('visor')._iv=iv;
-}
-function cerrarVisor(){if($('visor')._iv)clearInterval($('visor')._iv);$('visor').style.display='none';}
-async function reaccionarH(id,e){
-  const {data}=await sb.from('historias').select('reacciones').eq('id',id).maybeSingle();
-  if(!data)return;
-  let r=data.reacciones||{}; r[e]=r[e]||[];
-  if(r[e].includes(usuario.id)) r[e]=r[e].filter(u=>u!==usuario.id); else r[e].push(usuario.id);
-  if(!r[e].length) delete r[e];
-  await sb.from('historias').update({reacciones:r}).eq('id',id);
-  toast('Reacción enviada');
-}
-async function publicarHistoria(){
-  const t=$('hTexto').value.trim();
-  if(!t){toast('Escribe algo para tu historia');return;}
-  const {error}=await sb.from('historias').insert({usuario:usuario.nombre,texto:t});
-  if(error){toast('No se pudo publicar: '+error.message);return;}
-  verVista('historias'); toast('Historia publicada');
-}
-
-/* ---- AJUSTES + ADMIN ---- */
-function vistaAjustes(){
-  $('main').innerHTML=
-  '<div class="sala"><div class="av2" style="width:48px;height:48px;border-radius:14px;background:linear-gradient(135deg,var(--acc2),var(--acc));display:flex;align-items:center;justify-content:center;font-weight:800;color:#fff">'+esc((usuario.nombre[0]||'B').toUpperCase())+'</div><div class="info"><b>'+esc(usuario.nombre)+'</b><span>'+esc(usuario.correo)+'</span></div></div>'
-  +'<div class="sala" style="align-items:flex-start"><div class="info"><b>Mi ID</b><span style="word-break:break-all">'+esc(usuario.id)+'</span></div></div>'
-  +'<button class="aItem" onclick="cambiarTema()"><span class="ic" id="icSun"></span><span id="lblTema">Cambiar a tema claro</span></button>'
-  +'<button class="aItem" onclick="exportar()"><span class="ic" id="icDl"></span>Exportar chats</button>'
-  +((usuario.rol==='admin')?'<button class="aItem" onclick="panelAdmin()"><span class="ic" id="icSh"></span>Panel de administración</button>':'')
-  +'<button class="aItem" style="color:var(--bad)" onclick="salir()"><span class="ic" id="icOu"></span>Salir</button>';
-  ponerIconos();
-  $('lblTema').textContent=document.body.classList.contains('claro')?'Cambiar a tema oscuro':'Cambiar a tema claro';
-}
-async function panelAdmin(){
-  const {data,error}=await sb.from('usuarios').select('*').order('creado_en',{ascending:true});
-  if(error){toast('No se pudo cargar: '+error.message);return;}
-  $('adminLista').innerHTML=(data||[]).map(u=>
-    '<div class="filaUsr"><div class="av2" style="width:38px;height:38px;border-radius:50%;background:var(--bg3);display:flex;align-items:center;justify-content:center;font-weight:800">'+esc((u.nombre||'?')[0]).toUpperCase()+'</div><div class="datos"><b>'+esc(u.nombre)+' '+(u.rol==='admin'?'· admin':'')+(u.bloqueado?' · BLOQUEADO':'')+'</b><span>'+esc(u.correo||'')+'</span></div><div class="chips">'
-    +'<button class="'+(u.rol==='admin'?'act':'')+'" onclick="cambiarRol(\''+u.id+'\',\''+(u.rol==='admin'?'usuario':'admin')+'\')">'+(u.rol==='admin'?'Quitar admin':'Hacer admin')+'</button>'
-    +'<button class="rojo" onclick="bloquear(\''+u.id+'\','+(!u.bloqueado)+')">'+(u.bloqueado?'Desbloquear':'Bloquear')+'</button>'
-    +'</div></div>').join('');
-  $('mAdmin').style.display='flex';
-}
-async function cambiarRol(id,rol){ const {error}=await sb.from('usuarios').update({rol:rol}).eq('id',id); if(error)toast(error.message); else{panelAdmin();toast('Rol actualizado');} }
-async function bloquear(id,valor){ const {error}=await sb.from('usuarios').update({bloqueado:valor}).eq('id',id); if(error)toast(error.message); else{panelAdmin();toast(valor?'Usuario bloqueado':'Usuario desbloqueado'); if(id===usuario.id&&valor)salir();} }
-
-async function exportar(){
-  cerrarDrawer();
-  const {data,error}=await sb.from('mensajes').select('*').order('id',{ascending:true}).limit(1000);
-  if(error){toast('No se pudo exportar: '+error.message);return;}
-  const lineas=(data||[]).map(m=>'['+new Date(m.creado_en).toLocaleString('es')+'] '+m.sala+' · '+m.usuario+': '+(m.texto||'')+(m.media_url?' ('+m.media_url+')':''));
-  const blob=new Blob(['Bridge Chat — exportación\n\n'+lineas.join('\n')],{type:'text/plain'});
-  const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download='bridge_chat.txt'; a.click();
-  toast('Chats exportados');
-}
-
-function iniciarRealtime(){
+function alternarAdjs(){var m=$('menuAdjs');m.style.display=m.style.display==='none'?'flex':'none';}
+/* ============ MENSAJES ============ */
+async function refrescarMensajes(){
+  if(!APP.salaActiva)return;
   try{
-    canal=sb.channel('bc_'+Date.now())
-    .on('postgres_changes',{event:'INSERT',schema:'public',table:'mensajes'},p=>{
-      if(chatAbierto&&p.new.sala===salaActual) cargarMensajes();
-    })
-    .on('postgres_changes',{event:'UPDATE',schema:'public',table:'usuarios'},p=>{
-      if(p.new.id===usuario.id&&p.new.bloqueado){toast('Fuiste bloqueado por el administrador');salir();}
-    })
-    .subscribe();
+    var msj=await sb('GET','/rest/v1/mensajes?select=*,autor:perfiles(id,nombre,foto_url,rol)&sala_id=eq.'+APP.salaActiva.id+'&order=creado_en.asc&limit=150');
+    var anterior=APP.mensajes.length;
+    APP.mensajes=msj||[];
+    await cargarReacciones();
+    dibujarMensajes();
+    if(APP.mensajes.length>anterior&&APP.mensajes.length>0)autoDesplazar();
+    actualizarPrevisualizacion();
+    if(APP.perfil&&APP.perfil.estado==='bloqueado'){aviso('Tu cuenta fue bloqueada por el administrador.');cerrarSesion();location.reload();}
   }catch(e){}
 }
-
-/* arranque */
-ponerIconos();
-if(!window.supabase){aviso('No se pudo cargar la librería de Supabase. Revisa tu conexión y recarga la página.');}
-else initSB();
-window.addEventListener('error',e=>{ if(!usuario) aviso('Error en la página: '+e.message); });
+function actualizarPrevisualizacion(){
+  if(!APP.salaActiva)return;
+  var u=APP.mensajes[APP.mensajes.length-1];
+  var el=$('prev-'+APP.salaActiva.id);
+  if(el){el.textContent=u?(u.usuario_id===APP.user.id?'Tú: ':''+((u.autor&&u.autor.nombre)?u.autor.nombre.split(' ')[0]+': ':''))+(u.tipo==='texto'?u.texto:'📎 '+u.tipo):'Sin mensajes aún';}
+}
+var MAPA_REACC={};
+async function cargarReacciones(){
+  MAPA_REACC={};
+  if(!APP.mensajes.length)return;
+  var ids=APP.mensajes.map(function(m){return '"'+m.id+'"';}).join(',');
+  try{var rs=await sb('GET','/rest/v1/reacciones?select=*&mensaje_id=in.('+ids+')');
+    (rs||[]).forEach(function(r){(MAPA_REACC[r.mensaje_id]=MAPA_REACC[r.mensaje_id]||[]).push(r);});}catch(e){}
+}
+function dibujarMensajes(){
+  var zona=$('zonaMensajes');zona.innerHTML='';
+  if(!APP.mensajes.length){zona.innerHTML='<div style="text-align:center;color:var(--texto2);margin:auto;font-size:14px"><div style="font-size:44px;margin-bottom:10px">💬</div>Escribe el primer mensaje</div>';$('barraEscribir').style.display='flex';return;}
+  APP.mensajes.forEach(function(m){
+    var mia=m.usuario_id===APP.user.id;
+    var fila=document.createElement('div');fila.className='fila-msj '+(mia?'mia':'ajena');
+    var interior='';
+    if(!mia&&APP.salaActiva.tipo!=='guardados'){interior+='<div class="quien">'+esc(m.autor&&m.autor.nombre?m.autor.nombre:'Anónimo')+(m.autor&&m.autor.rol==='admin'?' 👑':'')+'</div>';}
+    if(m.respuesta_a){
+      var orig=null;for(var i=0;i<APP.mensajes.length;i++){if(APP.mensajes[i].id===m.respuesta_a){orig=APP.mensajes[i];break;}}
+      interior+='<div class="respuesta-caja"><b>'+(orig&&orig.autor?esc(orig.autor.nombre):'Mensaje')+'</b>'+esc(orig?resumen(orig):'…')+'</div>';
+    }
+    interior+=cuerpoMensaje(m);
+    var rs=MAPA_REACC[m.id]||[];
+    if(rs.length){var c={};rs.forEach(function(r){c[r.emoji]=(c[r.emoji]||0)+1;});
+      interior+='<div class="reacciones-fila">'+Object.keys(c).map(function(e){return '<span class="reaccion" data-msj="'+m.id+'" data-emoji="'+e+'">'+e+' '+(c[e]>1?c[e]:'')+'</span>';}).join('')+'</div>';}
+    interior+='<div class="hora">'+hora(m.creado_en)+(m.editado?' · editado':'')+'</div>';
+    fila.innerHTML='<div class="burbuja">'+interior+'</div>';
+    var bur=fila.querySelector('.burbuja');
+    bur.addEventListener('contextmenu',function(ev){ev.preventDefault();menuMensaje(m);});
+    var toque=null,tomoMover=false;
+    bur.addEventListener('touchstart',function(ev){tomoMover=false;toque=setTimeout(function(){if(!tomoMover)menuMensaje(m);},550);},{passive:true});
+    bur.addEventListener('touchmove',function(){tomoMover=true;},{passive:true});
+    bur.addEventListener('touchend',function(){clearTimeout(toque);});
+    fila.querySelectorAll('.reaccion').forEach(function(r){r.onclick=function(ev){ev.stopPropagation();alternarReaccion(m,r.dataset.emoji);};});
+    zona.appendChild(fila);
+  });
+  $('barraEscribir').style.display='flex';
+}
+function resumen(m){return m.tipo==='texto'?m.texto:'['+m.tipo+']';}
+function cuerpoMensaje(m){
+  if(m.tipo==='foto')return '<img class="foto-msj" src="'+esc(m.archivo_url)+'" onclick="verImagen(\''+m.id+'\')" alt="foto">'+(m.texto?'<div>'+esc(m.texto)+'</div>':'');
+  if(m.tipo==='archivo')return '<a href="'+esc(m.archivo_url)+'" target="_blank" rel="noopener">📎 Archivo</a>'+(m.texto?'<div>'+esc(m.texto)+'</div>':'');
+  if(m.tipo==='voz')return '<div class="reproductor-voz">🎙️<audio controls src="'+esc(m.archivo_url)+'"></audio></div>';
+  if(m.tipo==='ubicacion'){try{var u=JSON.parse(m.texto);return '<a href="https://www.openstreetmap.org/?mlat='+u.lat+'&mlon='+u.lon+'" target="_blank" rel="noopener">📍 Ubicación en el mapa</a>';}catch(e){return '<div>'+esc(m.texto)+'</div>';}}
+  if(m.tipo==='sticker')return '<div style="font-size:46px;text-align:center">'+m.texto+'</div>';
+  return '<div>'+esc(m.texto)+'</div>';
+}
+function verImagen(id){var m=APP.mensajes.find(function(x){return x.id===id;});if(!m)return;window.open(m.archivo_url,'_blank');}
+function autoDesplazar(){var z=$('zonaMensajes');z.scrollTop=z.scrollHeight;}
+/* ============ ENVIAR ============ */
+function botonPrincipal(){
+  var grabando=$('botonEnviar').dataset.grabando;
+  if(grabando==='1'){detenerVoz();return;}
+  enviar();
+}
+function cambiarBoton(){/* mantiene el icono */var e=$('iconoEnviar');if(e)e.innerHTML='<path d="M2 21 23 12 2 3v7l15 2-15 2z"/>';}
+async function enviar(){
+  if(!APP.salaActiva)return;
+  var el=$('entrada');var texto=el.textContent.trim();
+  if(!texto&&!APP.editando)return;
+  if(APP.editando){
+    cargar(true);
+    try{await sb('PATCH','/rest/v1/mensajes?id=eq.'+APP.editando.id,{texto:texto,editado:true});APP.editando=null;el.textContent='';await refrescarMensajes();}
+    catch(e){aviso('No se pudo editar: '+e.message);}
+    cargar(false);return;
+  }
+  if(!texto)return;
+  el.textContent='';
+  cargar(true);
+  try{
+    await sb('POST','/rest/v1/mensajes',{sala_id:APP.salaActiva.id,usuario_id:APP.user.id,texto:texto,tipo:'texto',respuesta_a:APP.respuestaA},{'Prefer':'return=minimal'});
+    APP.respuestaA=null;await refrescarMensajes();
+  }catch(e){aviso('No se pudo enviar: '+e.message);el.textContent=texto;}
+  cargar(false);
+}
+/* ============ ACCIONES DE MENSAJE ============ */
+const EMOJIS=['❤️','😂','👍','😮','😢','🔥'];
+function menuMensaje(m){
+  var html='<div class="item" data-a="reaccionar"><span style="font-size:18px">❤️😂👍😮😢🔥</span> Reaccionar</div>';
+  html+='<div class="item" data-a="responder"><svg viewBox="0 0 24 24"><path d="M10 9V5l-7 7 7 7v-4c5 0 8.5 1.5 11 5-1-5-4-10-11-10z"/></svg> Responder</div>';
+  html+='<div class="item" data-a="copiar"><svg viewBox="0 0 24 24"><path d="M16 1H4a2 2 0 0 0-2 2v14h2V3h12zm3 4H8a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2z"/></svg> Copiar</div>';
+  html+='<div class="item" data-a="guardar"><svg viewBox="0 0 24 24"><path d="M17 3H7a2 2 0 0 0-2 2v16l7-3 7 3V5a2 2 0 0 0-2-2z"/></svg> Guardar en 📌</div>';
+  if(m.usuario_id===APP.user.id)html+='<div class="item" data-a="editar"><svg viewBox="0 0 24 24"><path d="M3 17.25V21h3.75L17.8 9.94l-3.75-3.75zM20.7 7a1 1 0 0 0 0-1.4l-2.3-2.3a1 1 0 0 0-1.4 0l-1.8 1.8 3.7 3.75z"/></svg> Editar</div>';
+  if(m.usuario_id===APP.user.id||esAdmin())html+='<div class="item rojo" data-a="borrar"><svg viewBox="0 0 24 24"><path d="M6 19a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2V7H6zM19 4h-3.5l-1-1h-5l-1 1H5v2h14z"/></svg> Borrar</div>';
+  var modal=$('modalAccion');modal.innerHTML=html;
+  modal.querySelectorAll('.item').forEach(function(it){
+    it.onclick=function(){
+      cerrarModales();
+      var a=it.dataset.a;
+      if(a==='reaccionar')menuReaccionar(m);
+      if(a==='responder'){APP.respuestaA=m.id;$('entrada').focus();aviso('Respondiendo a: '+resumen(m).slice(0,30));}
+      if(a==='copiar'){navigator.clipboard&&navigator.clipboard.writeText(m.texto||'');aviso('Copiado');}
+      if(a==='guardar')guardarEn(m);
+      if(a==='editar'){APP.editando=m;$('entrada').textContent=m.texto||'';$('entrada').focus();}
+      if(a==='borrar')borrarMensaje(m);
+    };
+  });
+  $('fondoAccion').classList.add('activo');
+}
+function menuReaccionar(m){
+  var modal=$('modalAccion');
+  modal.innerHTML=EMOJIS.map(function(e){return '<div class="item" data-e="'+e+'" style="font-size:24px;justify-content:center;display:inline-flex;width:31%">'+e+'</div>';}).join('');
+  modal.querySelectorAll('.item').forEach(function(it){it.onclick=function(){cerrarModales();alternarReaccion(m,it.dataset.e);};});
+  $('fondoAccion').classList.add('activo');
+}
+async function alternarReaccion(m,emoji){
+  try{
+    var mis=(MAPA_REACC[m.id]||[]).filter(function(r){return r.usuario_id===APP.user.id&&r.emoji===emoji;});
+    if(mis.length){await sb('DELETE','/rest/v1/reacciones?id=eq.'+mis[0].id);}
+    else{await sb('POST','/rest/v1/reacciones',{mensaje_id:m.id,usuario_id:APP.user.id,emoji:emoji},{'Prefer':'return=minimal'});}
+    await cargarReacciones();dibujarMensajes();
+  }catch(e){aviso('No se pudo reaccionar: '+e.message);}
+}
+async function guardarEn(m){
+  var g=APP.salas.find(function(s){return s.tipo==='guardados';});
+  if(!g){aviso('No existe la sala de guardados');return;}
+  try{
+    await sb('POST','/rest/v1/mensajes',{sala_id:g.id,usuario_id:APP.user.id,texto:m.texto,tipo:m.tipo,archivo_url:m.archivo_url},{'Prefer':'return=minimal'});
+    aviso('Guardado en Mensajes guardados 📌');await cargarSalas();
+  }catch(e){aviso('No se pudo guardar: '+e.message);}
+}
+async function borrarMensaje(m){
+  if(!confirm('¿Borrar este mensaje?'))return;
+  try{await sb('DELETE','/rest/v1/mensajes?id=eq.'+m.id);await refrescarMensajes();}catch(e){aviso('No se pudo borrar: '+e.message);}
+}
+/* ============ ADJUNTOS ============ */
+async function tomarFoto(){
+  var inp=document.createElement('input');inp.type='file';inp.accept='image/*,application/pdf,.zip,.doc,.docx,.txt,audio/*,video/*';
+  inp.onchange=async function(){
+    var f=inp.files[0];if(!f)return;
+    cargar(true);
+    try{
+      var url=await subirArchivo(f);
+      var esFoto=(f.type||'').indexOf('image/')===0;
+      await sb('POST','/rest/v1/mensajes',{sala_id:APP.salaActiva.id,usuario_id:APP.user.id,texto:'',tipo:esFoto?'foto':'archivo',archivo_url:url},{'Prefer':'return=minimal'});
+      await refrescarMensajes();
+    }catch(e){aviso('No se pudo subir: '+e.message);}
+    cargar(false);
+  };
+  inp.click();
+}
+function enviarUbicacion(){
+  if(!navigator.geolocation){aviso('Tu navegador no permite geolocalización');return;}
+  cargar(true);
+  navigator.geolocation.getCurrentPosition(async function(p){
+    try{
+      await sb('POST','/rest/v1/mensajes',{sala_id:APP.salaActiva.id,usuario_id:APP.user.id,texto:JSON.stringify({lat:p.coords.latitude.toFixed(5),lon:p.coords.longitude.toFixed(5)}),tipo:'ubicacion'},{'Prefer':'return=minimal'});
+      await refrescarMensajes();cargar(false);
+    }catch(e){cargar(false);aviso('No se pudo enviar la ubicación: '+e.message);}
+  },function(){cargar(false);aviso('No se pudo obtener la ubicación (permiso denegado).');},{enableHighAccuracy:true});
+}
+function mostrarStickers(){
+  var lista=['😀','😂','🥰','😎','🤩','😴','🤯','🥳','😡','👍','🙌','👏','🙏','💪','🔥','💯','🎉','🎁','🍕','☕','⚽','🚗','✈️','🌈','⭐','❤️','💙','💜','🌹','🎂','🎈','🎵'];
+  $('rejillaStickers').innerHTML=lista.map(function(s){return '<div class="sticker">'+s+'</div>';}).join('');
+  $('rejillaStickers').querySelectorAll('.sticker').forEach(function(st){
+    st.onclick=async function(){cerrarModales();if(!APP.salaActiva)return;cargar(true);
+      try{await sb('POST','/rest/v1/mensajes',{sala_id:APP.salaActiva.id,usuario_id:APP.user.id,texto:st.textContent,tipo:'sticker'},{'Prefer':'return=minimal'});await refrescarMensajes();}
+      catch(e){aviso('Error: '+e.message);}cargar(false);};
+  });
+  $('fondoStickers').classList.add('activo');
+}
+var grabadora=null,fragmento=null;
+async function grabarVoz(){
+  if(grabadora){detenerVoz();return;}
+  try{
+    var flujo=await navigator.mediaDevices.getUserMedia({audio:true});
+    grabadora=new MediaRecorder(flujo);fragmento=[];
+    grabadora.ondataavailable=function(e){fragmento.push(e.data);};
+    grabadora.onstop=async function(){
+      flujo.getTracks().forEach(function(t){t.stop();});
+      var bol=new Blob(fragmento,{type:'audio/webm'});
+      $('botonEnviar').dataset.grabando='';$('iconoEnviar').innerHTML='<path d="M2 21 23 12 2 3v7l15 2-15 2z"/>';
+      cargar(true);
+      try{
+        var f=new File([bol],'voz_'+Date.now()+'.webm',{type:'audio/webm'});
+        var url=await subirArchivo(f);
+        await sb('POST','/rest/v1/mensajes',{sala_id:APP.salaActiva.id,usuario_id:APP.user.id,texto:'',tipo:'voz',archivo_url:url},{'Prefer':'return=minimal'});
+        await refrescarMensajes();
+      }catch(e){aviso('No se pudo enviar la nota de voz: '+e.message);}
+      grabadora=null;cargar(false);
+    };
+    grabadora.start();
+    $('botonEnviar').dataset.grabando='1';$('iconoEnviar').innerHTML='<rect x="6" y="6" width="12" height="12" rx="2"/>';
+    aviso('Grabando… toca el botón para terminar y enviar');
+  }catch(e){aviso('No se pudo usar el micrófono: '+e.message);}
+}
+function detenerVoz(){if(grabadora&&grabadora.state!=='inactive')grabadora.stop();}
+/* ============ HISTORIAS ============ */
+async function cargarHistorias(){
+  try{var h=await sb('GET','/rest/v1/historias?select=*,autor:perfiles(id,nombre,foto_url)&expira_en=gt.'+new Date().toISOString()+'&order=creado_en.desc');
+    APP.historias=h||[];dibujarHistorias();}catch(e){}
+}
+function dibujarHistorias(){
+  var f=$('historiasFila');f.innerHTML='';
+  var agregar=document.createElement('div');agregar.className='historia';
+  agregar.innerHTML='<div class="avatar" style="background:var(--panel2);color:var(--texto);font-size:24px">＋</div><span>Mi historia</span>';
+  agregar.onclick=nuevaHistoria;f.appendChild(agregar);
+  APP.historias.forEach(function(h){
+    var d=document.createElement('div');d.className='historia';
+    var visto=APP.historiasVistas.indexOf(h.id)>=0;
+    d.innerHTML='<div class="anillo'+(visto?' visto':'')+'"><div class="avatar">'+(h.autor&&h.autor.foto_url?'<img src="'+esc(h.autor.foto_url)+'">':inicial(h.autor&&h.autor.nombre))+'</div></div><span>'+esc(h.autor&&h.autor.nombre?h.autor.nombre:'—')+'</span>';
+    d.onclick=function(){verHistoria(h);};
+    f.appendChild(d);
+  });
+}
+function nuevaHistoria(){
+  var inp=document.createElement('input');inp.type='file';inp.accept='image/*';
+  inp.onchange=async function(){
+    var f=inp.files[0];if(!f)return;
+    var t=prompt('Escribe un texto para tu historia (opcional):')||'';
+    cargar(true);
+    try{
+      var url=await subirArchivo(f);
+      await sb('POST','/rest/v1/historias',{usuario_id:APP.user.id,imagen_url:url,texto:t,expira_en:new Date(Date.now()+24*3600*1000).toISOString()},{'Prefer':'return=minimal'});
+      await cargarHistorias();aviso('Historia publicada ✨');
+    }catch(e){aviso('No se pudo publicar: '+e.message);}
+    cargar(false);
+  };
+  inp.click();
+}
+var indiceHistoria=0,tempHistoria=null;
+function verHistoria(h){
+  var lista=APP.historias.slice().reverse();indiceHistoria=lista.indexOf(h);
+  if(indiceHistoria<0)indiceHistoria=0;
+  mostrarHistoriaActual(lista);APP._hlista=lista;
+}
+function mostrarHistoriaActual(lista){
+  var h=lista[indiceHistoria];if(!h)return;
+  APP.historiasVistas.push(h.id);localStorage.setItem('bc_vistas',JSON.stringify(APP.historiasVistas));
+  $('imagenHistoria').src=h.imagen_url||'';$('imagenHistoria').style.display=h.imagen_url?'block':'none';
+  $('textoHistoria').textContent=h.texto||'';
+  var b=$('barraHistoria');b.innerHTML='';
+  lista.forEach(function(x,i){var d=document.createElement('div');if(i===indiceHistoria)d.innerHTML='<i></i>';b.appendChild(d);});
+  dibujarHistorias();
+  $('visorHistoria').classList.add('activo');
+  if(tempHistoria)clearTimeout(tempHistoria);
+  tempHistoria=setTimeout(function(){siguienteHistoria();},8000);
+}
+function siguienteHistoria(){var l=APP._hlista||[];indiceHistoria++;if(indiceHistoria>=l.length){cerrarHistoria();return;}mostrarHistoriaActual(l);}
+function cerrarHistoria(){$('visorHistoria').classList.remove('activo');if(tempHistoria)clearTimeout(tempHistoria);dibujarHistorias();}
+$('imagenHistoria').onclick=function(){siguienteHistoria();};
+/* ============ GRUPOS, TEMA, EXPORTAR, ADMIN ============ */
+var callbackPregunta=null;
+function preguntar(titulo,conValor,cb){
+  $('preguntaTitulo').textContent=titulo;
+  $('preguntaValor').style.display=conValor?'block':'none';$('preguntaValor').value='';
+  ocultarError('errorPregunta');callbackPregunta=cb;
+  $('fondoPregunta').classList.add('activo');
+}
+function responderPregunta(){
+  ocultarError('errorPregunta');
+  var v=$('preguntaValor').value.trim();
+  if(callbackPregunta)callbackPregunta(v);
+}
+async function crearGrupo(){
+  cerrarGaveta();
+  preguntar('Nombre del grupo',true,async function(v){
+    if(!v){mostrarError('errorPregunta','Escribe un nombre para el grupo.');return;}
+    cerrarModales();cargar(true);
+    try{
+      var g=await sb('POST','/rest/v1/salas',{nombre:v,tipo:'grupo',creado_por:APP.user.id},{'Prefer':'return=representation'});
+      if(g&&g[0]){await sb('POST','/rest/v1/salas_miembros',{sala_id:g[0].id,usuario_id:APP.user.id});APP.salas.push(g[0]);dibujarSalas();abrirSala(g[0]);}
+    }catch(e){aviso('No se pudo crear el grupo: '+e.message);}
+    cargar(false);
+  });
+}
+function cambiarTema(){document.body.classList.toggle('claro');localStorage.setItem('bc_tema',document.body.classList.contains('claro')?'claro':'oscuro');cerrarGaveta();}
+function exportarChat(){
+  if(!APP.salaActiva){aviso('Abre un chat primero');return;}
+  var t='Bridge Chat — '+APP.salaActiva.nombre+'\n\n';
+  APP.mensajes.forEach(function(m){
+    t+='['+new Date(m.creado_en).toLocaleString()+'] '+(m.usuario_id===APP.user.id?'Tú':(m.autor?m.autor.nombre:'—'))+': '+resumen(m)+'\n';
+  });
+  var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([t],{type:'text/plain'}));a.download='chat_'+Date.now()+'.txt';a.click();
+  cerrarGaveta();aviso('Chat exportado');
+}
+async function panelAdmin(){
+  cerrarGaveta();if(!esAdmin()){aviso('Solo el administrador');return;}
+  cargar(true);
+  try{
+    var ps=await sb('GET','/rest/v1/perfiles?select=*&order=creado_en.asc');
+    var cont=$('panelesAdmin');cont.innerHTML='';
+    (ps||[]).forEach(function(p){
+      var f=document.createElement('div');f.className='fila-perfil';
+      f.innerHTML='<div class="mini">'+(p.foto_url?'<img src="'+esc(p.foto_url)+'">':inicial(p.nombre))+'</div><div class="datos"><b>'+esc(p.nombre)+(p.rol==='admin'?' 👑':'')+(p.estado==='bloqueado'?' 🚫':'')+'</b><span>'+esc(p.correo||'')+'</span></div>'
+        +(p.id===APP.user.id?'<span style="font-size:11px;color:var(--texto2)">Tú</span>':
+        '<button class="mini-btn" data-a="admin">Admin</button><button class="mini-btn" data-a="bloq">'+(p.estado==='bloqueado'?'Activar':'Bloquear')+'</button>');
+      f.querySelectorAll('.mini-btn').forEach(function(b){
+        b.onclick=async function(){
+          var a=b.dataset.a;cargar(true);
+          try{
+            if(a==='admin')await sb('PATCH','/rest/v1/perfiles?id=eq.'+p.id,{rol:p.rol==='admin'?'user':'admin'});
+            else await sb('PATCH','/rest/v1/perfiles?id=eq.'+p.id,{estado:p.estado==='bloqueado'?'activo':'bloqueado'});
+            panelAdmin();
+          }catch(e){aviso('Error: '+e.message);cargar(false);}
+        };
+      });
+      cont.appendChild(f);
+    });
+    $('fondoAdmin').classList.add('activo');
+  }catch(e){aviso('Error: '+e.message);}
+  cargar(false);
+}
+/* ============ GAVETA Y MODALES ============ */
+function abrirGaveta(){$('gaveta').classList.add('abierta');$('gavetaFondo').classList.add('activo');}
+function cerrarGaveta(){$('gaveta').classList.remove('abierta');$('gavetaFondo').classList.remove('activo');}
+function cerrarModales(){['fondoAccion','fondoStickers','fondoPregunta','fondoAdmin'].forEach(function(id){$(id).classList.remove('activo');});callbackPregunta=null;}
+/* ============ BOTÓN DE ATRAS ============ */
+window.addEventListener('popstate',function(){
+  if(APP.salaActiva){atras();}
+  else if($('visorHistoria').classList.contains('activo'))cerrarHistoria();
+  else if($('gaveta').classList.contains('abierta'))cerrarGaveta();
+});
+/* ============ ARRANQUE ============ */
+document.addEventListener('keydown',function(e){if(e.key==='Escape')cerrarModales();});
+$('entrada').addEventListener('keydown',function(e){if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();enviar();}});
+window.addEventListener('load',function(){
+  if(localStorage.getItem('bc_tema')==='claro')document.body.classList.add('claro');
+  $('cfgUrl').value=APP.url||'https://uypowqvwaiaifrbpbhzi.supabase.co';
+  $('cfgKey').value=APP.key||'';
+  $('cfgAdmin').value=APP.adminEmail||'';
+  if(!APP.url||!APP.key){$('pantallaConfig').classList.add('activa');return;}
+  iniciar();
+});
 </script>
 </body>
 </html>
