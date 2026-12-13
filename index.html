@@ -71,7 +71,7 @@ textarea.field{resize:vertical;min-height:90px}
 .post-actions button{background:transparent;border:0;color:var(--muted);font-size:10px}
 .post-actions button:hover{color:var(--gold)}
 .chat-layout{height:calc(100vh - 125px);min-height:500px;display:grid;grid-template-columns:290px 1fr;gap:14px}
-.chat-list{overflow:auto}.chat-row{padding:12px;border-bottom:1px solid var(--line);display:flex;gap:10px;cursor:pointer;border-radius:10px}
+.chat-list{overflow:auto}.chat-row{position:relative;padding:12px;border-bottom:1px solid var(--line);display:flex;gap:10px;cursor:pointer;border-radius:10px}
 .chat-row:hover,.chat-row.selected{background:#263751}
 .chat-row strong{font-size:11px}.chat-row small{display:block;color:var(--muted);font-size:9px;margin-top:4px}
 .chat-window{display:flex;flex-direction:column;min-width:0}
@@ -109,6 +109,26 @@ th{color:var(--gold)}
 .badge{position:absolute;top:-5px;right:-5px;background:var(--danger);color:#fff;
  font-size:9px;font-weight:800;min-width:16px;height:16px;border-radius:8px;
  display:grid;place-items:center;padding:0 4px}
+.nav button{position:relative}
+.nav .badge{top:8px;right:8px}
+.chat-row .badge{top:8px;right:8px}
+.emoji-panel{position:absolute;bottom:58px;left:12px;background:var(--panel);
+ border:1px solid var(--line);border-radius:14px;padding:10px;z-index:50;
+ width:290px;max-height:260px;overflow:auto;box-shadow:0 8px 30px #0008}
+.emoji-panel.hidden{display:none}
+.emoji-tabs{display:flex;gap:4px;margin-bottom:8px;flex-wrap:wrap}
+.emoji-tabs button{background:#263751;border:1px solid var(--line);color:#dce6f5;
+ border-radius:8px;padding:5px 8px;font-size:13px}
+.emoji-tabs button.active{border-color:var(--gold);color:var(--gold)}
+.emoji-grid{display:grid;grid-template-columns:repeat(8,1fr);gap:2px}
+.emoji-grid button{background:transparent;border:0;font-size:20px;padding:4px;border-radius:6px}
+.emoji-grid button:hover{background:#263751}
+.sticker-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.sticker-grid button{background:#263751;border:1px solid var(--line);border-radius:10px;
+ font-size:34px;padding:8px}
+.sticker-grid button:hover{border-color:var(--gold)}
+.bubble.sticker{background:transparent;padding:2px;font-size:52px;line-height:1.2}
+.bubble.sticker small{display:none}
 @media(max-width:900px){
  .sidebar{transform:translateX(-100%);transition:.25s}.sidebar.open{transform:translateX(0)}
  .main{margin-left:0;width:100%}.mobile-menu{display:inline-grid;place-items:center}
@@ -136,7 +156,9 @@ th{color:var(--gold)}
   <button data-view="stories"><i class="fa-solid fa-circle-play"></i>Historias</button>
   <button data-view="people"><i class="fa-solid fa-users"></i>Personas</button>
   <div class="nav-label">COMUNICACIÓN</div>
-  <button data-view="chats"><i class="fa-solid fa-comments"></i>Mensajes y chats</button>
+  <button data-view="chats" style="position:relative"><i class="fa-solid fa-comments"></i>Mensajes y chats
+   <span id="chatBadge" class="badge" style="display:none">0</span>
+  </button>
   <button data-view="groups"><i class="fa-solid fa-people-group"></i>Grupos y comunidades</button>
   <button data-view="saved"><i class="fa-solid fa-bookmark"></i>Guardados</button>
   <div class="nav-label">MI CUENTA</div>
@@ -215,7 +237,7 @@ th{color:var(--gold)}
     <div class="card chat-list" id="chatList">
      <div class="empty">Tus conversaciones aparecerán aquí.</div>
     </div>
-    <div class="card chat-window">
+    <div class="card chat-window" style="position:relative">
      <div id="chatHeading" class="post-head">
       <div class="avatar">B</div>
       <strong>Selecciona una conversación</strong>
@@ -226,10 +248,18 @@ th{color:var(--gold)}
      <div class="composer">
       <div style="flex:1;min-width:0">
        <div class="composer-tools">
+        <button title="Emojis y stickers" onclick="toggleEmojiPanel()"><i class="fa-regular fa-face-smile"></i></button>
         <button title="Adjuntar archivo" onclick="document.getElementById('chatFile').click()"><i class="fa-solid fa-paperclip"></i></button>
-        <button title="Emoji" onclick="insertEmoji()"><i class="fa-regular fa-face-smile"></i></button>
         <button title="Encuesta" onclick="openModal('pollModal')"><i class="fa-solid fa-square-poll-vertical"></i></button>
         <button title="Copiar limpio" onclick="copyLastClean()"><i class="fa-regular fa-copy"></i></button>
+       </div>
+       <div class="emoji-panel hidden" id="emojiPanel">
+        <div class="emoji-tabs">
+         <button class="active" onclick="emojiTab('emoji',this)">😊 Emojis</button>
+         <button onclick="emojiTab('sticker',this)">🐾 Stickers</button>
+        </div>
+        <div class="emoji-grid" id="emojiGrid"></div>
+        <div class="sticker-grid hidden" id="stickerGrid"></div>
        </div>
        <textarea class="field" id="messageText" placeholder="Escribe un mensaje…"></textarea>
        <input type="file" id="chatFile" class="hidden" onchange="uploadChatFile(this.files[0]); this.value='';">
@@ -411,7 +441,8 @@ th{color:var(--gold)}
 <script>
 /* =========================================================
    BRIDGE CHAT PRO SOCIAL
-   SUPABASE, AUTENTICACIÓN, SUSCRIPCIONES Y SOCIALES
+   SUPABASE, AUTENTICACIÓN, SUSCRIPCIONES, NOTIFICACIONES,
+   CONTADOR DE MENSAJES SIN LEER, EMOJIS Y STICKERS
 ========================================================= */
 
 const SUPABASE_URL = "https://uypowqvwaiaifrbpbhzi.supabase.co";
@@ -427,6 +458,7 @@ let currentChat = null;
 let currentMessages = [];
 let peopleCache = [];
 let mySubscriptions = new Set();
+let unreadByChat = {};
 let authModeValue = "login";
 
 /* UTILIDADES */
@@ -633,7 +665,7 @@ async function submitAuth() {
  await initializeApp();
 }
 
-/* CIERRE DE SESIÓN BLINDADO: cierra siempre, aunque Supabase falle */
+/* CIERRE DE SESIÓN BLINDADO */
 
 async function logout() {
  try {
@@ -1066,6 +1098,7 @@ async function loadChats() {
  if (!chatIds.length) {
   $("chatList").innerHTML = '<div class="empty">Todavía no tienes conversaciones.</div>';
   $("groupList").innerHTML = '<div class="empty">Todavía no hay grupos.</div>';
+  await refreshUnreadCounts();
   return;
  }
 
@@ -1083,12 +1116,13 @@ async function loadChats() {
  }
 
  $("chatList").innerHTML = (chats || []).map(chat => `
-  <div class="chat-row" onclick="openChat('${escapeHTML(chat.id)}')">
+  <div class="chat-row" data-chat="${escapeHTML(chat.id)}" onclick="openChat('${escapeHTML(chat.id)}')">
    <div class="avatar">${escapeHTML(initials(chat.title || chat.chat_type || "C"))}</div>
    <div>
     <strong>${escapeHTML(chat.title || (chat.chat_type === "private" ? "Chat privado" : "Grupo"))}</strong>
     <small>${escapeHTML(chat.chat_type || "chat")}</small>
    </div>
+   <span class="badge" style="display:none">0</span>
   </div>
  `).join("") || '<div class="empty">No hay conversaciones.</div>';
 
@@ -1102,6 +1136,8 @@ async function loadChats() {
     <button class="btn secondary small" onclick="openChat('${escapeHTML(chat.id)}')">Abrir</button>
    </div>
   `).join("") || '<div class="empty">Todavía no hay grupos.</div>';
+
+ await refreshUnreadCounts();
 }
 
 async function chatWith(userId) {
@@ -1287,6 +1323,9 @@ async function openChat(chatId) {
   `;
  }
 
+ delete unreadByChat[chatId];
+ await refreshUnreadCounts();
+
  await loadMessages();
 }
 
@@ -1326,10 +1365,11 @@ async function loadMessages() {
   const name = profile.display_name || profile.username || "Usuario";
   const content = message.content || message.text || message.body || "";
   const mine = senderId === currentUser.id;
+  const isSticker = message.message_type === "sticker";
 
   return `
-   <div class="bubble ${mine ? "mine" : ""}">
-    ${renderMarkdown(content)}
+   <div class="bubble ${mine ? "mine" : ""} ${isSticker ? "sticker" : ""}">
+    ${isSticker ? escapeHTML(content) : renderMarkdown(content)}
     <small>${escapeHTML(mine ? formatDate(message.created_at) : name + " · " + formatDate(message.created_at))}</small>
    </div>
   `;
@@ -1360,7 +1400,8 @@ async function sendMessage() {
   .insert({
    chat_id: currentChat,
    sender_id: currentUser.id,
-   content
+   content,
+   message_type: "text"
   });
 
  if (error) {
@@ -1370,6 +1411,50 @@ async function sendMessage() {
 
  $("messageText").value = "";
  await loadMessages();
+}
+
+/* CONTADOR DE MENSAJES SIN LEER */
+
+async function refreshUnreadCounts() {
+ if (!currentUser) return;
+
+ const { data, error } = await sb.rpc("unread_counts");
+
+ if (error) {
+  console.error("unread_counts:", error);
+  return;
+ }
+
+ unreadByChat = {};
+ (data || []).forEach(row => {
+  unreadByChat[row.chat_id] = Number(row.unread);
+ });
+
+ const total = Object.values(unreadByChat)
+  .reduce((sum, n) => sum + n, 0);
+
+ const badge = $("chatBadge");
+ if (badge) {
+  if (total > 0) {
+   badge.textContent = total > 99 ? "99+" : total;
+   badge.style.display = "grid";
+  } else {
+   badge.style.display = "none";
+  }
+ }
+
+ document.querySelectorAll(".chat-row").forEach(row => {
+  const chatBadge = row.querySelector(".badge");
+  if (!chatBadge) return;
+
+  const count = unreadByChat[row.dataset.chat];
+  if (count > 0) {
+   chatBadge.textContent = count > 99 ? "99+" : count;
+   chatBadge.style.display = "grid";
+  } else {
+   chatBadge.style.display = "none";
+  }
+ });
 }
 
 /* COPIAR LIMPIO */
@@ -1412,14 +1497,94 @@ async function saveMessage(messageId) {
  showToast("Mensaje guardado.");
 }
 
-/* EMOJIS */
+/* EMOJIS Y STICKERS */
 
-function insertEmoji() {
+const EMOJI_SETS = {
+ "😀": ["😀","😃","😄","😁","😆","😅","🤣","😂","🙂","🙃","😉","😊","😇","🥰","😍","🤩","😘","😗","😚","😙","😋","😛","😜","🤪","🤨","🧐","🤓","😎","🥳","😏","😒","😞","😔","😟","😕","🙁","😣","😖","😫","😩","🥺","😢","😭","😤","😠","😡","🤬","🤯","😳","🥵","🥶","😱","😨","😰","😥","😓","🤗","🤔","🤭","🤫","🤥","😶","😐","😑","😬","🙄","😯","😴","🤤","😪","😵","🤐","🥴","🤢","🤮","🤧","😷","🤒","🤕"],
+ "👍": ["👍","👎","👌","🤌","✌️","🤞","🤟","🤘","🤙","👈","👉","👆","👇","☝️","✋","🤚","🖐","🖖","👋","🤝","🙏","💪","🦾","✍️","👏","🙌","👐","🤲","🫶","❤️","🧡","💛","💚","💙","💜","🖤","🤍","💔","❣️","💕","💞","💓","💗","💖","💘","💝","💯","🔥","⭐","✨","⚡","🎉","🎊","🎁","🏆","🥇","💰","💎"],
+ "🐶": ["🐶","🐱","🐭","🐹","🐰","🦊","🐻","🐼","🐨","🐯","🦁","🐮","🐷","🐸","🐵","🙈","🐔","🐧","🐦","🦅","🦉","🦇","🐺","🐗","🐴","🦄","🐝","🐛","🦋","🐌","🐞","🐢","🐍","🐙","🦑","🦀","🐠","🐬","🐳","🌵","🌳","🌴","🌱","🍀","🌺","🌻","🌹","🌸","🌍","🌙","☀️","🌈","⛅","🌧️","❄️","🌊"],
+ "🍕": ["🍕","🍔","🍟","🌭","🍿","🥓","🥚","🍳","🥞","🧇","🥐","🥖","🥨","🧀","🥗","🍝","🍜","🍲","🍣","🍱","🍛","🌮","🌯","🥙","🥪","🍎","🍌","🍓","🍉","🍇","🍒","🍑","🍍","🥭","🥥","🥝","🍩","🍪","🎂","🍰","🧁","🍫","🍬","🍭","🍦","☕","🍵","🥤","🧊","🍺","🍷","🥂","🍾"]
+};
+
+const STICKERS = ["😂","😍","🥳","😭","😱","🤯","😎","🥰","🤗","🙌","👏","👍","🔥","💯","❤️","🎉","🎂","☕","🐶","🐱","🦄","🌈","⚡","💀","🤖","👽","👑","🚀","🌟","💎","🍀","🎨"];
+
+let emojiOpen = false;
+let emojiCategory = "😀";
+
+function buildEmojiPanel() {
+ const grid = $("emojiGrid");
+ if (!grid) return;
+
+ grid.innerHTML = Object.keys(EMOJI_SETS)
+  .map(cat => `
+   <button onclick="emojiTab('${cat}',this)" style="font-size:14px;padding:2px 5px">${cat}</button>
+  `).join("") + EMOJI_SETS[emojiCategory]
+   .map(e => `<button onclick="insertEmojiChar('${e}')">${e}</button>`)
+   .join("");
+
+ const stickers = $("stickerGrid");
+ if (stickers) {
+  stickers.innerHTML = STICKERS
+   .map(s => `<button onclick="sendSticker('${s}')">${s}</button>`)
+   .join("");
+ }
+}
+
+function toggleEmojiPanel() {
+ emojiOpen = !emojiOpen;
+ $("emojiPanel")?.classList.toggle("hidden", !emojiOpen);
+ if (emojiOpen) buildEmojiPanel();
+}
+
+function emojiTab(tab, button) {
+ const isSticker = tab === "sticker";
+
+ if (isSticker) {
+  $("emojiGrid")?.classList.add("hidden");
+  $("stickerGrid")?.classList.remove("hidden");
+ } else {
+  if (EMOJI_SETS[tab]) emojiCategory = tab;
+  $("stickerGrid")?.classList.add("hidden");
+  $("emojiGrid")?.classList.remove("hidden");
+  buildEmojiPanel();
+ }
+
+ document.querySelectorAll(".emoji-tabs button").forEach(b => b.classList.remove("active"));
+ button?.classList.add("active");
+}
+
+function insertEmojiChar(emoji) {
  const textarea = $("messageText");
  if (!textarea) return;
 
- textarea.value += " 😊";
+ textarea.value += emoji;
  textarea.focus();
+}
+
+async function sendSticker(sticker) {
+ if (!currentUser || !currentChat) {
+  showToast("Selecciona una conversación.");
+  return;
+ }
+
+ const { error } = await sb
+  .from("bridge_messages")
+  .insert({
+   chat_id: currentChat,
+   sender_id: currentUser.id,
+   content: sticker,
+   message_type: "sticker"
+  });
+
+ if (error) {
+  showToast("No se pudo enviar el sticker: " + error.message);
+  return;
+ }
+
+ $("emojiPanel")?.classList.add("hidden");
+ emojiOpen = false;
+
+ await loadMessages();
 }
 
 /* ARCHIVOS */
@@ -1857,7 +2022,7 @@ document.querySelectorAll(".nav [data-view]").forEach(button => {
  button.addEventListener("click", () => navigate(button.dataset.view));
 });
 
-/* ACTUALIZACIÓN PERIÓDICA: chat y contador de notificaciones */
+/* ACTUALIZACIÓN PERIÓDICA: chat, notificaciones y mensajes sin leer */
 
 setInterval(() => {
  if (!currentUser) return;
@@ -1867,6 +2032,7 @@ setInterval(() => {
  }
 
  refreshNotificationBadge();
+ refreshUnreadCounts();
 }, 10000);
 
 /* ESTADO INICIAL */
@@ -1876,6 +2042,7 @@ document.addEventListener("visibilitychange", () => {
   if (currentChat) loadMessages();
   loadAnnouncements();
   refreshNotificationBadge();
+  refreshUnreadCounts();
  }
 });
 
