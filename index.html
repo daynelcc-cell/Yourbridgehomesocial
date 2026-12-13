@@ -6,10 +6,9 @@
 <meta name="theme-color" content="#0f172a">
 <title>BRIDGE CHAT PRO SOCIAL</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
-<!-- SDK DE SUPABASE (faltaba: sin esto ningún botón funcionaba) -->
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
 :root{
  --bg:#0f172a;--panel:#17243a;--panel2:#1d2c44;--gold:#e8b84d;
@@ -399,6 +398,9 @@ th{color:var(--gold)}
 </div>
 
 <div class="toast" id="toast"></div>
+
+<!-- SDK DE SUPABASE: cargado al final del body, ANTES de tu script -->
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
 <script>
 /* =========================================================
@@ -1719,7 +1721,7 @@ $("messageText")?.addEventListener("keydown", event => {
  }
 });
 
-/* CIERRE DE VENTANAS (paréntesis corregido) */
+/* CIERRE DE VENTANAS */
 
 document.querySelectorAll(".modal").forEach(modal => {
  modal.addEventListener("click", event => {
