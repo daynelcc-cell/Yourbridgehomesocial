@@ -585,8 +585,23 @@ async function submitAuth() {
    return;
   }
 
+  // Crear el perfil del nuevo usuario para que aparezca en Personas
+  if (data.user) {
+   const { error: profileError } = await sb
+    .from("bridge_profiles")
+    .upsert({
+     id: data.user.id,
+     username: username.toLowerCase(),
+     display_name: username
+    });
+
+   if (profileError) {
+    console.error("No se pudo crear el perfil:", profileError);
+   }
+  }
+
   if (!data.session) {
-   setText("authError", "Cuenta creada. Comprueba la configuración de confirmación de correo en Supabase antes de iniciar sesión.");
+   setText("authError", "Cuenta creada. Si no puedes entrar, desactiva 'Confirm email' en Supabase: Authentication → Providers → Email.");
    return;
   }
 
@@ -611,8 +626,22 @@ async function submitAuth() {
  await initializeApp();
 }
 
+/* CIERRE DE SESIÓN BLINDADO: cierra siempre, aunque Supabase falle */
+
 async function logout() {
- await sb.auth.signOut();
+ try {
+  await sb.auth.signOut();
+ } catch (e) {
+  console.error("signOut:", e);
+ }
+
+ // Limpieza local de respaldo: borra cualquier token guardado por Supabase
+ try {
+  Object.keys(localStorage)
+   .filter(k => k.startsWith("sb-"))
+   .forEach(k => localStorage.removeItem(k));
+ } catch (e) {}
+
  currentUser = null;
  currentProfile = null;
  currentChat = null;
