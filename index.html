@@ -135,6 +135,10 @@ th{color:var(--gold)}
 .sticker-grid button:hover{border-color:var(--gold)}
 .bubble.sticker{background:transparent;padding:2px;font-size:52px;line-height:1.2}
 .bubble.sticker small{display:none}
+.folder-tabs{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:13px}
+.folder-tabs button{background:#263751;color:#dce6f5;border:1px solid var(--line);
+ padding:7px 12px;border-radius:20px;font-size:10px}
+.folder-tabs button.active{color:var(--gold);border-color:var(--gold)}
 @media(max-width:900px){
  .sidebar{transform:translateX(-100%);transition:.25s}.sidebar.open{transform:translateX(0)}
  .main{margin-left:0;width:100%}.mobile-menu{display:inline-grid;place-items:center}
@@ -242,6 +246,7 @@ th{color:var(--gold)}
     <div><h1>Mensajes</h1><p>Conversaciones privadas y grupos.</p></div>
     <button class="btn" onclick="openModal('newChatModal')"><i class="fa-solid fa-plus"></i> Nuevo chat</button>
    </div>
+   <div class="folder-tabs" id="folderTabs"></div>
    <div class="chat-layout">
     <div class="card chat-list" id="chatList">
      <div class="empty">Tus conversaciones aparecerán aquí.</div>
@@ -446,6 +451,32 @@ th{color:var(--gold)}
  </div>
 </div>
 
+<div class="modal" id="chatSettingsModal">
+ <div class="modal-box">
+  <h2>Ajustes del chat</h2>
+  <label class="tiny muted">Nombre (solo el creador)</label>
+  <input id="csTitle" class="field" style="margin:7px 0 13px">
+  <label class="tiny muted">Carpeta</label>
+  <input id="csFolder" class="field" style="margin:7px 0 13px"
+   placeholder="General, Trabajo, Familia…">
+  <label style="display:flex;align-items:center;gap:9px;font-size:12px">
+   <input type="checkbox" id="csMuted"> Silenciar este chat
+  </label>
+  <hr style="border-color:var(--line);margin:16px 0">
+  <label class="tiny muted">Fondo del chat</label>
+  <div style="display:flex;gap:8px;margin:10px 0">
+   <button onclick="setWall('')" style="width:30px;height:30px;border-radius:8px;background:#101c2e;border:1px solid var(--line)"></button>
+   <button onclick="setWall('#123524')" style="width:30px;height:30px;border-radius:8px;background:#123524;border:1px solid var(--line)"></button>
+   <button onclick="setWall('#2b1a3a')" style="width:30px;height:30px;border-radius:8px;background:#2b1a3a;border:1px solid var(--line)"></button>
+   <button onclick="setWall('#3a2b1a')" style="width:30px;height:30px;border-radius:8px;background:#3a2b1a;border:1px solid var(--line)"></button>
+  </div>
+  <div class="form-row">
+   <button class="btn" onclick="saveChatSettings()">Guardar</button>
+   <button class="btn secondary" onclick="closeModal('chatSettingsModal')">Cerrar</button>
+  </div>
+ </div>
+</div>
+
 <div class="toast" id="toast"></div>
 
 <!-- SDK DE SUPABASE: cargado al final del body, ANTES de tu script -->
@@ -454,9 +485,10 @@ th{color:var(--gold)}
 <script>
 /* =========================================================
    BRIDGE CHAT PRO SOCIAL
-   SUPABASE, AUTENTICACIÓN, SUSCRIPCIONES, NOTIFICACIONES,
-   CONTADOR PARPADEANTE, EMOJIS, STICKERS, INSTALACIÓN
-   COMO APP Y ADMINISTRACIÓN CON ELIMINAR USUARIOS
+   SUPABASE, AUTENTICACIÓN, SUSCRIPCIONES, NOTIFICACIONES
+   INSTANTÁNEAS (REALTIME), CONTADOR PARPADEANTE, EMOJIS,
+   STICKERS, CARPETAS Y AJUSTES DE CHAT, IDIOMAS,
+   INSTALACIÓN COMO APP Y ADMINISTRACIÓN
 ========================================================= */
 
 const SUPABASE_URL = "https://uypowqvwaiaifrbpbhzi.supabase.co";
@@ -476,6 +508,9 @@ let unreadByChat = {};
 let lastUnreadTotal = 0;
 let authModeValue = "login";
 let installPromptEvent = null;
+let myMemberships = [];
+let chatFolderFilter = "Todas";
+let folderByChat = {};
 
 /* UTILIDADES */
 
@@ -595,6 +630,63 @@ async function installApp() {
 
  showToast("Usa el menú del navegador: «Añadir a pantalla de inicio» o «Instalar aplicación».");
 }
+
+/* IDIOMAS */
+
+const I18N = {
+ en: {
+  nav: { home:"Social feed", stories:"Stories", people:"People",
+   chats:"Messages and chats", groups:"Groups", saved:"Saved",
+   profile:"My profile", settings:"Settings", admin:"Administration" },
+  titles: { home:"Social feed", stories:"Stories", people:"People",
+   chats:"Messages and chats", groups:"Groups and communities",
+   saved:"Saved", profile:"My profile", settings:"Settings",
+   admin:"Administration" },
+  logout:"Log out"
+ },
+ ru: {
+  nav: { home:"Социальная лента", stories:"Истории", people:"Люди",
+   chats:"Сообщения и чаты", groups:"Группы", saved:"Сохранённое",
+   profile:"Мой профиль", settings:"Настройки", admin:"Администрация" },
+  titles: { home:"Социальная лента", stories:"Истории", people:"Люди",
+   chats:"Сообщения и чаты", groups:"Группы и сообщества",
+   saved:"Сохранённое", profile:"Мой профиль", settings:"Настройки",
+   admin:"Администрация" },
+  logout:"Выйти"
+ }
+};
+
+function applyLanguage() {
+ const lang = localStorage.getItem("bridge_lang") || "es";
+ const t = I18N[lang];
+ if (!t) return;
+
+ document.querySelectorAll(".nav button[data-view]").forEach(b => {
+  const key = b.dataset.view;
+  if (!t.nav?.[key]) return;
+  const icon = b.querySelector("i")?.outerHTML || "";
+  const badge = b.querySelector(".badge")?.outerHTML || "";
+  b.innerHTML = icon + t.nav[key] + badge;
+ });
+
+ Object.entries(t.titles).forEach(([key, value]) => {
+  const h1 = document.querySelector(`#view-${key} .section-head h1`);
+  if (h1) h1.textContent = value;
+ });
+
+ const logoutBtn = document.querySelector(".sidebar-bottom .btn.secondary");
+ if (logoutBtn) logoutBtn.innerHTML =
+  '<i class="fa-solid fa-right-from-bracket"></i> ' + t.logout;
+
+ const langSel = $("languageSelect");
+ if (langSel) langSel.value = lang;
+}
+
+$("languageSelect")?.addEventListener("change", e => {
+ localStorage.setItem("bridge_lang", e.target.value);
+ applyLanguage();
+ showToast("Idioma actualizado.");
+});
 
 /* NAVEGACIÓN */
 
@@ -789,6 +881,8 @@ async function initializeApp() {
  await loadMySubscriptions();
  await refreshNotificationBadge();
 
+ setupRealtime();
+
  await loadFeed();
  await loadAnnouncements();
  await loadPeople();
@@ -816,6 +910,51 @@ async function boot() {
  } else {
   openModal("authModal");
  }
+}
+
+/* TIEMPO REAL: mensajes y notificaciones instantáneos */
+
+function setupRealtime() {
+ if (!currentUser) return;
+
+ sb.channel("bridge-messages")
+  .on("postgres_changes",
+   { event: "INSERT", schema: "public", table: "bridge_messages" },
+   payload => {
+    if (payload.new.chat_id === currentChat) {
+     loadMessages();
+    }
+    refreshUnreadCounts();
+   })
+  .subscribe();
+
+ sb.channel("bridge-notifications")
+  .on("postgres_changes",
+   { event: "INSERT", schema: "public", table: "bridge_notifications" },
+   payload => {
+    if (payload.new.user_id === currentUser.id) {
+     refreshNotificationBadge();
+     notificarEscritorio(payload.new);
+    }
+   })
+  .subscribe();
+}
+
+/* Aviso del sistema (notificación del navegador) */
+
+async function notificarEscritorio(notif) {
+ if (document.visibilityState === "visible") return;
+
+ try {
+  if (Notification.permission === "default") {
+   await Notification.requestPermission();
+  }
+  if (Notification.permission === "granted") {
+   new Notification(notif.title || "Bridge Chat", {
+    body: notif.content || notif.message || ""
+   });
+  }
+ } catch (e) {}
 }
 
 /* PERFIL */
@@ -1144,6 +1283,54 @@ async function toggleSubscribe(targetId) {
  renderPeople(peopleCache);
 }
 
+/* CARPETAS DE CHAT */
+
+function renderFolderTabs() {
+ const tabs = $("folderTabs");
+ if (!tabs) return;
+
+ const folders = [...new Set([
+  "Todas", "General",
+  ...myMemberships.map(m => m.folder).filter(Boolean)
+ ])];
+
+ tabs.innerHTML = folders.map(f => `
+  <button class="${chatFolderFilter === f ? "active" : ""}"
+   onclick="setFolderFilter('${escapeHTML(f)}')">${escapeHTML(f)}</button>
+ `).join("");
+}
+
+function setFolderFilter(folder) {
+ chatFolderFilter = folder;
+ renderFolderTabs();
+
+ document.querySelectorAll("#chatList .chat-row").forEach(row => {
+  const chatId = row.dataset.chat;
+  const folder = folderByChat[chatId] || "General";
+
+  row.style.display =
+   (chatFolderFilter === "Todas" || chatFolderFilter === folder)
+    ? "flex" : "none";
+ });
+}
+
+async function assignFolder(chatId, folder) {
+ const { error } = await sb
+  .from("bridge_chat_members")
+  .update({ folder })
+  .eq("chat_id", chatId)
+  .eq("user_id", currentUser.id);
+
+ if (error) {
+  showToast("No se pudo asignar la carpeta: " + error.message);
+  return;
+ }
+
+ folderByChat[chatId] = folder;
+ showToast("Carpeta: " + folder);
+ await loadChats();
+}
+
 /* CHATS */
 
 async function loadChats() {
@@ -1151,7 +1338,7 @@ async function loadChats() {
 
  const { data: memberships, error } = await sb
   .from("bridge_chat_members")
-  .select("chat_id,member_role,is_muted,last_read_at")
+  .select("chat_id,member_role,is_muted,last_read_at,folder")
   .eq("user_id", currentUser.id);
 
  if (error) {
@@ -1159,6 +1346,11 @@ async function loadChats() {
    escapeHTML(error.message) + '</div>';
   return;
  }
+
+ myMemberships = memberships || [];
+ folderByChat = {};
+ myMemberships.forEach(m => folderByChat[m.chat_id] = m.folder);
+ renderFolderTabs();
 
  const chatIds = (memberships || []).map(m => m.chat_id);
 
@@ -1205,6 +1397,7 @@ async function loadChats() {
   `).join("") || '<div class="empty">Todavía no hay grupos.</div>';
 
  await refreshUnreadCounts();
+ setFolderFilter(chatFolderFilter);
 }
 
 async function chatWith(userId) {
@@ -1387,6 +1580,8 @@ async function openChat(chatId) {
   $("chatHeading").innerHTML = `
    <div class="avatar">${escapeHTML(initials(chat.title || "B"))}</div>
    <strong>${escapeHTML(chat.title || "Conversación")}</strong>
+   <button class="icon-btn" style="margin-left:auto" title="Ajustes del chat"
+    onclick="openChatSettings()"><i class="fa-solid fa-gear"></i></button>
   `;
  }
 
@@ -1442,6 +1637,7 @@ async function loadMessages() {
   `;
  }).join("") || '<div class="empty">Todavía no hay mensajes. ¡Saluda!</div>';
 
+ applyWall(localStorage.getItem("wall_" + currentChat));
  $("messages").scrollTop = $("messages").scrollHeight;
 
  if (currentUser) {
@@ -1478,6 +1674,68 @@ async function sendMessage() {
 
  $("messageText").value = "";
  await loadMessages();
+}
+
+/* AJUSTES DE CHAT */
+
+function setWall(color) {
+ localStorage.setItem("wall_" + currentChat, color);
+ applyWall(color);
+}
+
+function applyWall(color) {
+ const box = $("messages");
+ if (box) box.style.background = color || "#101c2e";
+}
+
+function openChatSettings() {
+ if (!currentChat) {
+  showToast("Selecciona una conversación.");
+  return;
+ }
+
+ const membership = myMemberships.find(m => m.chat_id === currentChat);
+ $("csFolder").value = membership?.folder || "General";
+ $("csMuted").checked = !!membership?.is_muted;
+ $("csTitle").value = "";
+
+ applyWall(localStorage.getItem("wall_" + currentChat));
+ openModal("chatSettingsModal");
+}
+
+async function saveChatSettings() {
+ if (!currentChat) return;
+
+ const folder = $("csFolder").value.trim() || "General";
+ const isMuted = $("csMuted").checked;
+
+ const { error } = await sb
+  .from("bridge_chat_members")
+  .update({ folder, is_muted: isMuted })
+  .eq("chat_id", currentChat)
+  .eq("user_id", currentUser.id);
+
+ if (error) {
+  showToast("No se pudo guardar: " + error.message);
+  return;
+ }
+
+ const newTitle = $("csTitle").value.trim();
+
+ if (newTitle) {
+  const { error: titleError } = await sb
+   .from("bridge_chats")
+   .update({ title: newTitle })
+   .eq("id", currentChat);
+
+  if (titleError) {
+   showToast("Nombre no guardado: " + titleError.message);
+  }
+ }
+
+ closeModal("chatSettingsModal");
+ showToast("Ajustes guardados.");
+ await loadChats();
 }
 
 /* CONTADOR DE MENSAJES SIN LEER (PARPADEANTE) */
@@ -1886,6 +2144,12 @@ async function showNotifications() {
   return;
  }
 
+ try {
+  if (Notification.permission === "default") {
+   await Notification.requestPermission();
+  }
+ } catch (e) {}
+
  const notifications = await loadNotifications();
 
  if (notifications.length) {
@@ -2127,7 +2391,7 @@ document.querySelectorAll(".nav [data-view]").forEach(button => {
  button.addEventListener("click", () => navigate(button.dataset.view));
 });
 
-/* ACTUALIZACIÓN PERIÓDICA: chat, notificaciones y mensajes sin leer */
+/* ACTUALIZACIÓN PERIÓDICA (respaldo de Realtime) */
 
 setInterval(() => {
  if (!currentUser) return;
@@ -2152,6 +2416,7 @@ document.addEventListener("visibilitychange", () => {
 });
 
 setupAppManifest();
+applyLanguage();
 boot();
 
 console.log("BRIDGE CHAT PRO SOCIAL inicializado.");
