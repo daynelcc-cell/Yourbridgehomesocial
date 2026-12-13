@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#0f172a">
 <title>BRIDGE CHAT PRO SOCIAL</title>
+<link rel="manifest" id="appManifest">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -112,6 +113,11 @@ th{color:var(--gold)}
 .nav button{position:relative}
 .nav .badge{top:8px;right:8px}
 .chat-row .badge{top:8px;right:8px}
+@keyframes badgeBlink{
+ 0%,100%{opacity:1;transform:scale(1)}
+ 50%{opacity:.3;transform:scale(1.22)}
+}
+.badge.blink{animation:badgeBlink .9s infinite}
 .emoji-panel{position:absolute;bottom:58px;left:12px;background:var(--panel);
  border:1px solid var(--line);border-radius:14px;padding:10px;z-index:50;
  width:290px;max-height:260px;overflow:auto;box-shadow:0 8px 30px #0008}
@@ -180,6 +186,9 @@ th{color:var(--gold)}
    <h2 id="pageTitle">Muro social</h2>
   </div>
   <div class="top-actions">
+   <button class="icon-btn hidden" id="installBtn" title="Instalar aplicación" onclick="installApp()">
+    <i class="fa-solid fa-download"></i>
+   </button>
    <button class="icon-btn" style="position:relative" onclick="showNotifications()">
     <i class="fa-regular fa-bell"></i>
     <span id="notifBadge" class="badge" style="display:none">0</span>
@@ -319,6 +328,10 @@ th{color:var(--gold)}
     <button class="btn secondary" onclick="showToast('La gestión de sesiones depende de la configuración segura del servidor.')">Sesiones activas</button>
     <button class="btn secondary" onclick="showToast('La privacidad se aplica mediante las políticas RLS de Supabase.')">Privacidad y seguridad</button>
     <hr style="border-color:var(--line);margin:20px 0">
+    <h3 style="font-size:13px">Instalar la aplicación</h3>
+    <p class="tiny muted">Instálala como aplicación en tu móvil o PC. Si tu navegador no muestra el botón, usa el menú del navegador: «Añadir a pantalla de inicio».</p>
+    <button class="btn" onclick="installApp()"><i class="fa-solid fa-mobile-screen"></i> Instalar aplicación</button>
+    <hr style="border-color:var(--line);margin:20px 0">
     <h3 style="font-size:13px">Idioma</h3>
     <select class="field" id="languageSelect">
      <option value="es">Español</option>
@@ -442,7 +455,8 @@ th{color:var(--gold)}
 /* =========================================================
    BRIDGE CHAT PRO SOCIAL
    SUPABASE, AUTENTICACIÓN, SUSCRIPCIONES, NOTIFICACIONES,
-   CONTADOR DE MENSAJES SIN LEER, EMOJIS Y STICKERS
+   CONTADOR PARPADEANTE, EMOJIS, STICKERS, INSTALACIÓN
+   COMO APP Y ADMINISTRACIÓN CON ELIMINAR USUARIOS
 ========================================================= */
 
 const SUPABASE_URL = "https://uypowqvwaiaifrbpbhzi.supabase.co";
@@ -459,7 +473,9 @@ let currentMessages = [];
 let peopleCache = [];
 let mySubscriptions = new Set();
 let unreadByChat = {};
+let lastUnreadTotal = 0;
 let authModeValue = "login";
+let installPromptEvent = null;
 
 /* UTILIDADES */
 
@@ -527,6 +543,57 @@ async function copyText(text) {
   document.execCommand("copy");
   ta.remove();
  }
+}
+
+/* INSTALACIÓN COMO APP (PWA) */
+
+function setupAppManifest() {
+ try {
+  const icon = "data:image/svg+xml," + encodeURIComponent(
+   "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'>" +
+   "<rect width='512' height='512' rx='110' fill='#e8b84d'/>" +
+   "<path d='M96 320c0-90 72-160 160-160s160 70 160 160' fill='none' stroke='#111' stroke-width='40' stroke-linecap='round'/>" +
+   "<rect x='76' y='310' width='360' height='26' rx='13' fill='#111'/>" +
+   "<rect x='150' y='250' width='212' height='18' rx='9' fill='#111'/>" +
+   "</svg>"
+  );
+
+  const manifest = {
+   name: "Bridge Chat Pro Social",
+   short_name: "BridgeChat",
+   start_url: ".",
+   scope: ".",
+   display: "standalone",
+   background_color: "#0f172a",
+   theme_color: "#0f172a",
+   description: "Red social y mensajería Bridge Chat Pro",
+   icons: [{ src: icon, sizes: "any", type: "image/svg+xml", purpose: "any" }]
+  };
+
+  const link = $("appManifest");
+  if (link) {
+   link.href = "data:application/manifest+json," +
+    encodeURIComponent(JSON.stringify(manifest));
+  }
+ } catch (e) {}
+}
+
+window.addEventListener("beforeinstallprompt", event => {
+ event.preventDefault();
+ installPromptEvent = event;
+ $("installBtn")?.classList.remove("hidden");
+});
+
+async function installApp() {
+ if (installPromptEvent) {
+  installPromptEvent.prompt();
+  const { outcome } = await installPromptEvent.userChoice;
+  installPromptEvent = null;
+  if (outcome === "accepted") showToast("Aplicación instalada.");
+  return;
+ }
+
+ showToast("Usa el menú del navegador: «Añadir a pantalla de inicio» o «Instalar aplicación».");
 }
 
 /* NAVEGACIÓN */
@@ -1077,7 +1144,7 @@ async function toggleSubscribe(targetId) {
  renderPeople(peopleCache);
 }
 
-/* CHATS — CAMPO REAL: chat_type */
+/* CHATS */
 
 async function loadChats() {
  if (!currentUser) return;
@@ -1413,7 +1480,7 @@ async function sendMessage() {
  await loadMessages();
 }
 
-/* CONTADOR DE MENSAJES SIN LEER */
+/* CONTADOR DE MENSAJES SIN LEER (PARPADEANTE) */
 
 async function refreshUnreadCounts() {
  if (!currentUser) return;
@@ -1438,8 +1505,10 @@ async function refreshUnreadCounts() {
   if (total > 0) {
    badge.textContent = total > 99 ? "99+" : total;
    badge.style.display = "grid";
+   badge.classList.add("blink");
   } else {
    badge.style.display = "none";
+   badge.classList.remove("blink");
   }
  }
 
@@ -1451,10 +1520,21 @@ async function refreshUnreadCounts() {
   if (count > 0) {
    chatBadge.textContent = count > 99 ? "99+" : count;
    chatBadge.style.display = "grid";
+   chatBadge.classList.add("blink");
   } else {
    chatBadge.style.display = "none";
+   chatBadge.classList.remove("blink");
   }
  });
+
+ if (total > lastUnreadTotal) {
+  try { navigator.vibrate?.(200); } catch (e) {}
+  if (!$("view-chats")?.classList.contains("active")) {
+   showToast("Tienes mensajes nuevos.");
+  }
+ }
+
+ lastUnreadTotal = total;
 }
 
 /* COPIAR LIMPIO */
@@ -1842,12 +1922,36 @@ async function refreshNotificationBadge() {
  if (count && count > 0) {
   badge.textContent = count > 99 ? "99+" : count;
   badge.style.display = "grid";
+  badge.classList.add("blink");
  } else {
   badge.style.display = "none";
+  badge.classList.remove("blink");
  }
 }
 
-/* ADMINISTRACIÓN BÁSICA */
+/* ADMINISTRACIÓN */
+
+async function adminDeleteUser(userId) {
+ if (!isAdmin()) return;
+
+ if (userId === currentUser.id) {
+  showToast("No puedes eliminar tu propia cuenta.");
+  return;
+ }
+
+ if (!confirm("¿Eliminar este usuario definitivamente? Se borrará su perfil y su cuenta.")) return;
+
+ const { error } = await sb.rpc("admin_delete_user", { target: userId });
+
+ if (error) {
+  showToast("No se pudo eliminar: " + error.message);
+  return;
+ }
+
+ showToast("Usuario eliminado.");
+ await adminLoadUsers();
+ await loadPeople();
+}
 
 function adminTab(tab, button) {
  document.querySelectorAll(".admin-tabs button").forEach(b => b.classList.remove("active"));
@@ -1934,7 +2038,7 @@ async function adminLoadUsers() {
  $("adminPanel").innerHTML = `
   <h3>Usuarios</h3>
   <div class="table-wrap"><table>
-   <tr><th>Usuario</th><th>Rol</th><th>Estado</th><th>Registro</th></tr>
+   <tr><th>Usuario</th><th>Rol</th><th>Estado</th><th>Registro</th><th>Acción</th></tr>
    ${(data || []).map(user => `
     <tr>
      <td><strong>${escapeHTML(user.display_name || user.username || "Usuario")}</strong><br>
@@ -1942,6 +2046,7 @@ async function adminLoadUsers() {
      <td>${escapeHTML(user.role || "user")}</td>
      <td>${user.is_blocked ? "Bloqueado" : "Activo"}</td>
      <td>${escapeHTML(formatDate(user.created_at))}</td>
+     <td><button class="btn danger small" onclick="adminDeleteUser('${escapeHTML(user.id)}')">Eliminar</button></td>
     </tr>`).join("")}
   </table></div>
  `;
@@ -2046,6 +2151,7 @@ document.addEventListener("visibilitychange", () => {
  }
 });
 
+setupAppManifest();
 boot();
 
 console.log("BRIDGE CHAT PRO SOCIAL inicializado.");
