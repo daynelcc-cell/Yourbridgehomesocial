@@ -8,6 +8,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+<!-- SDK DE SUPABASE (faltaba: sin esto ningún botón funcionaba) -->
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
 :root{
  --bg:#0f172a;--panel:#17243a;--panel2:#1d2c44;--gold:#e8b84d;
@@ -147,34 +149,6 @@ th{color:var(--gold)}
  </div>
 </aside>
 
-<body>
-<div class="app">
-<aside class="sidebar" id="sidebar">
- <div class="brand">
-  <div class="brand-icon"><i class="fa-solid fa-bridge"></i></div>
-  <div><strong>BRIDGE CHAT PRO</strong><small>SOCIAL NETWORK</small></div>
- </div>
- <div class="nav">
-  <div class="nav-label">SOCIAL</div>
-  <button class="active" data-view="home"><i class="fa-solid fa-house"></i>Muro social</button>
-  <button data-view="stories"><i class="fa-solid fa-circle-play"></i>Historias</button>
-  <button data-view="people"><i class="fa-solid fa-users"></i>Personas</button>
-  <div class="nav-label">COMUNICACIÓN</div>
-  <button data-view="chats"><i class="fa-solid fa-comments"></i>Mensajes y chats</button>
-  <button data-view="groups"><i class="fa-solid fa-people-group"></i>Grupos y comunidades</button>
-  <button data-view="saved"><i class="fa-solid fa-bookmark"></i>Guardados</button>
-  <div class="nav-label">MI CUENTA</div>
-  <button data-view="profile"><i class="fa-solid fa-user"></i>Mi perfil</button>
-  <button data-view="settings"><i class="fa-solid fa-gear"></i>Configuración</button>
-  <div class="nav-label">GESTIÓN</div>
-  <button data-view="admin" id="adminNav" class="hidden"><i class="fa-solid fa-shield-halved"></i>Administración</button>
- </div>
- <div class="sidebar-bottom">
-  <button class="btn secondary" style="width:100%" onclick="logout()"><i class="fa-solid fa-right-from-bracket"></i> Cerrar sesión</button>
-  <p class="tiny muted" style="text-align:center">Tu puente para comunicarte</p>
- </div>
-</aside>
-
 <main class="main">
  <header class="topbar">
   <div style="display:flex;align-items:center;gap:12px">
@@ -182,7 +156,7 @@ th{color:var(--gold)}
    <h2 id="pageTitle">Muro social</h2>
   </div>
   <div class="top-actions">
-   <button class="icon-btn" onclick="showToast('Centro de notificaciones')"><i class="fa-regular fa-bell"></i></button>
+   <button class="icon-btn" onclick="showNotifications()"><i class="fa-regular fa-bell"></i></button>
    <div class="avatar" id="topAvatar">B</div>
   </div>
  </header>
@@ -253,7 +227,7 @@ th{color:var(--gold)}
         <button title="Copiar limpio" onclick="copyLastClean()"><i class="fa-regular fa-copy"></i></button>
        </div>
        <textarea class="field" id="messageText" placeholder="Escribe un mensaje…"></textarea>
-       <input type="file" id="chatFile" class="hidden" onchange="uploadChatFile(this.files[0])">
+       <input type="file" id="chatFile" class="hidden" onchange="uploadChatFile(this.files[0]); this.value='';">
       </div>
       <button class="btn" onclick="sendMessage()" style="height:44px"><i class="fa-solid fa-paper-plane"></i></button>
      </div>
@@ -426,12 +400,10 @@ th{color:var(--gold)}
 
 <div class="toast" id="toast"></div>
 
-<!-- La conexión Supabase y el JavaScript continúan en la PARTE 3 -->
-
 <script>
 /* =========================================================
    BRIDGE CHAT PRO SOCIAL
-   PARTE 3/4 — SUPABASE, AUTENTICACIÓN Y FUNCIONES SOCIALES
+   SUPABASE, AUTENTICACIÓN Y FUNCIONES SOCIALES
 ========================================================= */
 
 const SUPABASE_URL = "https://uypowqvwaiaifrbpbhzi.supabase.co";
@@ -447,7 +419,6 @@ let currentChat = null;
 let currentMessages = [];
 let peopleCache = [];
 let authModeValue = "login";
-let lastCleanMessage = "";
 
 /* UTILIDADES */
 
@@ -504,6 +475,19 @@ function setText(id, value) {
  if (el) el.textContent = value ?? "";
 }
 
+async function copyText(text) {
+ try {
+  await navigator.clipboard.writeText(text);
+ } catch (e) {
+  const ta = document.createElement("textarea");
+  ta.value = text;
+  document.body.appendChild(ta);
+  ta.select();
+  document.execCommand("copy");
+  ta.remove();
+ }
+}
+
 /* NAVEGACIÓN */
 
 function navigate(view) {
@@ -511,7 +495,7 @@ function navigate(view) {
  document.querySelectorAll(".nav button").forEach(el => el.classList.remove("active"));
 
  $("view-" + view)?.classList.add("active");
- document.querySelector(`[data-view="${view}"]`)?.classList.add("active");
+ document.querySelector(`.nav button[data-view="${view}"]`)?.classList.add("active");
 
  const titles = {
   home:"Muro social",
@@ -539,10 +523,6 @@ function navigate(view) {
  if (view === "profile") loadProfile();
  if (view === "admin" && isAdmin()) loadAdmin();
 }
-
-document.querySelectorAll("[data-view]").forEach(button => {
- button.addEventListener("click", () => navigate(button.dataset.view));
-});
 
 /* AUTENTICACIÓN */
 
@@ -608,7 +588,8 @@ async function submitAuth() {
    return;
   }
 
-  showToast("Cuenta creada correctamente.");
+  currentUser = data.user;
+  await initializeApp();
   return;
  }
 
@@ -678,8 +659,10 @@ async function initializeApp() {
 
 sb.auth.onAuthStateChange(async (event, session) => {
  if (session?.user) {
-  currentUser = session.user;
-  setTimeout(() => initializeApp(), 0);
+  if (!currentUser) {
+   currentUser = session.user;
+   setTimeout(() => initializeApp(), 0);
+  }
  } else if (event === "SIGNED_OUT") {
   currentUser = null;
  }
@@ -695,8 +678,6 @@ async function boot() {
   openModal("authModal");
  }
 }
-
-boot();
 
 /* PERFIL */
 
@@ -761,7 +742,7 @@ function renderMarkdown(value) {
 
 $("postText")?.addEventListener("input", event => {
  const preview = $("markdownPreview");
- if (preview) preview.innerHTML = renderMarkdown(event.target.value);
+ if (preview) preview.innerHTML = renderMarkdown(event.target.value) || "Vista previa Markdown aparecerá aquí…";
 });
 
 /* MURO SOCIAL */
@@ -817,7 +798,7 @@ async function loadFeed() {
       <small>${escapeHTML(formatDate(post.created_at))}</small>
      </div>
     </div>
-    <div class="post-content">${renderMarkdown(content)}</div>
+    <div class="post-body">${renderMarkdown(content)}</div>
     <div class="post-actions">
      <button onclick="reactPost('${escapeHTML(post.id)}')"><i class="fa-regular fa-heart"></i> Me gusta</button>
      <button onclick="commentPost('${escapeHTML(post.id)}')"><i class="fa-regular fa-comment"></i> Comentar</button>
@@ -828,7 +809,10 @@ async function loadFeed() {
 }
 
 async function createPost() {
- if (!currentUser) return;
+ if (!currentUser) {
+  showToast("Inicia sesión para publicar.");
+  return;
+ }
 
  const content = $("postText").value.trim();
  if (!content) {
@@ -875,6 +859,8 @@ async function reactPost(postId) {
 }
 
 async function commentPost(postId) {
+ if (!currentUser) return;
+
  const content = prompt("Escribe tu comentario:");
  if (!content?.trim()) return;
 
@@ -895,6 +881,8 @@ async function commentPost(postId) {
 }
 
 async function savePost(postId) {
+ if (!currentUser) return;
+
  const { error } = await sb
   .from("bridge_saved_messages")
   .insert({
@@ -941,12 +929,12 @@ function renderPeople(list) {
  }
 
  container.innerHTML = list.map(person => `
-  <div class="card person-card">
+  <div class="card person">
    <div class="avatar">${escapeHTML(initials(person.display_name || person.username))}</div>
    <strong>${escapeHTML(person.display_name || person.username || "Usuario")}</strong>
    <small>@${escapeHTML(person.username || "")}</small>
    <p class="tiny muted">${escapeHTML(person.bio || "")}</p>
-   <button class="btn" onclick="chatWith('${escapeHTML(person.id)}')">
+   <button class="btn small" onclick="chatWith('${escapeHTML(person.id)}')">
     <i class="fa-solid fa-message"></i> Mensaje
    </button>
   </div>
@@ -982,6 +970,7 @@ async function loadChats() {
 
  if (!chatIds.length) {
   $("chatList").innerHTML = '<div class="empty">Todavía no tienes conversaciones.</div>';
+  $("groupList").innerHTML = '<div class="empty">Todavía no hay grupos.</div>';
   return;
  }
 
@@ -999,13 +988,13 @@ async function loadChats() {
  }
 
  $("chatList").innerHTML = (chats || []).map(chat => `
-  <button class="chat-item" onclick="openChat('${escapeHTML(chat.id)}')">
+  <div class="chat-row" onclick="openChat('${escapeHTML(chat.id)}')">
    <div class="avatar">${escapeHTML(initials(chat.title || chat.chat_type || "C"))}</div>
    <div>
     <strong>${escapeHTML(chat.title || (chat.chat_type === "private" ? "Chat privado" : "Grupo"))}</strong>
     <small>${escapeHTML(chat.chat_type || "chat")}</small>
    </div>
-  </button>
+  </div>
  `).join("") || '<div class="empty">No hay conversaciones.</div>';
 
  $("groupList").innerHTML = (chats || [])
@@ -1015,7 +1004,7 @@ async function loadChats() {
     <div class="avatar">${escapeHTML(initials(chat.title || "G"))}</div>
     <div><strong>${escapeHTML(chat.title || "Grupo")}</strong>
     <small>${escapeHTML(chat.description || "")}</small></div>
-    <button class="btn secondary" onclick="openChat('${escapeHTML(chat.id)}')">Abrir</button>
+    <button class="btn secondary small" onclick="openChat('${escapeHTML(chat.id)}')">Abrir</button>
    </div>
   `).join("") || '<div class="empty">Todavía no hay grupos.</div>';
 }
@@ -1025,7 +1014,7 @@ async function chatWith(userId) {
  if (!person) return;
 
  $("newChatUser").value = person.username || "";
- navigate("chats");
+ openModal("newChatModal");
  await startPrivateChat();
 }
 
@@ -1086,6 +1075,7 @@ async function startPrivateChat() {
 
    if (privateChats?.length) {
     closeModal("newChatModal");
+    navigate("chats");
     await loadChats();
     await openChat(privateChats[0].id);
     return;
@@ -1129,6 +1119,7 @@ async function startPrivateChat() {
  }
 
  closeModal("newChatModal");
+ navigate("chats");
  await loadChats();
  await openChat(newChat.id);
 }
@@ -1178,12 +1169,15 @@ async function createGroup() {
  closeModal("groupModal");
 
  showToast("Grupo creado correctamente.");
+ navigate("chats");
  await loadChats();
  await openChat(chat.id);
 }
 
 async function openChat(chatId) {
  currentChat = chatId;
+
+ document.querySelectorAll(".chat-row").forEach(el => el.classList.remove("selected"));
 
  const { data: chat } = await sb
   .from("bridge_chats")
@@ -1239,14 +1233,9 @@ async function loadMessages() {
   const mine = senderId === currentUser.id;
 
   return `
-   <div class="message ${mine ? "mine" : ""}">
-    <small>${escapeHTML(name)}</small>
-    <div class="message-bubble">${renderMarkdown(content)}</div>
-    <div class="message-tools">
-     <span>${escapeHTML(formatDate(message.created_at))}</span>
-     <button onclick="copyClean('${escapeHTML(message.id)}')">Copiar limpio</button>
-     <button onclick="saveMessage('${escapeHTML(message.id)}')">Guardar</button>
-    </div>
+   <div class="bubble ${mine ? "mine" : ""}">
+    ${renderMarkdown(content)}
+    <small>${escapeHTML(mine ? formatDate(message.created_at) : name + " · " + formatDate(message.created_at))}</small>
    </div>
   `;
  }).join("") || '<div class="empty">Todavía no hay mensajes. ¡Saluda!</div>';
@@ -1295,7 +1284,7 @@ async function copyClean(messageId) {
  if (!message) return;
 
  const text = message.content || message.text || message.body || "";
- await navigator.clipboard.writeText(text);
+ await copyText(text);
  showToast("Texto limpio copiado.");
 }
 
@@ -1306,14 +1295,13 @@ async function copyLastClean() {
   return;
  }
 
- await navigator.clipboard.writeText(
-  last.content || last.text || last.body || ""
- );
-
+ await copyText(last.content || last.text || last.body || "");
  showToast("Último mensaje copiado sin formato.");
 }
 
 async function saveMessage(messageId) {
+ if (!currentUser) return;
+
  const { error } = await sb
   .from("bridge_saved_messages")
   .insert({
@@ -1397,7 +1385,7 @@ async function loadStories() {
  }
 
  $("storyList").innerHTML = (data || []).map(story => `
-  <div class="story-card">
+  <div class="story">
    <div class="avatar">${escapeHTML(initials(story.content || "H"))}</div>
    <p>${escapeHTML(story.content || "")}</p>
    <small>${escapeHTML(formatDate(story.created_at))}</small>
@@ -1406,6 +1394,8 @@ async function loadStories() {
 }
 
 async function createStory() {
+ if (!currentUser) return;
+
  const content = $("storyText").value.trim();
  if (!content) return;
 
@@ -1450,11 +1440,11 @@ async function loadSaved() {
  }
 
  $("savedList").innerHTML = (data || []).map(item => `
-  <div class="saved-item">
+  <article class="post">
    <strong>Elemento guardado</strong>
-   <small>${escapeHTML(formatDate(item.created_at))}</small>
-   <small>${escapeHTML(item.message_id || item.post_id || "")}</small>
-  </div>
+   <small class="muted">${escapeHTML(formatDate(item.created_at))}</small>
+   <p class="tiny muted">${escapeHTML(item.message_id || item.post_id || "")}</p>
+  </article>
  `).join("") || '<div class="empty">No tienes elementos guardados.</div>';
 }
 
@@ -1472,7 +1462,7 @@ async function loadAnnouncements() {
  $("announcements").innerHTML = (data || []).map(item => `
   <div class="card announcement">
    <strong>${escapeHTML(item.title || "Aviso de Bridge")}</strong>
-   <p>${escapeHTML(item.content || item.message || "")}</p>
+   <p class="tiny muted">${escapeHTML(item.content || item.message || "")}</p>
   </div>
  `).join("");
 }
@@ -1544,15 +1534,40 @@ function adminTab(tab, button) {
   return;
  }
 
- const content = {
-  overview: "Resumen de actividad de Bridge Chat.",
-  users: "Gestión de perfiles y usuarios.",
-  moderation: "Moderación de publicaciones y reportes.",
-  notices: "Administración de avisos generales.",
-  security: "La seguridad de las operaciones depende de las políticas RLS y funciones del servidor."
- };
+ if (tab === "users") {
+  adminLoadUsers();
+  return;
+ }
 
- panel.innerHTML = `<h3>${escapeHTML(content[tab] || "Administración")}</h3>`;
+ if (tab === "moderation") {
+  adminLoadReports();
+  return;
+ }
+
+ if (tab === "notices") {
+  panel.innerHTML = `
+   <h3>Avisos generales</h3>
+   <p class="tiny muted">Publica comunicaciones para la comunidad.</p>
+   <button class="btn" onclick="adminCreateAnnouncement()">
+    <i class="fa-solid fa-bullhorn"></i> Crear aviso
+   </button>
+  `;
+  return;
+ }
+
+ if (tab === "security") {
+  panel.innerHTML = `
+   <h3>Seguridad</h3>
+   <p>La autorización de administrador debe verificarse en el servidor mediante RLS y funciones seguras.</p>
+   <p class="tiny muted">No se almacena ninguna clave secreta en este HTML.</p>
+  `;
+  return;
+ }
+
+ panel.innerHTML = `
+  <h3>Resumen de actividad</h3>
+  <p class="tiny muted">Las acciones privilegiadas se validan en Supabase.</p>
+ `;
 }
 
 async function loadAdmin() {
@@ -1575,221 +1590,6 @@ async function loadAdmin() {
  adminTab("overview", document.querySelector(".admin-tabs button"));
 }
 
-</script>
-<!-- CONTINUAR CON LA PARTE 4/4 -->
-
-<script>
-/* =========================================================
-   BRIDGE CHAT PRO SOCIAL
-   PARTE 4/4 — FUNCIONES COMPLEMENTARIAS Y CIERRE
-========================================================= */
-
-/* TRADUCCIÓN AL TOQUE
-   Traducción local básica de expresiones frecuentes.
-   No utiliza servicios externos ni API de pago.
-*/
-
-const QUICK_TRANSLATIONS = {
- "hello":"hola",
- "hi":"hola",
- "good morning":"buenos días",
- "good afternoon":"buenas tardes",
- "good night":"buenas noches",
- "thank you":"gracias",
- "thanks":"gracias",
- "how are you":"cómo estás",
- "i am fine":"estoy bien",
- "goodbye":"adiós",
- "see you":"hasta luego",
- "hola":"hello",
- "buenos días":"good morning",
- "buenas tardes":"good afternoon",
- "buenas noches":"good night",
- "gracias":"thank you",
- "cómo estás":"how are you",
- "estoy bien":"i am fine",
- "adiós":"goodbye",
- "hasta luego":"see you",
- "привет":"hola",
- "спасибо":"gracias",
- "как дела":"cómo estás",
- "доброе утро":"buenos días",
- "до свидания":"adiós"
-};
-
-function translateQuick(text) {
- const key = String(text || "").trim().toLowerCase();
-
- if (QUICK_TRANSLATIONS[key]) return QUICK_TRANSLATIONS[key];
-
- return "Traducción automática no disponible para esta expresión. Puedes copiar el texto y traducirlo con tu servicio habitual.";
-}
-
-async function translateMessage(messageId) {
- const message = currentMessages.find(m => String(m.id) === String(messageId));
-
- if (!message) return;
-
- const original = message.content || message.text || message.body || "";
- const translated = translateQuick(original);
-
- alert("Texto original:\n" + original + "\n\nTraducción:\n" + translated);
-}
-
-/* ACCIONES DE MENSAJES */
-
-function messageActions(messageId) {
- const message = currentMessages.find(m => String(m.id) === String(messageId));
- if (!message) return;
-
- const text = message.content || message.text || message.body || "";
-
- const choice = prompt(
-  "Acciones del mensaje:\n" +
-  "1. Copiar limpio\n" +
-  "2. Traducir al toque\n" +
-  "3. Guardar mensaje\n\n" +
-  "Escribe 1, 2 o 3."
- );
-
- if (choice === "1") {
-  copyClean(messageId);
- } else if (choice === "2") {
-  translateMessage(messageId);
- } else if (choice === "3") {
-  saveMessage(messageId);
- }
-}
-
-/* REACCIONES A MENSAJES */
-
-async function reactMessage(messageId, reaction = "like") {
- if (!currentUser) return;
-
- const { error } = await sb
-  .from("bridge_message_reactions")
-  .insert({
-   message_id: messageId,
-   user_id: currentUser.id,
-   reaction
-  });
-
- if (error) {
-  showToast("No se pudo registrar la reacción.");
-  return;
- }
-
- showToast("Reacción añadida.");
-}
-
-/* NOTIFICACIONES */
-
-async function loadNotifications() {
- if (!currentUser) return;
-
- const { data, error } = await sb
-  .from("bridge_notifications")
-  .select("*")
-  .eq("user_id", currentUser.id)
-  .order("created_at", { ascending: false })
-  .limit(30);
-
- if (error) {
-  console.error(error);
-  return;
- }
-
- return data || [];
-}
-
-async function showNotifications() {
- const notifications = await loadNotifications();
-
- if (!notifications) return;
-
- if (!notifications.length) {
-  showToast("No tienes notificaciones nuevas.");
-  return;
- }
-
- alert(notifications.map(n =>
-  (n.title || "Notificación") + "\n" +
-  (n.content || n.message || "") + "\n" +
-  formatDate(n.created_at)
- ).join("\n\n"));
-}
-
-document.querySelector(".top-actions .icon-btn")?.addEventListener(
- "click",
- showNotifications
-);
-
-/* REPORTES Y MODERACIÓN */
-
-async function reportPost(postId) {
- const reason = prompt("Motivo del reporte:");
- if (!reason?.trim()) return;
-
- const { error } = await sb
-  .from("bridge_reports")
-  .insert({
-   reporter_id: currentUser.id,
-   post_id: postId,
-   reason: reason.trim(),
-   status: "pending"
-  });
-
- if (error) {
-  showToast("No se pudo enviar el reporte: " + error.message);
-  return;
- }
-
- showToast("Reporte enviado.");
-}
-
-async function blockUser(userId) {
- if (!currentUser || userId === currentUser.id) return;
-
- if (!confirm("¿Quieres bloquear a este usuario?")) return;
-
- const { error } = await sb
-  .from("bridge_user_blocks")
-  .insert({
-   blocker_id: currentUser.id,
-   blocked_id: userId
-  });
-
- if (error) {
-  showToast("No se pudo bloquear: " + error.message);
-  return;
- }
-
- showToast("Usuario bloqueado.");
-}
-
-async function reportMessage(messageId) {
- const reason = prompt("¿Por qué deseas reportar este mensaje?");
- if (!reason?.trim()) return;
-
- const { error } = await sb
-  .from("bridge_reports")
-  .insert({
-   reporter_id: currentUser.id,
-   message_id: messageId,
-   reason: reason.trim(),
-   status: "pending"
-  });
-
- if (error) {
-  showToast("No se pudo enviar el reporte.");
-  return;
- }
-
- showToast("Mensaje reportado.");
-}
-
-/* FUNCIONES DE ADMINISTRACIÓN */
-
 async function adminLoadUsers() {
  if (!isAdmin()) return;
 
@@ -1800,22 +1600,24 @@ async function adminLoadUsers() {
   .limit(200);
 
  if (error) {
-  showToast("No se pudieron cargar los usuarios.");
+  showToast("No se pudieron cargar los usuarios: " + error.message);
   return;
  }
 
- const panel = $("adminPanel");
-
- panel.innerHTML = (data || []).map(user => `
-  <div class="admin-user">
-   <div>
-    <strong>${escapeHTML(user.display_name || user.username || "Usuario")}</strong>
-    <small>@${escapeHTML(user.username || "")}</small>
-    <small>${escapeHTML(user.role || "user")}</small>
-   </div>
-   <span>${user.is_blocked ? "Bloqueado" : "Activo"}</span>
-  </div>
- `).join("") || "No hay usuarios.";
+ $("adminPanel").innerHTML = `
+  <h3>Usuarios</h3>
+  <div class="table-wrap"><table>
+   <tr><th>Usuario</th><th>Rol</th><th>Estado</th><th>Registro</th></tr>
+   ${(data || []).map(user => `
+    <tr>
+     <td><strong>${escapeHTML(user.display_name || user.username || "Usuario")}</strong><br>
+      <small class="muted">@${escapeHTML(user.username || "")}</small></td>
+     <td>${escapeHTML(user.role || "user")}</td>
+     <td>${user.is_blocked ? "Bloqueado" : "Activo"}</td>
+     <td>${escapeHTML(formatDate(user.created_at))}</td>
+    </tr>`).join("")}
+  </table></div>
+ `;
 }
 
 async function adminLoadReports() {
@@ -1828,17 +1630,19 @@ async function adminLoadReports() {
   .limit(100);
 
  if (error) {
-  showToast("No se pudieron cargar los reportes.");
+  showToast("No se pudieron cargar los reportes: " + error.message);
   return;
  }
 
- $("adminPanel").innerHTML = (data || []).map(report => `
-  <div class="admin-report">
-   <strong>Reporte</strong>
-   <p>${escapeHTML(report.reason || "Sin descripción")}</p>
-   <small>${escapeHTML(report.status || "Pendiente")}</small>
-  </div>
- `).join("") || "No hay reportes.";
+ $("adminPanel").innerHTML = `
+  <h3>Moderación</h3>
+  ${(data || []).map(report => `
+   <article class="post">
+    <strong>Reporte</strong>
+    <p class="tiny muted">${escapeHTML(report.reason || "Sin descripción")}</p>
+    <small class="muted">${escapeHTML(report.status || "Pendiente")} · ${escapeHTML(formatDate(report.created_at))}</small>
+   </article>`).join("") || '<p class="tiny muted">No hay reportes.</p>'}
+ `;
 }
 
 async function adminCreateAnnouncement() {
@@ -1866,55 +1670,45 @@ async function adminCreateAnnouncement() {
  await loadAnnouncements();
 }
 
-async function adminDeletePost(postId) {
- if (!isAdmin()) return;
+/* NOTIFICACIONES */
 
- if (!confirm("¿Eliminar esta publicación?")) return;
+async function loadNotifications() {
+ if (!currentUser) return [];
 
- const { error } = await sb
-  .from("bridge_posts")
-  .delete()
-  .eq("id", postId);
+ const { data, error } = await sb
+  .from("bridge_notifications")
+  .select("*")
+  .eq("user_id", currentUser.id)
+  .order("created_at", { ascending: false })
+  .limit(30);
 
  if (error) {
-  showToast("No se pudo eliminar: " + error.message);
+  console.error(error);
+  return [];
+ }
+
+ return data || [];
+}
+
+async function showNotifications() {
+ if (!currentUser) {
+  showToast("Inicia sesión para ver tus notificaciones.");
   return;
  }
 
- showToast("Publicación eliminada.");
- await loadFeed();
+ const notifications = await loadNotifications();
+
+ if (!notifications.length) {
+  showToast("No tienes notificaciones nuevas.");
+  return;
+ }
+
+ alert(notifications.map(n =>
+  (n.title || "Notificación") + "\n" +
+  (n.content || n.message || "") + "\n" +
+  formatDate(n.created_at)
+ ).join("\n\n"));
 }
-
-/* AMPLIACIÓN DE PESTAÑAS ADMIN */
-
-const originalAdminTab = adminTab;
-
-adminTab = function(tab, button) {
- originalAdminTab(tab, button);
-
- if (!isAdmin()) return;
-
- if (tab === "users") adminLoadUsers();
- if (tab === "moderation") adminLoadReports();
-
- if (tab === "notices") {
-  $("adminPanel").innerHTML = `
-   <h3>Avisos generales</h3>
-   <p class="tiny muted">Publica comunicaciones para la comunidad.</p>
-   <button class="btn" onclick="adminCreateAnnouncement()">
-    <i class="fa-solid fa-bullhorn"></i> Crear aviso
-   </button>
-  `;
- }
-
- if (tab === "security") {
-  $("adminPanel").innerHTML = `
-   <h3>Seguridad</h3>
-   <p>La autorización de administrador debe verificarse en el servidor mediante RLS y funciones seguras.</p>
-   <p class="tiny muted">No se almacena ninguna clave secreta en este HTML.</p>
-  `;
- }
-};
 
 /* ATAJOS DE TECLADO */
 
@@ -1925,7 +1719,7 @@ $("messageText")?.addEventListener("keydown", event => {
  }
 });
 
-/* CIERRE DE VENTANAS */
+/* CIERRE DE VENTANAS (paréntesis corregido) */
 
 document.querySelectorAll(".modal").forEach(modal => {
  modal.addEventListener("click", event => {
@@ -1935,22 +1729,20 @@ document.querySelectorAll(".modal").forEach(modal => {
  });
 });
 
+/* NAVEGACIÓN POR CLICK EN EL MENÚ */
+
+document.querySelectorAll(".nav [data-view]").forEach(button => {
+ button.addEventListener("click", () => navigate(button.dataset.view));
+});
+
 /* ACTUALIZACIÓN PERIÓDICA DEL CHAT */
 
-let chatRefreshInterval = null;
-
-function startChatRefresh() {
- if (chatRefreshInterval) clearInterval(chatRefreshInterval);
-
- chatRefreshInterval = setInterval(() => {
-  if (currentUser && currentChat &&
-      $("view-chats")?.classList.contains("active")) {
-   loadMessages();
-  }
- }, 10000);
-}
-
-startChatRefresh();
+setInterval(() => {
+ if (currentUser && currentChat &&
+     $("view-chats")?.classList.contains("active")) {
+  loadMessages();
+ }
+}, 10000);
 
 /* ESTADO INICIAL */
 
@@ -1961,9 +1753,10 @@ document.addEventListener("visibilitychange", () => {
  }
 });
 
+boot();
+
 console.log("BRIDGE CHAT PRO SOCIAL inicializado.");
 
-/* FIN DEL JAVASCRIPT */
 </script>
 
 </body>
