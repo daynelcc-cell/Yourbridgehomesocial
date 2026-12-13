@@ -13,55 +13,76 @@
 <style>
 :root{
  --bg:#0f172a;--panel:#17243a;--panel2:#1d2c44;--gold:#e8b84d;
- --gold2:#ffd978;--green:#25d366;--blue:#4f8cff;--text:#f4f6fb;
- --muted:#9baac0;--line:#2b3b54;--danger:#ff647c;--radius:17px;
+ --gold2:#ffd978;--gold-deep:#9c6a19;--green:#25d366;--blue:#4f8cff;
+ --text:#f4f6fb;--muted:#9baac0;--line:#2b3b54;--danger:#ff647c;
+ --sidebar:#101b2e;--top:#101b2edc;--hover:#263751;--msg-bg:#101c2e;
+ --bubble-o:#263751;--bubble-o-text:#f4f6fb;--bubble-m:#604d27;
+ --bubble-m-text:#fff4d8;--input:#0e192b;--radius:17px;
+ --shadow:0 8px 26px rgba(3,8,19,.45);
+ --shadow-sm:0 3px 12px rgba(3,8,19,.35);
 }
-*{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--text);font-family:Montserrat,Arial,sans-serif}
+body[data-theme="light"]{
+ --bg:#eef1f7;--panel:#ffffff;--panel2:#f4f6fb;--gold:#c99022;
+ --gold2:#a97a14;--gold-deep:#8a6210;--green:#1f9d55;--blue:#2f6fd8;
+ --text:#1d2735;--muted:#5d6b80;--line:#d9dfeb;--danger:#d8374f;
+ --sidebar:#ffffff;--top:#ffffffd9;--hover:#eef2f8;--msg-bg:#e9edf5;
+ --bubble-o:#e8edf5;--bubble-o-text:#1d2735;--bubble-m:#e8b84d;
+ --bubble-m-text:#231a03;--input:#ffffff;
+ --shadow:0 8px 26px rgba(29,39,53,.12);
+ --shadow-sm:0 3px 12px rgba(29,39,53,.08);
+}
+*{box-sizing:border-box;-webkit-font-smoothing:antialiased}
+body{margin:0;background:var(--bg);color:var(--text);font-family:Montserrat,Arial,sans-serif;transition:background .25s,color .25s}
 button,input,textarea,select{font:inherit}
-button{cursor:pointer}
+button{cursor:pointer;transition:all .18s ease}
 .app{min-height:100vh;display:flex}
-.sidebar{width:255px;background:#101b2e;border-right:1px solid var(--line);padding:20px 14px;display:flex;flex-direction:column;position:fixed;inset:0 auto 0 0;z-index:20;overflow:auto}
+.sidebar{width:255px;background:var(--sidebar);border-right:1px solid var(--line);padding:20px 14px;display:flex;flex-direction:column;position:fixed;inset:0 auto 0 0;z-index:20;overflow:auto;transition:background .25s}
 .brand{display:flex;align-items:center;gap:12px;padding:8px 8px 22px}
-.brand-icon{width:43px;height:43px;border-radius:14px;background:linear-gradient(135deg,var(--gold),#9c6a19);display:grid;place-items:center;color:#111;font-size:20px}
+.brand-icon{width:43px;height:43px;border-radius:14px;background:linear-gradient(135deg,var(--gold),var(--gold-deep));display:grid;place-items:center;color:#111;font-size:20px;box-shadow:0 4px 14px #e8b84d40}
 .brand strong{font-size:14px;letter-spacing:.5px}
 .brand small{display:block;color:var(--gold);font-size:9px;margin-top:4px;letter-spacing:1.5px}
-.nav-label{font-size:9px;color:#71829c;font-weight:800;letter-spacing:1.5px;padding:15px 12px 8px}
-.nav button{width:100%;border:0;background:transparent;color:#b9c5d7;padding:12px;border-radius:12px;text-align:left;display:flex;align-items:center;gap:13px;font-size:12px;margin:2px 0}
-.nav button i{width:18px;text-align:center;color:#9eacc1}
-.nav button:hover,.nav button.active{background:linear-gradient(100deg,#59451f55,#e8b84d12);color:var(--gold2)}
+.nav-label{font-size:9px;color:var(--muted);font-weight:800;letter-spacing:1.5px;padding:15px 12px 8px}
+.nav button{width:100%;border:0;background:transparent;color:var(--muted);padding:12px;border-radius:12px;text-align:left;display:flex;align-items:center;gap:13px;font-size:12px;margin:2px 0;transition:all .18s ease}
+.nav button i{width:18px;text-align:center;color:var(--muted);transition:color .18s}
+.nav button:hover{background:var(--hover);color:var(--gold2);transform:translateX(2px)}
+.nav button.active{background:linear-gradient(100deg,#e8b84d22,#e8b84d08);color:var(--gold2);box-shadow:inset 0 0 0 1px #e8b84d33}
 .nav button.active i{color:var(--gold)}
 .sidebar-bottom{margin-top:auto;border-top:1px solid var(--line);padding-top:15px}
 .main{margin-left:255px;width:calc(100% - 255px);min-height:100vh}
-.topbar{height:70px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 25px;background:#101b2edc;position:sticky;top:0;z-index:10;backdrop-filter:blur(14px)}
+.topbar{height:70px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 25px;background:var(--top);position:sticky;top:0;z-index:10;backdrop-filter:blur(14px);transition:background .25s}
 .topbar h2{font-size:15px;margin:0}
 .top-actions{display:flex;gap:10px;align-items:center}
-.icon-btn{width:38px;height:38px;border:1px solid var(--line);background:var(--panel);color:var(--text);border-radius:12px}
-.avatar{width:35px;height:35px;border-radius:50%;background:linear-gradient(135deg,var(--gold),#7f5a1d);display:grid;place-items:center;color:#111;font-weight:800;font-size:12px;overflow:hidden}
+.icon-btn{width:38px;height:38px;border:1px solid var(--line);background:var(--panel);color:var(--text);border-radius:12px;display:inline-grid;place-items:center}
+.icon-btn:hover{color:var(--gold);border-color:var(--gold);box-shadow:var(--shadow-sm)}
+.avatar{width:35px;height:35px;border-radius:50%;background:linear-gradient(135deg,var(--gold),var(--gold-deep));display:grid;place-items:center;color:#111;font-weight:800;font-size:12px;overflow:hidden;box-shadow:var(--shadow-sm)}
 .content{padding:24px;max-width:1500px;margin:auto}
-.view{display:none}.view.active{display:block}
+.view{display:none}.view.active{display:block;animation:fadeIn .25s ease}
+@keyframes fadeIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
 .section-head{display:flex;align-items:center;justify-content:space-between;gap:15px;margin-bottom:20px;flex-wrap:wrap}
 .section-head h1{font-size:22px;margin:0 0 6px}
 .section-head p{font-size:11px;color:var(--muted);margin:0}
-.card{background:linear-gradient(145deg,var(--panel),#142137);border:1px solid var(--line);border-radius:var(--radius);padding:18px}
+.card{background:linear-gradient(150deg,var(--panel),var(--panel2));border:1px solid var(--line);border-radius:var(--radius);padding:18px;box-shadow:var(--shadow-sm);transition:box-shadow .2s,transform .2s}
+.card:hover{box-shadow:var(--shadow)}
 .grid{display:grid;grid-template-columns:repeat(12,1fr);gap:16px}
 .col-3{grid-column:span 3}.col-4{grid-column:span 4}.col-6{grid-column:span 6}.col-8{grid-column:span 8}.col-12{grid-column:span 12}
 .stat{display:flex;align-items:center;gap:14px}
-.stat-icon{width:43px;height:43px;border-radius:13px;background:#e8b84d18;color:var(--gold);display:grid;place-items:center;font-size:17px}
+.stat-icon{width:43px;height:43px;border-radius:13px;background:#e8b84d1c;color:var(--gold);display:grid;place-items:center;font-size:17px;border:1px solid #e8b84d2c}
 .stat b{font-size:21px;display:block}.stat small{color:var(--muted);font-size:10px}
-.btn{border:0;border-radius:11px;padding:11px 15px;background:var(--gold);color:#171717;font-size:11px;font-weight:800}
-.btn:hover{filter:brightness(1.08)}
-.btn.secondary{background:#263751;color:#dce6f5;border:1px solid var(--line)}
+.btn{border:0;border-radius:11px;padding:11px 15px;background:linear-gradient(135deg,var(--gold),var(--gold-deep));color:#171717;font-size:11px;font-weight:800;box-shadow:0 4px 14px #e8b84d2e;letter-spacing:.3px}
+.btn:hover{filter:brightness(1.07);transform:translateY(-1px);box-shadow:0 6px 18px #e8b84d3d}
+.btn:active{transform:translateY(0)}
+.btn.secondary{background:var(--hover);color:var(--text);border:1px solid var(--line);box-shadow:none}
+.btn.secondary:hover{border-color:var(--gold);color:var(--gold)}
 .btn.green{background:var(--green);color:#092012}
 .btn.blue{background:var(--blue);color:white}
 .btn.danger{background:#542638;color:#ffb7c2}
 .btn.small{padding:8px 11px;font-size:10px}
-.field{width:100%;background:#0e192b;border:1px solid var(--line);color:white;padding:12px 13px;border-radius:11px;outline:none;font-size:12px}
-.field:focus{border-color:var(--gold)}
+.field{width:100%;background:var(--input);border:1px solid var(--line);color:var(--text);padding:12px 13px;border-radius:11px;outline:none;font-size:12px;transition:border-color .18s,box-shadow .18s}
+.field:focus{border-color:var(--gold);box-shadow:0 0 0 3px #e8b84d22}
 textarea.field{resize:vertical;min-height:90px}
 .form-row{display:flex;gap:9px;margin:10px 0}
 .muted{color:var(--muted)}.tiny{font-size:10px}
-.pill{display:inline-flex;padding:5px 9px;border-radius:30px;background:#263751;color:#c7d4e7;font-size:9px}
+.pill{display:inline-flex;padding:5px 9px;border-radius:30px;background:var(--hover);color:var(--muted);font-size:9px;border:1px solid var(--line)}
 .empty{text-align:center;padding:35px 15px;color:var(--muted);font-size:12px}
 .empty i{font-size:28px;color:var(--gold);display:block;margin-bottom:12px}
 .post{margin-bottom:14px}
@@ -69,47 +90,53 @@ textarea.field{resize:vertical;min-height:90px}
 .post-head strong{font-size:11px}.post-head small{display:block;color:var(--muted);font-size:9px;margin-top:3px}
 .post-body{font-size:12px;line-height:1.7;white-space:pre-wrap;overflow-wrap:anywhere}
 .post-actions{display:flex;gap:8px;flex-wrap:wrap;border-top:1px solid var(--line);margin-top:13px;padding-top:12px}
-.post-actions button{background:transparent;border:0;color:var(--muted);font-size:10px}
-.post-actions button:hover{color:var(--gold)}
+.post-actions button{background:transparent;border:0;color:var(--muted);font-size:10px;border-radius:8px;padding:4px 7px}
+.post-actions button:hover{color:var(--gold);background:var(--hover)}
 .chat-layout{height:calc(100vh - 125px);min-height:500px;display:grid;grid-template-columns:290px 1fr;gap:14px}
-.chat-list{overflow:auto}.chat-row{position:relative;padding:12px;border-bottom:1px solid var(--line);display:flex;gap:10px;cursor:pointer;border-radius:10px}
-.chat-row:hover,.chat-row.selected{background:#263751}
+.chat-list{overflow:auto}
+.chat-row{position:relative;padding:12px;border-bottom:1px solid var(--line);display:flex;gap:10px;cursor:pointer;border-radius:10px;transition:background .15s}
+.chat-row:hover{background:var(--hover)}
+.chat-row.selected{background:var(--hover);box-shadow:inset 3px 0 0 var(--gold)}
 .chat-row strong{font-size:11px}.chat-row small{display:block;color:var(--muted);font-size:9px;margin-top:4px}
 .chat-window{display:flex;flex-direction:column;min-width:0}
-.chat-messages{flex:1;overflow:auto;padding:16px;background:#101c2e;border-radius:14px}
-.bubble{max-width:78%;padding:11px 13px;border-radius:15px;background:#263751;margin:8px 0;font-size:11px;line-height:1.6;overflow-wrap:anywhere}
-.bubble.mine{margin-left:auto;background:#604d27;color:#fff4d8;border-bottom-right-radius:4px}
-.bubble small{display:block;color:#b5c2d4;font-size:8px;text-align:right;margin-top:5px}
+.chat-messages{flex:1;overflow:auto;padding:16px;background:var(--msg-bg);border-radius:14px;transition:background .25s}
+.bubble{max-width:78%;padding:11px 13px;border-radius:15px;background:var(--bubble-o);color:var(--bubble-o-text);margin:8px 0;font-size:11px;line-height:1.6;overflow-wrap:anywhere;box-shadow:var(--shadow-sm);animation:fadeIn .18s ease}
+.bubble.mine{margin-left:auto;background:linear-gradient(135deg,var(--bubble-m),var(--gold-deep));color:var(--bubble-m-text);border-bottom-right-radius:4px}
+.bubble small{display:block;color:var(--muted);font-size:8px;text-align:right;margin-top:5px}
+.bubble.mine small{color:inherit;opacity:.75}
+.door{margin-left:5px;font-size:9px;color:var(--muted)}
+.door.read{color:var(--gold)}
 .composer{padding:12px 0;display:flex;gap:8px;align-items:flex-end}
 .composer textarea{min-height:44px;max-height:120px}
 .composer-tools{display:flex;gap:5px;flex-wrap:wrap}
-.composer-tools button{border:0;background:transparent;color:var(--muted);padding:8px}
-.composer-tools button:hover{color:var(--gold)}
+.composer-tools button{border:0;background:transparent;color:var(--muted);padding:8px;border-radius:9px}
+.composer-tools button:hover{color:var(--gold);background:var(--hover)}
 .people-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:13px}
 .person{text-align:center}.person .avatar{margin:0 auto 10px;width:55px;height:55px}
 .person strong{font-size:11px;display:block}.person small{color:var(--muted);font-size:9px}
+.person .btn{width:calc(50% - 4px);margin-top:6px}
 .story-row{display:flex;gap:13px;overflow:auto;padding:5px 0 15px}
 .story{min-width:70px;text-align:center;font-size:9px;color:var(--muted)}
 .story .avatar{width:57px;height:57px;margin:0 auto 7px;border:2px solid var(--gold)}
 .modal{position:fixed;inset:0;background:#030813d9;z-index:100;display:none;align-items:center;justify-content:center;padding:15px}
 .modal.show{display:flex}
-.modal-box{width:min(440px,100%);background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:23px;max-height:90vh;overflow:auto}
+.modal-box{width:min(440px,100%);background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:23px;max-height:90vh;overflow:auto;box-shadow:var(--shadow)}
 .modal-box h2{font-size:18px;margin:0 0 15px}
-.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);z-index:200;background:#263751;border:1px solid var(--gold);padding:12px 18px;border-radius:12px;font-size:11px;display:none;max-width:90%;text-align:center}
-.toast.show{display:block}
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);z-index:200;background:var(--panel);border:1px solid var(--gold);padding:12px 18px;border-radius:12px;font-size:11px;display:none;max-width:90%;text-align:center;box-shadow:var(--shadow)}
+.toast.show{display:block;animation:fadeIn .2s ease}
 .mobile-menu{display:none}
-#markdownPreview{background:#0d1829;border:1px dashed #53627a;border-radius:10px;padding:10px;font-size:11px;min-height:35px;margin-top:8px;white-space:pre-wrap}
+#markdownPreview{background:var(--input);border:1px dashed var(--line);border-radius:10px;padding:10px;font-size:11px;min-height:35px;margin-top:8px;white-space:pre-wrap}
 .admin-tabs{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:15px}
-.admin-tabs button{background:#263751;color:#dce6f5;border:1px solid var(--line);padding:9px 11px;border-radius:9px;font-size:10px}
+.admin-tabs button{background:var(--hover);color:var(--text);border:1px solid var(--line);padding:9px 11px;border-radius:9px;font-size:10px}
 .admin-tabs button.active{color:var(--gold);border-color:var(--gold)}
 .table-wrap{overflow:auto}
 table{width:100%;border-collapse:collapse;font-size:10px}
 td,th{padding:11px;border-bottom:1px solid var(--line);text-align:left}
 th{color:var(--gold)}
 .hidden{display:none!important}
-.badge{position:absolute;top:-5px;right:-5px;background:var(--danger);color:#fff;
+.badge{position:absolute;top:-5px;right:-5px;background:linear-gradient(135deg,#ff647c,#e04460);color:#fff;
  font-size:9px;font-weight:800;min-width:16px;height:16px;border-radius:8px;
- display:grid;place-items:center;padding:0 4px}
+ display:grid;place-items:center;padding:0 4px;box-shadow:0 0 0 2px var(--sidebar)}
 .nav button{position:relative}
 .nav .badge{top:8px;right:8px}
 .chat-row .badge{top:8px;right:8px}
@@ -120,25 +147,29 @@ th{color:var(--gold)}
 .badge.blink{animation:badgeBlink .9s infinite}
 .emoji-panel{position:absolute;bottom:58px;left:12px;background:var(--panel);
  border:1px solid var(--line);border-radius:14px;padding:10px;z-index:50;
- width:290px;max-height:260px;overflow:auto;box-shadow:0 8px 30px #0008}
+ width:290px;max-height:260px;overflow:auto;box-shadow:var(--shadow)}
 .emoji-panel.hidden{display:none}
 .emoji-tabs{display:flex;gap:4px;margin-bottom:8px;flex-wrap:wrap}
-.emoji-tabs button{background:#263751;border:1px solid var(--line);color:#dce6f5;
+.emoji-tabs button{background:var(--hover);border:1px solid var(--line);color:var(--text);
  border-radius:8px;padding:5px 8px;font-size:13px}
 .emoji-tabs button.active{border-color:var(--gold);color:var(--gold)}
 .emoji-grid{display:grid;grid-template-columns:repeat(8,1fr);gap:2px}
 .emoji-grid button{background:transparent;border:0;font-size:20px;padding:4px;border-radius:6px}
-.emoji-grid button:hover{background:#263751}
+.emoji-grid button:hover{background:var(--hover)}
 .sticker-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
-.sticker-grid button{background:#263751;border:1px solid var(--line);border-radius:10px;
+.sticker-grid button{background:var(--hover);border:1px solid var(--line);border-radius:10px;
  font-size:34px;padding:8px}
 .sticker-grid button:hover{border-color:var(--gold)}
-.bubble.sticker{background:transparent;padding:2px;font-size:52px;line-height:1.2}
+.bubble.sticker{background:transparent;padding:2px;font-size:52px;line-height:1.2;box-shadow:none}
 .bubble.sticker small{display:none}
 .folder-tabs{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:13px}
-.folder-tabs button{background:#263751;color:#dce6f5;border:1px solid var(--line);
+.folder-tabs button{background:var(--hover);color:var(--text);border:1px solid var(--line);
  padding:7px 12px;border-radius:20px;font-size:10px}
 .folder-tabs button.active{color:var(--gold);border-color:var(--gold)}
+::-webkit-scrollbar{width:8px;height:8px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:var(--line);border-radius:8px}
+::-webkit-scrollbar-thumb:hover{background:var(--gold)}
 @media(max-width:900px){
  .sidebar{transform:translateX(-100%);transition:.25s}.sidebar.open{transform:translateX(0)}
  .main{margin-left:0;width:100%}.mobile-menu{display:inline-grid;place-items:center}
@@ -186,10 +217,12 @@ th{color:var(--gold)}
 <main class="main">
  <header class="topbar">
   <div style="display:flex;align-items:center;gap:12px">
+   <button class="icon-btn" id="backBtn" style="display:none" title="Atrás" onclick="goBack()"><i class="fa-solid fa-arrow-left"></i></button>
    <button class="icon-btn mobile-menu" onclick="toggleMenu()"><i class="fa-solid fa-bars"></i></button>
    <h2 id="pageTitle">Muro social</h2>
   </div>
   <div class="top-actions">
+   <button class="icon-btn" id="themeBtn" title="Cambiar tema" onclick="toggleTheme()"><i class="fa-solid fa-moon"></i></button>
    <button class="icon-btn hidden" id="installBtn" title="Instalar aplicación" onclick="installApp()">
     <i class="fa-solid fa-download"></i>
    </button>
@@ -328,6 +361,11 @@ th{color:var(--gold)}
     <div><h1>Configuración</h1><p>Preferencias de tu cuenta.</p></div>
    </div>
    <div class="card" style="max-width:650px">
+    <h3 style="font-size:13px">Apariencia</h3>
+    <p class="tiny muted">Elige entre tema oscuro y tema claro. Se recuerda entre sesiones.</p>
+    <button class="btn secondary" onclick="setTheme('dark')"><i class="fa-solid fa-moon"></i> Tema oscuro</button>
+    <button class="btn secondary" onclick="setTheme('light')"><i class="fa-solid fa-sun"></i> Tema claro</button>
+    <hr style="border-color:var(--line);margin:20px 0">
     <h3 style="font-size:13px">Cuenta y privacidad</h3>
     <p class="tiny muted">Administra tus preferencias de usuario.</p>
     <button class="btn secondary" onclick="showToast('La gestión de sesiones depende de la configuración segura del servidor.')">Sesiones activas</button>
@@ -465,7 +503,7 @@ th{color:var(--gold)}
   <hr style="border-color:var(--line);margin:16px 0">
   <label class="tiny muted">Fondo del chat</label>
   <div style="display:flex;gap:8px;margin:10px 0">
-   <button onclick="setWall('')" style="width:30px;height:30px;border-radius:8px;background:#101c2e;border:1px solid var(--line)"></button>
+   <button onclick="setWall('')" style="width:30px;height:30px;border-radius:8px;background:var(--msg-bg);border:1px solid var(--line)"></button>
    <button onclick="setWall('#123524')" style="width:30px;height:30px;border-radius:8px;background:#123524;border:1px solid var(--line)"></button>
    <button onclick="setWall('#2b1a3a')" style="width:30px;height:30px;border-radius:8px;background:#2b1a3a;border:1px solid var(--line)"></button>
    <button onclick="setWall('#3a2b1a')" style="width:30px;height:30px;border-radius:8px;background:#3a2b1a;border:1px solid var(--line)"></button>
@@ -484,11 +522,9 @@ th{color:var(--gold)}
 
 <script>
 /* =========================================================
-   BRIDGE CHAT PRO SOCIAL
-   SUPABASE, AUTENTICACIÓN, SUSCRIPCIONES, NOTIFICACIONES
-   INSTANTÁNEAS (REALTIME), CONTADOR PARPADEANTE, EMOJIS,
-   STICKERS, CARPETAS Y AJUSTES DE CHAT, IDIOMAS,
-   INSTALACIÓN COMO APP Y ADMINISTRACIÓN
+   BRIDGE CHAT PRO SOCIAL — EDICIÓN PREMIUM
+   Tema claro/oscuro, retroceso, confirmación de lectura
+   (puerta cerrada/abierta), realtime, permisos auditados
 ========================================================= */
 
 const SUPABASE_URL = "https://uypowqvwaiaifrbpbhzi.supabase.co";
@@ -511,6 +547,8 @@ let installPromptEvent = null;
 let myMemberships = [];
 let chatFolderFilter = "Todas";
 let folderByChat = {};
+let currentView = "home";
+let navHistory = [];
 
 /* UTILIDADES */
 
@@ -578,6 +616,25 @@ async function copyText(text) {
   document.execCommand("copy");
   ta.remove();
  }
+}
+
+/* TEMA CLARO / OSCURO */
+
+function setTheme(theme) {
+ document.body.dataset.theme = theme;
+ localStorage.setItem("bridge_theme", theme);
+
+ const icon = document.querySelector("#themeBtn i");
+ if (icon) {
+  icon.className = theme === "light" ? "fa-solid fa-sun" : "fa-solid fa-moon";
+ }
+
+ const meta = document.querySelector('meta[name="theme-color"]');
+ if (meta) meta.content = theme === "light" ? "#ffffff" : "#0f172a";
+}
+
+function toggleTheme() {
+ setTheme(document.body.dataset.theme === "light" ? "dark" : "light");
 }
 
 /* INSTALACIÓN COMO APP (PWA) */
@@ -688,9 +745,14 @@ $("languageSelect")?.addEventListener("change", e => {
  showToast("Idioma actualizado.");
 });
 
-/* NAVEGACIÓN */
+/* NAVEGACIÓN CON HISTORIAL Y RETROCESO */
 
-function navigate(view) {
+function navigate(view, push = true) {
+ if (push && view !== currentView) {
+  navHistory.push(currentView);
+ }
+ currentView = view;
+
  document.querySelectorAll(".view").forEach(el => el.classList.remove("active"));
  document.querySelectorAll(".nav button").forEach(el => el.classList.remove("active"));
 
@@ -711,6 +773,7 @@ function navigate(view) {
 
  setText("pageTitle", titles[view] || "Bridge Chat");
  $("sidebar")?.classList.remove("open");
+ updateBackBtn();
 
  if (!currentUser) return;
 
@@ -722,6 +785,16 @@ function navigate(view) {
  if (view === "saved") loadSaved();
  if (view === "profile") loadProfile();
  if (view === "admin" && isAdmin()) loadAdmin();
+}
+
+function goBack() {
+ const prev = navHistory.pop() || "home";
+ navigate(prev, false);
+}
+
+function updateBackBtn() {
+ const btn = $("backBtn");
+ if (btn) btn.style.display = navHistory.length ? "grid" : "none";
 }
 
 /* AUTENTICACIÓN */
@@ -783,7 +856,6 @@ async function submitAuth() {
    return;
   }
 
-  // Crear el perfil del nuevo usuario para que aparezca en Personas
   if (data.user) {
    const { error: profileError } = await sb
     .from("bridge_profiles")
@@ -939,8 +1011,6 @@ function setupRealtime() {
    })
   .subscribe();
 }
-
-/* Aviso del sistema (notificación del navegador) */
 
 async function notificarEscritorio(notif) {
  if (document.visibilityState === "visible") return;
@@ -1215,7 +1285,7 @@ function renderPeople(list) {
    <button class="btn small" onclick="chatWith('${escapeHTML(person.id)}')">
     <i class="fa-solid fa-message"></i> Mensaje
    </button>
-   <button class="btn small ${mySubscriptions.has(person.id) ? "secondary" : ""}"
+   <button class="btn small secondary ${mySubscriptions.has(person.id) ? "" : ""}"
     onclick="toggleSubscribe('${escapeHTML(person.id)}')">
     ${mySubscriptions.has(person.id) ? "Suscrito ✓" : "Suscribirse"}
    </button>
@@ -1306,29 +1376,12 @@ function setFolderFilter(folder) {
 
  document.querySelectorAll("#chatList .chat-row").forEach(row => {
   const chatId = row.dataset.chat;
-  const folder = folderByChat[chatId] || "General";
+  const f = folderByChat[chatId] || "General";
 
   row.style.display =
-   (chatFolderFilter === "Todas" || chatFolderFilter === folder)
+   (chatFolderFilter === "Todas" || chatFolderFilter === f)
     ? "flex" : "none";
  });
-}
-
-async function assignFolder(chatId, folder) {
- const { error } = await sb
-  .from("bridge_chat_members")
-  .update({ folder })
-  .eq("chat_id", chatId)
-  .eq("user_id", currentUser.id);
-
- if (error) {
-  showToast("No se pudo asignar la carpeta: " + error.message);
-  return;
- }
-
- folderByChat[chatId] = folder;
- showToast("Carpeta: " + folder);
- await loadChats();
 }
 
 /* CHATS */
@@ -1569,6 +1622,7 @@ async function openChat(chatId) {
  currentChat = chatId;
 
  document.querySelectorAll(".chat-row").forEach(el => el.classList.remove("selected"));
+ document.querySelector(`.chat-row[data-chat="${chatId}"]`)?.classList.add("selected");
 
  const { data: chat } = await sb
   .from("bridge_chats")
@@ -1609,6 +1663,19 @@ async function loadMessages() {
 
  currentMessages = data || [];
 
+ /* CONFIRMACIÓN DE LECTURA: puerta cerrada → abierta */
+ const { data: members } = await sb
+  .from("bridge_chat_members")
+  .select("user_id,last_read_at")
+  .eq("chat_id", currentChat);
+
+ const readUntil = (members || [])
+  .filter(m => m.user_id !== currentUser.id)
+  .reduce((latest, m) => {
+   const t = m.last_read_at ? new Date(m.last_read_at).getTime() : 0;
+   return t > latest ? t : latest;
+  }, 0);
+
  const ids = [...new Set(currentMessages.map(m => m.sender_id || m.user_id).filter(Boolean))];
  let profiles = {};
 
@@ -1629,10 +1696,17 @@ async function loadMessages() {
   const mine = senderId === currentUser.id;
   const isSticker = message.message_type === "sticker";
 
+  const sentAt = new Date(message.created_at).getTime();
+  const read = mine && readUntil >= sentAt;
+
+  const door = mine ? `
+   <i class="fa-solid ${read ? "fa-door-open door read" : "fa-door-closed door"}"
+    title="${read ? "Leído" : "Enviado"}"></i>` : "";
+
   return `
    <div class="bubble ${mine ? "mine" : ""} ${isSticker ? "sticker" : ""}">
     ${isSticker ? escapeHTML(content) : renderMarkdown(content)}
-    <small>${escapeHTML(mine ? formatDate(message.created_at) : name + " · " + formatDate(message.created_at))}</small>
+    <small>${escapeHTML(mine ? formatDate(message.created_at) : name + " · " + formatDate(message.created_at))}${door}</small>
    </div>
   `;
  }).join("") || '<div class="empty">Todavía no hay mensajes. ¡Saluda!</div>';
@@ -1685,7 +1759,7 @@ function setWall(color) {
 
 function applyWall(color) {
  const box = $("messages");
- if (box) box.style.background = color || "#101c2e";
+ if (box) box.style.background = color || "";
 }
 
 function openChatSettings() {
@@ -2253,7 +2327,7 @@ function adminTab(tab, button) {
  if (tab === "security") {
   panel.innerHTML = `
    <h3>Seguridad</h3>
-   <p>La autorización de administrador debe verificarse en el servidor mediante RLS y funciones seguras.</p>
+   <p>La autorización de administrador se verifica en el servidor mediante RLS y funciones seguras.</p>
    <p class="tiny muted">No se almacena ninguna clave secreta en este HTML.</p>
   `;
   return;
@@ -2366,13 +2440,25 @@ async function adminCreateAnnouncement() {
  await loadAnnouncements();
 }
 
-/* ATAJOS DE TECLADO */
+/* TECLADO: enviar con Enter, retroceder con Escape */
 
 $("messageText")?.addEventListener("keydown", event => {
  if (event.key === "Enter" && !event.shiftKey) {
   event.preventDefault();
   sendMessage();
  }
+});
+
+document.addEventListener("keydown", event => {
+ if (event.key !== "Escape") return;
+
+ const openModalEl = document.querySelector(".modal.show");
+ if (openModalEl) {
+  openModalEl.classList.remove("show");
+  return;
+ }
+
+ if (navHistory.length) goBack();
 });
 
 /* CIERRE DE VENTANAS */
@@ -2416,10 +2502,11 @@ document.addEventListener("visibilitychange", () => {
 });
 
 setupAppManifest();
+setTheme(localStorage.getItem("bridge_theme") || "dark");
 applyLanguage();
 boot();
 
-console.log("BRIDGE CHAT PRO SOCIAL inicializado.");
+console.log("BRIDGE CHAT PRO SOCIAL (Premium) inicializado.");
 
 </script>
 
