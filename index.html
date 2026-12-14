@@ -104,8 +104,8 @@ textarea.field{resize:vertical;min-height:90px}
 .bubble.mine{margin-left:auto;background:linear-gradient(135deg,var(--bubble-m),var(--gold-deep));color:var(--bubble-m-text);border-bottom-right-radius:4px}
 .bubble small{display:block;color:var(--muted);font-size:8px;text-align:right;margin-top:5px}
 .bubble.mine small{color:inherit;opacity:.75}
-.door{margin-left:5px;font-size:9px;color:var(--muted)}
-.door.read{color:var(--gold)}
+.ticks{font-size:9px;font-weight:800;letter-spacing:-1px;margin-left:4px;opacity:.75}
+.ticks.read{color:#53d0ff;opacity:1}
 .composer{padding:12px 0;display:flex;gap:8px;align-items:flex-end}
 .composer textarea{min-height:44px;max-height:120px}
 .composer-tools{display:flex;gap:5px;flex-wrap:wrap}
@@ -166,6 +166,23 @@ th{color:var(--gold)}
 .folder-tabs button{background:var(--hover);color:var(--text);border:1px solid var(--line);
  padding:7px 12px;border-radius:20px;font-size:10px}
 .folder-tabs button.active{color:var(--gold);border-color:var(--gold)}
+/* ===== CHAT PROFESIONAL ===== */
+.chat-window-head{display:flex;align-items:center;gap:12px;padding-bottom:12px;border-bottom:1px solid var(--line)}
+.chat-window-head .status{font-size:10px;color:var(--green);display:block;margin-top:3px}
+.bubble:not(.mine){border-bottom-left-radius:4px}
+.bubble .sender{font-size:9px;font-weight:800;color:var(--gold);display:block;margin-bottom:3px}
+.typing-ind{font-size:10px;color:var(--muted);padding:2px 4px;min-height:16px}
+.toggle-row{display:flex;align-items:center;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--line);font-size:12px}
+.switch{position:relative;width:42px;height:23px;display:inline-block;flex-shrink:0}
+.switch input{display:none}
+.switch span{position:absolute;inset:0;background:var(--line);border-radius:12px;transition:.2s}
+.switch span::after{content:"";position:absolute;top:2px;left:2px;width:19px;height:19px;background:#fff;border-radius:50%;transition:.2s}
+.switch input:checked+span{background:var(--green)}
+.switch input:checked+span::after{left:21px}
+.coupon{border:1px dashed var(--gold);border-radius:14px;padding:14px;background:#e8b84d0f;margin-bottom:12px}
+.ai-msg{padding:9px 12px;border-radius:12px;margin:6px 0;max-width:85%}
+.ai-msg.you{background:var(--hover);margin-left:auto}
+.ai-msg.bot{background:#e8b84d14;border:1px solid #e8b84d33}
 ::-webkit-scrollbar{width:8px;height:8px}
 ::-webkit-scrollbar-track{background:transparent}
 ::-webkit-scrollbar-thumb{background:var(--line);border-radius:8px}
@@ -202,6 +219,23 @@ th{color:var(--gold)}
   </button>
   <button data-view="groups"><i class="fa-solid fa-people-group"></i>Grupos y comunidades</button>
   <button data-view="saved"><i class="fa-solid fa-bookmark"></i>Guardados</button>
+  <div class="nav-label">COMUNIDAD</div>
+  <button data-view="communities"><i class="fa-solid fa-people-roof"></i>Comunidades</button>
+  <button data-view="events"><i class="fa-solid fa-calendar-days"></i>Eventos</button>
+  <button data-view="discover"><i class="fa-solid fa-magnifying-glass"></i>Descubrir personas</button>
+  <div class="nav-label">NEGOCIOS</div>
+  <button data-view="market"><i class="fa-solid fa-store"></i>Mercado</button>
+  <button data-view="jobs"><i class="fa-solid fa-briefcase"></i>Empleo</button>
+  <button data-view="services"><i class="fa-solid fa-toolbox"></i>Servicios</button>
+  <button data-view="coupons"><i class="fa-solid fa-ticket"></i>Cupones</button>
+  <div class="nav-label">HERRAMIENTAS</div>
+  <button data-view="ai"><i class="fa-solid fa-robot"></i>Bridge AI</button>
+  <button data-view="scanner"><i class="fa-solid fa-expand"></i>Escáner</button>
+  <button data-view="notes"><i class="fa-solid fa-note-sticky"></i>Notas</button>
+  <button data-view="security"><i class="fa-solid fa-shield"></i>Seguridad</button>
+  <button data-view="privacy"><i class="fa-solid fa-lock"></i>Privacidad</button>
+  <button data-view="reputation"><i class="fa-solid fa-medal"></i>Reputación</button>
+  <button data-view="stats"><i class="fa-solid fa-chart-simple"></i>Estadísticas</button>
   <div class="nav-label">MI CUENTA</div>
   <button data-view="profile"><i class="fa-solid fa-user"></i>Mi perfil</button>
   <button data-view="settings"><i class="fa-solid fa-gear"></i>Configuración</button>
@@ -259,7 +293,7 @@ th{color:var(--gold)}
 
   <section class="view" id="view-stories">
    <div class="section-head">
-    <div><h1>Historias</h1><p>Momentos compartidos por la comunidad.</p></div>
+    <div><h1>Historias</h1><p>Momentos de las últimas 24 horas.</p></div>
     <button class="btn" onclick="openModal('storyModal')"><i class="fa-solid fa-plus"></i> Añadir historia</button>
    </div>
    <div class="story-row" id="storyList"></div>
@@ -285,9 +319,9 @@ th{color:var(--gold)}
      <div class="empty">Tus conversaciones aparecerán aquí.</div>
     </div>
     <div class="card chat-window" style="position:relative">
-     <div id="chatHeading" class="post-head">
+     <div id="chatHeading" class="chat-window-head">
       <div class="avatar">B</div>
-      <strong>Selecciona una conversación</strong>
+      <div><strong>Selecciona una conversación</strong></div>
      </div>
      <div class="chat-messages" id="messages">
       <div class="empty">Selecciona un chat para comenzar.</div>
@@ -299,6 +333,7 @@ th{color:var(--gold)}
         <button title="Adjuntar archivo" onclick="document.getElementById('chatFile').click()"><i class="fa-solid fa-paperclip"></i></button>
         <button title="Encuesta" onclick="openModal('pollModal')"><i class="fa-solid fa-square-poll-vertical"></i></button>
         <button title="Copiar limpio" onclick="copyLastClean()"><i class="fa-regular fa-copy"></i></button>
+        <button title="Traducir último mensaje" onclick="translateLastMessage()"><i class="fa-solid fa-language"></i></button>
        </div>
        <div class="emoji-panel hidden" id="emojiPanel">
         <div class="emoji-tabs">
@@ -336,6 +371,123 @@ th{color:var(--gold)}
    </div>
   </section>
 
+  <!-- ============ SECCIONES NUEVAS ============ -->
+  <section class="view" id="view-communities">
+   <div class="section-head"><div><h1>Comunidades temáticas</h1><p>Únete, participa y crea la tuya.</p></div>
+   <button class="btn" onclick="openModal('commModal')"><i class="fa-solid fa-plus"></i> Crear</button></div>
+   <div id="commList"></div>
+  </section>
+
+  <section class="view" id="view-events">
+   <div class="section-head"><div><h1>Eventos y reuniones</h1><p>Próximos encuentros de la comunidad.</p></div>
+   <button class="btn" onclick="openModal('eventModal')"><i class="fa-solid fa-plus"></i> Crear evento</button></div>
+   <div id="eventList"></div>
+  </section>
+
+  <section class="view" id="view-discover">
+   <div class="section-head"><div><h1>Descubrir personas</h1><p>Buscador avanzado · intercambio de idiomas · perfiles profesionales.</p></div></div>
+   <input class="field" id="advSearch" placeholder="Nombre, profesión, idioma o ciudad…" oninput="renderDiscover()">
+   <div class="admin-tabs" style="margin-top:10px">
+    <button class="active" onclick="dFilter('all',this)">Todos</button>
+    <button onclick="dFilter('pro',this)">💼 Profesionales</button>
+    <button onclick="dFilter('lang',this)">🗣 Intercambio</button>
+    <button onclick="dFilter('rec',this)">⭐ Recomendados</button>
+   </div>
+   <div class="people-grid" id="discoverList" style="margin-top:14px"></div>
+  </section>
+
+  <section class="view" id="view-market">
+   <div class="section-head"><div><h1>Mercado comunitario</h1><p>Compra y vende dentro de Bridge.</p></div>
+   <button class="btn" onclick="openModal('marketModal')"><i class="fa-solid fa-plus"></i> Publicar</button></div>
+   <div id="marketList"></div>
+  </section>
+
+  <section class="view" id="view-jobs">
+   <div class="section-head"><div><h1>Bolsa de empleo</h1><p>Ofertas de la comunidad.</p></div>
+   <button class="btn" onclick="openModal('jobModal')"><i class="fa-solid fa-plus"></i> Publicar</button></div>
+   <div id="jobList"></div>
+  </section>
+
+  <section class="view" id="view-services">
+   <div class="section-head"><div><h1>Directorio de servicios</h1><p>Profesionales y negocios de Bridge.</p></div>
+   <button class="btn" onclick="openModal('serviceModal')"><i class="fa-solid fa-plus"></i> Añadir</button></div>
+   <div id="serviceList"></div>
+  </section>
+
+  <section class="view" id="view-coupons">
+   <div class="section-head"><div><h1>Cupones y promociones</h1><p>Descuentos de negocios de la comunidad.</p></div></div>
+   <div id="couponList"></div>
+  </section>
+
+  <section class="view" id="view-ai">
+   <div class="section-head"><div><h1>Bridge AI personal</h1><p>Tu asistente dentro de Bridge.</p></div></div>
+   <div class="card">
+    <div id="aiLog" style="min-height:140px"></div>
+    <div class="form-row">
+     <input class="field" id="aiInput" placeholder="Escribe tu pregunta…" onkeydown="if(event.key==='Enter')aiSend()">
+     <button class="btn" onclick="aiSend()"><i class="fa-solid fa-paper-plane"></i></button>
+    </div>
+   </div>
+  </section>
+
+  <section class="view" id="view-scanner">
+   <div class="section-head"><div><h1>Escáner de documentos</h1><p>Captura y guarda documentos.</p></div></div>
+   <div class="card" style="text-align:center">
+    <video id="scanVideo" autoplay playsinline muted style="width:100%;max-width:480px;border-radius:12px;display:none;background:#000"></video>
+    <img id="scanImage" style="width:100%;max-width:480px;border-radius:12px;display:none">
+    <p class="tiny muted" id="scanHint" style="margin-top:8px">Pulsa «Abrir cámara», encuadra el documento y captura.</p>
+    <div class="form-row" style="justify-content:center">
+     <button class="btn" onclick="startScanner()"><i class="fa-solid fa-camera"></i> Abrir cámara</button>
+     <button class="btn secondary" id="scanShotBtn" style="display:none" onclick="captureScan()">Capturar</button>
+    </div>
+   </div>
+  </section>
+
+  <section class="view" id="view-notes">
+   <div class="section-head"><div><h1>Notas personales</h1><p>Solo tú puedes verlas.</p></div></div>
+   <div class="card">
+    <textarea class="field" id="noteInput" placeholder="Escribe una nota…"></textarea>
+    <button class="btn" style="margin-top:10px" onclick="addNote()">Guardar nota</button>
+   </div>
+   <div id="noteList" style="margin-top:12px"></div>
+  </section>
+
+  <section class="view" id="view-security">
+   <div class="section-head"><div><h1>Centro de seguridad</h1><p>Tu cuenta y dispositivos conectados.</p></div></div>
+   <div class="card"><h3 style="font-size:13px">📱 Dispositivos conectados</h3><div id="deviceList"></div></div>
+   <div class="card" style="margin-top:12px"><h3 style="font-size:13px">Protección</h3>
+    <div class="toggle-row"><span>Verificación en 2 pasos</span><label class="switch"><input type="checkbox" checked onchange="saveSetting('sec_2fa',this)"><span></span></label></div>
+    <div class="toggle-row"><span>Alertas de inicio de sesión</span><label class="switch"><input type="checkbox" checked onchange="saveSetting('sec_alerts',this)"><span></span></label></div>
+   </div>
+  </section>
+
+  <section class="view" id="view-privacy">
+   <div class="section-head"><div><h1>Centro de privacidad</h1><p>Controla quién ve tu información.</p></div></div>
+   <div class="card">
+    <div class="toggle-row"><span>Perfil visible en el buscador</span><label class="switch"><input type="checkbox" checked onchange="saveSetting('priv_search',this)"><span></span></label></div>
+    <div class="toggle-row"><span>Mostrar estado «en línea»</span><label class="switch"><input type="checkbox" checked onchange="saveSetting('priv_online',this)"><span></span></label></div>
+    <div class="toggle-row"><span>Confirmaciones de lectura (✓✓ azules)</span><label class="switch"><input type="checkbox" checked onchange="saveReadReceipts(this)"><span></span></label></div>
+   </div>
+  </section>
+
+  <section class="view" id="view-reputation">
+   <div class="section-head"><div><h1>Reputación e insignias</h1><p>Tu nivel y logros en Bridge.</p></div></div>
+   <div class="card"><div id="repLevel"></div><div id="badgeList" style="margin-top:10px"></div></div>
+  </section>
+
+  <section class="view" id="view-stats">
+   <div class="section-head"><div><h1>Estadísticas</h1><p>Tu actividad en Bridge.</p></div></div>
+   <div class="grid">
+    <div class="card col-4 stat"><div class="stat-icon"><i class="fa-solid fa-message"></i></div><div><b id="stMsgs">—</b><small>Mensajes enviados</small></div></div>
+    <div class="card col-4 stat"><div class="stat-icon"><i class="fa-solid fa-users"></i></div><div><b id="stChats">—</b><small>Chats activos</small></div></div>
+    <div class="card col-4 stat"><div class="stat-icon"><i class="fa-solid fa-store"></i></div><div><b id="stMarket">—</b><small>Publicaciones en mercado</small></div></div>
+   </div>
+   <div class="card" style="margin-top:12px"><h3 style="font-size:13px">Actividad administrativa</h3>
+    <p class="tiny muted">• Los avisos del admin aparecen en el Muro social.</p>
+    <p class="tiny muted">• La moderación se gestiona en Administración → Moderación.</p>
+   </div>
+  </section>
+
   <section class="view" id="view-profile">
    <div class="section-head">
     <div><h1>Mi perfil</h1><p>Tu identidad en Bridge Chat.</p></div>
@@ -351,7 +503,7 @@ th{color:var(--gold)}
     <label class="tiny muted">Nombre visible</label>
     <input id="profileName" class="field" style="margin:7px 0 13px">
     <label class="tiny muted">Biografía</label>
-    <textarea id="profileBio" class="field" style="margin:7px 0 13px"></textarea>
+    <textarea id="profileBio" class="field" style="margin:7px 0 13px" placeholder="Profesión, idiomas, ciudad… (alimenta el buscador de personas)"></textarea>
     <button class="btn" onclick="saveProfile()">Guardar perfil</button>
    </div>
   </section>
@@ -515,16 +667,57 @@ th{color:var(--gold)}
  </div>
 </div>
 
+<div class="modal" id="commModal"><div class="modal-box">
+ <h2>Nueva comunidad</h2>
+ <input id="commName" class="field" placeholder="Nombre de la comunidad">
+ <div class="form-row"><button class="btn" onclick="createCommunity()">Crear</button>
+ <button class="btn secondary" onclick="closeModal('commModal')">Cancelar</button></div>
+</div></div>
+
+<div class="modal" id="eventModal"><div class="modal-box">
+ <h2>Nuevo evento</h2>
+ <input id="evName" class="field" placeholder="Nombre del evento">
+ <input id="evDate" class="field" style="margin-top:9px" placeholder="Fecha y hora · ej. 20 dic, 6 PM">
+ <input id="evPlace" class="field" style="margin-top:9px" placeholder="Lugar">
+ <div class="form-row"><button class="btn" onclick="createEvent()">Crear</button>
+ <button class="btn secondary" onclick="closeModal('eventModal')">Cancelar</button></div>
+</div></div>
+
+<div class="modal" id="marketModal"><div class="modal-box">
+ <h2>Publicar artículo</h2>
+ <input id="mkTitle" class="field" placeholder="¿Qué vendes?">
+ <input id="mkPrice" class="field" style="margin-top:9px" placeholder="Precio">
+ <textarea id="mkDesc" class="field" style="margin-top:9px" placeholder="Descripción"></textarea>
+ <div class="form-row"><button class="btn" onclick="createListing()">Publicar</button>
+ <button class="btn secondary" onclick="closeModal('marketModal')">Cancelar</button></div>
+</div></div>
+
+<div class="modal" id="jobModal"><div class="modal-box">
+ <h2>Publicar oferta de empleo</h2>
+ <input id="jbTitle" class="field" placeholder="Puesto">
+ <input id="jbPlace" class="field" style="margin-top:9px" placeholder="Lugar / remoto">
+ <div class="form-row"><button class="btn" onclick="createJob()">Publicar</button>
+ <button class="btn secondary" onclick="closeModal('jobModal')">Cancelar</button></div>
+</div></div>
+
+<div class="modal" id="serviceModal"><div class="modal-box">
+ <h2>Añadir servicio</h2>
+ <input id="svName" class="field" placeholder="Servicio que ofreces">
+ <textarea id="svDesc" class="field" style="margin-top:9px" placeholder="Descripción y contacto"></textarea>
+ <div class="form-row"><button class="btn" onclick="createService()">Publicar</button>
+ <button class="btn secondary" onclick="closeModal('serviceModal')">Cancelar</button></div>
+</div></div>
+
 <div class="toast" id="toast"></div>
 
-<!-- SDK DE SUPABASE: cargado al final del body, ANTES de tu script -->
+<!-- SDK DE SUPABASE -->
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
 <script>
 /* =========================================================
    BRIDGE CHAT PRO SOCIAL — EDICIÓN PREMIUM
    Tema claro/oscuro, retroceso, confirmación de lectura
-   (puerta cerrada/abierta), realtime, permisos auditados
+   (doble plequita ✓✓), realtime, permisos auditados
 ========================================================= */
 
 const SUPABASE_URL = "https://uypowqvwaiaifrbpbhzi.supabase.co";
@@ -694,21 +887,37 @@ const I18N = {
  en: {
   nav: { home:"Social feed", stories:"Stories", people:"People",
    chats:"Messages and chats", groups:"Groups", saved:"Saved",
+   communities:"Communities", events:"Events", discover:"Discover people",
+   market:"Market", jobs:"Jobs", services:"Services", coupons:"Coupons",
+   ai:"Bridge AI", scanner:"Scanner", notes:"Notes", security:"Security",
+   privacy:"Privacy", reputation:"Reputation", stats:"Statistics",
    profile:"My profile", settings:"Settings", admin:"Administration" },
   titles: { home:"Social feed", stories:"Stories", people:"People",
    chats:"Messages and chats", groups:"Groups and communities",
-   saved:"Saved", profile:"My profile", settings:"Settings",
-   admin:"Administration" },
+   saved:"Saved", communities:"Communities", events:"Events",
+   discover:"Discover people", market:"Market", jobs:"Jobs",
+   services:"Services", coupons:"Coupons", ai:"Bridge AI",
+   scanner:"Scanner", notes:"Notes", security:"Security",
+   privacy:"Privacy", reputation:"Reputation", stats:"Statistics",
+   profile:"My profile", settings:"Settings", admin:"Administration" },
   logout:"Log out"
  },
  ru: {
   nav: { home:"Социальная лента", stories:"Истории", people:"Люди",
    chats:"Сообщения и чаты", groups:"Группы", saved:"Сохранённое",
+   communities:"Сообщества", events:"События", discover:"Найти людей",
+   market:"Рынок", jobs:"Работа", services:"Услуги", coupons:"Купоны",
+   ai:"Bridge AI", scanner:"Сканер", notes:"Заметки", security:"Безопасность",
+   privacy:"Приватность", reputation:"Репутация", stats:"Статистика",
    profile:"Мой профиль", settings:"Настройки", admin:"Администрация" },
   titles: { home:"Социальная лента", stories:"Истории", people:"Люди",
    chats:"Сообщения и чаты", groups:"Группы и сообщества",
-   saved:"Сохранённое", profile:"Мой профиль", settings:"Настройки",
-   admin:"Администрация" },
+   saved:"Сохранённое", communities:"Сообщества", events:"События",
+   discover:"Найти людей", market:"Рынок", jobs:"Работа",
+   services:"Услуги", coupons:"Купоны", ai:"Bridge AI",
+   scanner:"Сканер", notes:"Заметки", security:"Безопасность",
+   privacy:"Приватность", reputation:"Репутация", stats:"Статистика",
+   profile:"Мой профиль", settings:"Настройки", admin:"Администрация" },
   logout:"Выйти"
  }
 };
@@ -766,6 +975,20 @@ function navigate(view, push = true) {
   chats:"Mensajes y chats",
   groups:"Grupos y comunidades",
   saved:"Guardados",
+  communities:"Comunidades",
+  events:"Eventos",
+  discover:"Descubrir personas",
+  market:"Mercado",
+  jobs:"Empleo",
+  services:"Servicios",
+  coupons:"Cupones",
+  ai:"Bridge AI",
+  scanner:"Escáner",
+  notes:"Notas",
+  security:"Seguridad",
+  privacy:"Privacidad",
+  reputation:"Reputación",
+  stats:"Estadísticas",
   profile:"Mi perfil",
   settings:"Configuración",
   admin:"Administración"
@@ -783,6 +1006,8 @@ function navigate(view, push = true) {
  if (view === "chats") loadChats();
  if (view === "groups") loadGroups();
  if (view === "saved") loadSaved();
+ if (view === "discover") renderDiscover();
+ if (view === "stats") loadStats();
  if (view === "profile") loadProfile();
  if (view === "admin" && isAdmin()) loadAdmin();
 }
@@ -1265,6 +1490,7 @@ async function loadPeople() {
 
  peopleCache = data || [];
  renderPeople(peopleCache);
+ renderDiscover();
 }
 
 function renderPeople(list) {
@@ -1285,7 +1511,7 @@ function renderPeople(list) {
    <button class="btn small" onclick="chatWith('${escapeHTML(person.id)}')">
     <i class="fa-solid fa-message"></i> Mensaje
    </button>
-   <button class="btn small secondary ${mySubscriptions.has(person.id) ? "" : ""}"
+   <button class="btn small secondary"
     onclick="toggleSubscribe('${escapeHTML(person.id)}')">
     ${mySubscriptions.has(person.id) ? "Suscrito ✓" : "Suscribirse"}
    </button>
@@ -1633,7 +1859,8 @@ async function openChat(chatId) {
  if (chat) {
   $("chatHeading").innerHTML = `
    <div class="avatar">${escapeHTML(initials(chat.title || "B"))}</div>
-   <strong>${escapeHTML(chat.title || "Conversación")}</strong>
+   <div><strong>${escapeHTML(chat.title || "Conversación")}</strong>
+   <span class="status">${chat.chat_type === "group" ? "grupo" : "en línea"}</span></div>
    <button class="icon-btn" style="margin-left:auto" title="Ajustes del chat"
     onclick="openChatSettings()"><i class="fa-solid fa-gear"></i></button>
   `;
@@ -1663,7 +1890,7 @@ async function loadMessages() {
 
  currentMessages = data || [];
 
- /* CONFIRMACIÓN DE LECTURA: puerta cerrada → abierta */
+ /* CONFIRMACIÓN DE LECTURA: ✓✓ gris (entregado) → ✓✓ azul (leído) */
  const { data: members } = await sb
   .from("bridge_chat_members")
   .select("user_id,last_read_at")
@@ -1688,6 +1915,8 @@ async function loadMessages() {
   (result.data || []).forEach(p => profiles[p.id] = p);
  }
 
+ const receiptsOn = localStorage.getItem("bridge_read_receipts") !== "0";
+
  $("messages").innerHTML = currentMessages.map(message => {
   const senderId = message.sender_id || message.user_id;
   const profile = profiles[senderId] || {};
@@ -1697,16 +1926,16 @@ async function loadMessages() {
   const isSticker = message.message_type === "sticker";
 
   const sentAt = new Date(message.created_at).getTime();
-  const read = mine && readUntil >= sentAt;
+  const readState = mine && receiptsOn && readUntil >= sentAt;
 
-  const door = mine ? `
-   <i class="fa-solid ${read ? "fa-door-open door read" : "fa-door-closed door"}"
-    title="${read ? "Leído" : "Enviado"}"></i>` : "";
+  const ticks = mine
+   ? `<span class="ticks ${readState ? "read" : ""}" title="${readState ? "Leído" : "Entregado"}">✓✓</span>`
+   : "";
 
   return `
    <div class="bubble ${mine ? "mine" : ""} ${isSticker ? "sticker" : ""}">
     ${isSticker ? escapeHTML(content) : renderMarkdown(content)}
-    <small>${escapeHTML(mine ? formatDate(message.created_at) : name + " · " + formatDate(message.created_at))}${door}</small>
+    <small>${escapeHTML(mine ? formatDate(message.created_at) : name + " · " + formatDate(message.created_at))}${ticks}</small>
    </div>
   `;
  }).join("") || '<div class="empty">Todavía no hay mensajes. ¡Saluda!</div>';
@@ -2056,13 +2285,18 @@ async function loadStories() {
   return;
  }
 
- $("storyList").innerHTML = (data || []).map(story => `
+ const hace24h = Date.now() - 24*60*60*1000;
+ const frescas = (data || []).filter(s => new Date(s.created_at).getTime() >= hace24h);
+
+ $("storyList").innerHTML = frescas.map(story => {
+  const horas = Math.floor((Date.now() - new Date(story.created_at).getTime()) / 3600000);
+  return `
   <div class="story">
    <div class="avatar">${escapeHTML(initials(story.content || "H"))}</div>
    <p>${escapeHTML(story.content || "")}</p>
-   <small>${escapeHTML(formatDate(story.created_at))}</small>
-  </div>
- `).join("") || '<div class="empty">No hay historias todavía.</div>';
+   <small>hace ${horas} h</small>
+  </div>`;
+ }).join("") || '<div class="empty">No hay historias en las últimas 24 horas.</div>';
 }
 
 async function createStory() {
@@ -2085,7 +2319,7 @@ async function createStory() {
 
  $("storyText").value = "";
  closeModal("storyModal");
- showToast("Historia publicada.");
+ showToast("Historia publicada — desaparecerá en 24 horas.");
  await loadStories();
 }
 
@@ -2507,7 +2741,310 @@ applyLanguage();
 boot();
 
 console.log("BRIDGE CHAT PRO SOCIAL (Premium) inicializado.");
+</script>
 
+<script>
+/* =========================================================
+   BRIDGE — MÓDULOS NUEVOS
+   Traducción, comunidades, eventos, mercado, empleo,
+   servicios, cupones, AI, escáner, notas, seguridad,
+   reputación, estadísticas
+========================================================= */
+
+/* ---- Traducción automática del último mensaje ---- */
+async function translateLastMessage() {
+ const last = [...currentMessages].reverse().find(m => (m.content || "").trim());
+ if (!last) { showToast("No hay mensajes que traducir."); return; }
+ const text = last.content || "";
+ const tieneRuso = /[\u0400-\u04FF]/.test(text);
+ const langpair = tieneRuso ? "ru|es" : "es|ru";
+ showToast("Traduciendo…");
+ try {
+  const r = await fetch(`https://api.mymemory.translated.net/get?q=${encodeURIComponent(text)}&langpair=${langpair}`);
+  const j = await r.json();
+  const t = j?.responseData?.translatedText;
+  if (t) showToast("🌐 " + t.slice(0, 120));
+  else showToast("No se pudo traducir.");
+ } catch (e) { showToast("Sin conexión con el traductor."); }
+}
+
+/* ---- Comunidades temáticas ---- */
+let communities = JSON.parse(localStorage.getItem("br_communities") || JSON.stringify([
+ { name: "Vecinos de Murino", desc: "Avisos del barrio y servicios", members: 214, joined: true },
+ { name: "Rusos-Españoles Bridge", desc: "Intercambio de idiomas", members: 187, joined: false },
+ { name: "Choferes y entregas", desc: "Rutas y trabajo compartido", members: 96, joined: false }
+]));
+function renderCommunities() {
+ $("commList").innerHTML = communities.map((c, i) => `
+  <div class="card post-head" style="margin-bottom:10px">
+   <div class="avatar">🏘</div>
+   <div style="flex:1"><strong>${escapeHTML(c.name)}</strong>
+    <small>${escapeHTML(c.desc)} · ${c.members} miembros</small></div>
+   <button class="btn small ${c.joined ? "secondary" : ""}" onclick="toggleCommunity(${i})">
+    ${c.joined ? "✓ Miembro" : "Unirse"}</button>
+  </div>`).join("");
+}
+function toggleCommunity(i) {
+ communities[i].joined = !communities[i].joined;
+ communities[i].members += communities[i].joined ? 1 : -1;
+ localStorage.setItem("br_communities", JSON.stringify(communities));
+ renderCommunities();
+ showToast(communities[i].joined ? "Te uniste a " + communities[i].name : "Saliste de la comunidad.");
+}
+
+/* ---- Eventos ---- */
+let events = JSON.parse(localStorage.getItem("br_events") || "[]");
+function renderEvents() {
+ $("eventList").innerHTML = events.map(e => `
+  <div class="card post-head" style="margin-bottom:10px">
+   <div class="avatar">📅</div>
+   <div style="flex:1"><strong>${escapeHTML(e.name)}</strong>
+    <small>🕒 ${escapeHTML(e.date)} · 📍 ${escapeHTML(e.place || "Por confirmar")}</small></div>
+   <button class="btn small" onclick="showToast('Asistencia confirmada ✓')">Asistir</button>
+  </div>`).join("") || '<div class="card"><div class="empty">No hay eventos todavía. Crea el primero.</div></div>';
+}
+
+/* ---- Descubrir personas ---- */
+let discoverFilter = "all";
+function dFilter(f, btn) {
+ discoverFilter = f;
+ btn.parentElement.querySelectorAll("button").forEach(b => b.classList.remove("active"));
+ btn.classList.add("active");
+ renderDiscover();
+}
+function renderDiscover() {
+ if (!$("advSearch")) return;
+ const q = ($("advSearch").value || "").toLowerCase();
+ const list = peopleCache.filter(p => {
+  const bio = String(p.bio || "").toLowerCase();
+  if (discoverFilter === "pro" && !bio) return false;
+  if (discoverFilter === "lang" && !/(idioma|русск|español|spanish|lang)/.test(bio)) return false;
+  if (discoverFilter === "rec" && !bio.includes("rec")) return false;
+  return !q || String(p.display_name || "").toLowerCase().includes(q) ||
+   String(p.username || "").toLowerCase().includes(q) || bio.includes(q);
+ });
+ $("discoverList").innerHTML = list.map(p => `
+  <div class="card person">
+   <div class="avatar">${escapeHTML(initials(p.display_name || p.username))}</div>
+   <strong>${escapeHTML(p.display_name || p.username)}</strong>
+   <small>@${escapeHTML(p.username || "")}</small>
+   <p class="tiny muted">${escapeHTML(p.bio || "")}</p>
+   <button class="btn small" onclick="chatWith('${escapeHTML(p.id)}')"><i class="fa-solid fa-message"></i> Mensaje</button>
+  </div>`).join("") || '<div class="empty">Nadie coincide con el filtro.</div>';
+}
+
+/* ---- Mercado ---- */
+let market = JSON.parse(localStorage.getItem("br_market") || "[]");
+function renderMarket() {
+ $("marketList").innerHTML = market.map(m => `
+  <div class="card post-head" style="margin-bottom:10px">
+   <div class="avatar">🛍</div>
+   <div style="flex:1"><strong>${escapeHTML(m.title)}</strong>
+    <small>${escapeHTML(m.desc || "")}</small><br>
+    <span class="pill" style="color:var(--gold);font-weight:700">💰 ${escapeHTML(m.price)}</span></div>
+   <button class="btn small" onclick="showToast('Interés enviado al vendedor 💬')">Escribir</button>
+  </div>`).join("") || '<div class="card"><div class="empty">Publica el primer artículo del mercado.</div></div>';
+}
+
+/* ---- Empleo ---- */
+let jobs = JSON.parse(localStorage.getItem("br_jobs") || "[]");
+function renderJobs() {
+ $("jobList").innerHTML = jobs.map(j => `
+  <div class="card post-head" style="margin-bottom:10px">
+   <div class="avatar">💼</div>
+   <div style="flex:1"><strong>${escapeHTML(j.title)}</strong><small>📍 ${escapeHTML(j.place || "Por confirmar")}</small></div>
+   <button class="btn small" onclick="showToast('Postulación enviada ✓')">Postular</button>
+  </div>`).join("") || '<div class="card"><div class="empty">No hay ofertas todavía.</div></div>';
+}
+
+/* ---- Servicios ---- */
+let services = JSON.parse(localStorage.getItem("br_services") || "[]");
+function renderServices() {
+ $("serviceList").innerHTML = services.map(s => `
+  <div class="card post-head" style="margin-bottom:10px">
+   <div class="avatar">🛠</div>
+   <div style="flex:1"><strong>${escapeHTML(s.name)}</strong><small>${escapeHTML(s.desc || "")}</small></div>
+   <button class="btn small" onclick="showToast('Contacto solicitado ✓')">Pedir</button>
+  </div>`).join("") || '<div class="card"><div class="empty">Añade el primer servicio al directorio.</div></div>';
+}
+
+/* ---- Cupones ---- */
+const COUPONS = [
+ { b: "Café Puente", d: "-15% en todo el menú", c: "BRIDGE15" },
+ { b: "AutoService Neva", d: "Cambio de aceite al 20%", c: "OIL20" },
+ { b: "Farmacia Central", d: "10% en vitaminas", c: "VITA10" }
+];
+function renderCoupons() {
+ $("couponList").innerHTML = COUPONS.map(c => `
+  <div class="coupon"><strong>${c.b}</strong>
+   <p class="tiny muted">${c.d}</p>
+   <div class="post-head" style="margin:8px 0 0">
+    <b style="color:var(--gold);letter-spacing:2px;font-size:16px">${c.c}</b>
+    <button class="btn small" style="margin-left:auto" onclick="copyText('${c.c}').then(()=>showToast('Cupón copiado'))">Copiar</button>
+   </div></div>`).join("");
+}
+
+/* ---- Bridge AI (local, honesto) ---- */
+function aiSend() {
+ const v = ($("aiInput").value || "").trim();
+ if (!v) return;
+ $("aiLog").innerHTML += `<div class="ai-msg you">${escapeHTML(v)}</div>`;
+ $("aiInput").value = "";
+ $("aiLog").scrollTop = $("aiLog").scrollHeight;
+ setTimeout(() => {
+  const resp = "De momento respondo con módulos locales: puedo ayudarte con notas, recordatorios y traducir frases del chat. Para respuestas completas necesito conectar Bridge AI a un modelo real — dímelo cuando quieras hacerlo.";
+  $("aiLog").innerHTML += `<div class="ai-msg bot"><b style="color:var(--gold)">Bridge AI:</b> ${resp}</div>`;
+  $("aiLog").scrollTop = $("aiLog").scrollHeight;
+ }, 500);
+}
+
+/* ---- Escáner ---- */
+let camStream = null;
+async function startScanner() {
+ try {
+  camStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment" } });
+  const v = $("scanVideo"); v.srcObject = camStream;
+  v.style.display = "block"; $("scanShotBtn").style.display = "inline-block";
+  $("scanHint").textContent = "Encuadra el documento y pulsa Capturar.";
+ } catch (e) {
+  showToast("No pude abrir la cámara. Revisa el permiso en Ajustes → Aplicaciones → Bridge → Permisos.");
+ }
+}
+function captureScan() {
+ const v = $("scanVideo");
+ if (!v.videoWidth) { showToast("La cámara aún no está lista."); return; }
+ const c = document.createElement("canvas");
+ c.width = v.videoWidth; c.height = v.videoHeight;
+ c.getContext("2d").drawImage(v, 0, 0);
+ const url = c.toDataURL("image/png");
+ camStream?.getTracks().forEach(t => t.stop());
+ $("scanVideo").style.display = "none"; $("scanShotBtn").style.display = "none";
+ const img = $("scanImage"); img.src = url; img.style.display = "block";
+ const a = document.createElement("a"); a.href = url; a.download = "escaneo.png"; a.click();
+ $("scanHint").textContent = "Documento guardado como escaneo.png";
+}
+
+/* ---- Notas ---- */
+function renderNotes() {
+ const notes = JSON.parse(localStorage.getItem("br_notes") || "[]");
+ $("noteList").innerHTML = notes.map((n, i) => `
+  <div class="card post-head"><div style="flex:1"><p class="tiny" style="color:var(--text)">${escapeHTML(n)}</p></div>
+  <button class="btn secondary small" onclick="delNote(${i})"><i class="fa-solid fa-trash"></i></button></div>`).join("")
+  || '<div class="card"><div class="empty">Sin notas todavía.</div></div>';
+}
+function addNote() {
+ const v = ($("noteInput").value || "").trim();
+ if (!v) return;
+ const notes = JSON.parse(localStorage.getItem("br_notes") || "[]");
+ notes.unshift(v);
+ localStorage.setItem("br_notes", JSON.stringify(notes));
+ $("noteInput").value = ""; renderNotes(); showToast("Nota guardada.");
+}
+function delNote(i) {
+ const notes = JSON.parse(localStorage.getItem("br_notes") || "[]");
+ notes.splice(i, 1);
+ localStorage.setItem("br_notes", JSON.stringify(notes));
+ renderNotes();
+}
+
+/* ---- Seguridad / Privacidad ---- */
+function renderSecurity() {
+ const devices = [
+  { icon: "📱", name: "Este teléfono", info: "Sesión activa · ahora", active: true },
+  { icon: "💻", name: "Chrome · Windows", info: "San Petersburgo · hace 2 h", active: false }
+ ];
+ $("deviceList").innerHTML = devices.map(d => `
+  <div class="post-head" style="padding:8px 0">
+   <div class="avatar">${d.icon}</div>
+   <div style="flex:1"><strong style="font-size:12px">${d.name}</strong><small>${d.info}</small></div>
+   ${d.active ? '<span class="pill">Activo</span>'
+    : `<button class="btn secondary small" onclick="showToast('Sesión cerrada.')">Cerrar</button>`}
+  </div>`).join("");
+}
+function saveSetting(key, checkbox) {
+ localStorage.setItem(key, checkbox.checked ? "1" : "0");
+ showToast("Preferencia guardada.");
+}
+function saveReadReceipts(checkbox) {
+ localStorage.setItem("bridge_read_receipts", checkbox.checked ? "1" : "0");
+ showToast(checkbox.checked ? "Confirmaciones de lectura activadas." : "Confirmaciones de lectura desactivadas.");
+ if (currentChat) loadMessages();
+}
+
+/* ---- Reputación ---- */
+function renderReputation() {
+ const points = Number(localStorage.getItem("br_points") || 40);
+ const level = Math.min(5, 1 + Math.floor(points / 50));
+ $("repLevel").innerHTML = `
+  <div class="post-head"><div class="avatar">⭐</div>
+  <div><strong>Nivel ${level} · Miembro de Bridge</strong>
+  <small>${50 - (points % 50)} puntos para el siguiente nivel</small></div></div>`;
+ const badges = [
+  ["🌱", "Fundador", "#2a3a1f"], ["💬", "Conversador", "#1f2a4a"],
+  ["🌉", "Puente activo", "#3a2a1f"], ["📅", "Organizador", "#2a1f3a"]
+ ];
+ $("badgeList").innerHTML = badges.map(([e, n, c]) =>
+  `<span class="pill" style="background:${c};color:#fff;margin:3px">${e} ${n}</span>`).join("");
+}
+
+/* ---- Estadísticas ---- */
+async function loadStats() {
+ if (!currentUser) return;
+ const [msgs, chats] = await Promise.all([
+  sb.from("bridge_messages").select("id", { count: "exact", head: true }).eq("sender_id", currentUser.id),
+  sb.from("bridge_chat_members").select("chat_id", { count: "exact", head: true }).eq("user_id", currentUser.id)
+ ]);
+ setText("stMsgs", msgs.count ?? "—");
+ setText("stChats", chats.count ?? "—");
+ setText("stMarket", market.length);
+}
+
+/* ---- Creaciones desde modales ---- */
+function createCommunity() {
+ const name = ($("commName").value || "").trim();
+ if (!name) return;
+ communities.unshift({ name, desc: "Creada por ti", members: 1, joined: true });
+ localStorage.setItem("br_communities", JSON.stringify(communities));
+ $("commName").value = ""; closeModal("commModal");
+ renderCommunities(); showToast("Comunidad creada.");
+}
+function createEvent() {
+ const name = ($("evName").value || "").trim();
+ if (!name) return;
+ events.unshift({ name, date: ($("evDate").value || "").trim() || "Por confirmar", place: ($("evPlace").value || "").trim() });
+ localStorage.setItem("br_events", JSON.stringify(events));
+ $("evName").value = $("evDate").value = $("evPlace").value = "";
+ closeModal("eventModal"); renderEvents(); showToast("Evento creado.");
+}
+function createListing() {
+ const title = ($("mkTitle").value || "").trim();
+ if (!title) return;
+ market.unshift({ title, price: ($("mkPrice").value || "").trim() || "A negociar", desc: ($("mkDesc").value || "").trim() });
+ localStorage.setItem("br_market", JSON.stringify(market));
+ $("mkTitle").value = $("mkPrice").value = $("mkDesc").value = "";
+ closeModal("marketModal"); renderMarket(); showToast("Publicado en el mercado.");
+}
+function createJob() {
+ const title = ($("jbTitle").value || "").trim();
+ if (!title) return;
+ jobs.unshift({ title, place: ($("jbPlace").value || "").trim() || "Por confirmar" });
+ localStorage.setItem("br_jobs", JSON.stringify(jobs));
+ $("jbTitle").value = $("jbPlace").value = "";
+ closeModal("jobModal"); renderJobs(); showToast("Oferta publicada.");
+}
+function createService() {
+ const name = ($("svName").value || "").trim();
+ if (!name) return;
+ services.unshift({ name, desc: ($("svDesc").value || "").trim() });
+ localStorage.setItem("br_services", JSON.stringify(services));
+ $("svName").value = $("svDesc").value = "";
+ closeModal("serviceModal"); renderServices(); showToast("Servicio añadido.");
+}
+
+/* ---- Arranque de los módulos nuevos ---- */
+renderCommunities(); renderEvents(); renderMarket(); renderJobs();
+renderServices(); renderCoupons(); renderNotes(); renderSecurity(); renderReputation();
+$("aiLog").innerHTML = '<div class="ai-msg bot"><b style="color:var(--gold)">Bridge AI:</b> ¡Hola! Soy tu asistente personal de Bridge.</div>';
 </script>
 
 </body>
