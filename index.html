@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#0f172a">
-<title>BRIDGE CHAT PRO SOCIAL</title>
+<title>BRIDGE CHAT | YOUR BRIDGE HOME</title>
 <link rel="manifest" id="appManifest">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -14,7 +14,7 @@
 :root{
  --bg:#0f172a;--panel:#17243a;--panel2:#1d2c44;--gold:#e8b84d;
  --gold2:#ffd978;--gold-deep:#9c6a19;--green:#25d366;--blue:#4f8cff;
- --text:#f4f6fb;--muted:#9baac0;--line:#2b3b54;--danger:#ff647c;
+ --text:#f4f6fb;--muted:#9baac0;--line:#33445f;--danger:#ff647c;
  --sidebar:#101b2e;--top:#101b2edc;--hover:#263751;--msg-bg:#101c2e;
  --bubble-o:#263751;--bubble-o-text:#f4f6fb;--bubble-m:#604d27;
  --bubble-m-text:#fff4d8;--input:#0e192b;--radius:17px;
@@ -100,7 +100,8 @@ textarea.field{resize:vertical;min-height:90px}
 .chat-row strong{font-size:11px}.chat-row small{display:block;color:var(--muted);font-size:9px;margin-top:4px}
 .chat-window{display:flex;flex-direction:column;min-width:0}
 .chat-messages{flex:1;overflow:auto;padding:16px;background:var(--msg-bg);border-radius:14px;transition:background .25s}
-.bubble{max-width:78%;padding:11px 13px;border-radius:15px;background:var(--bubble-o);color:var(--bubble-o-text);margin:8px 0;font-size:11px;line-height:1.6;overflow-wrap:anywhere;box-shadow:var(--shadow-sm);animation:fadeIn .18s ease}
+.bubble{max-width:78%;padding:11px 13px;border-radius:15px;background:var(--bubble-o);color:var(--bubble-o-text);margin:8px 0;font-size:11px;line-height:1.6;overflow-wrap:anywhere;box-shadow:var(--shadow-sm)}
+.bubble.new{animation:fadeIn .18s ease}
 .bubble.mine{margin-left:auto;background:linear-gradient(135deg,var(--bubble-m),var(--gold-deep));color:var(--bubble-m-text);border-bottom-right-radius:4px}
 .bubble small{display:block;color:var(--muted);font-size:8px;text-align:right;margin-top:5px}
 .bubble.mine small{color:inherit;opacity:.75}
@@ -206,7 +207,7 @@ th{color:var(--gold)}
 <aside class="sidebar" id="sidebar">
  <div class="brand">
   <div class="brand-icon"><i class="fa-solid fa-bridge"></i></div>
-  <div><strong>BRIDGE CHAT PRO</strong><small>SOCIAL NETWORK</small></div>
+  <div><strong>YOUR BRIDGE HOME</strong><small>BRIDGE CHAT · TU PUENTE AL MUNDO</small></div>
  </div>
  <div class="nav">
   <div class="nav-label">SOCIAL</div>
@@ -578,7 +579,7 @@ th{color:var(--gold)}
  <div class="modal-box">
   <div class="brand" style="padding:0 0 15px">
    <div class="brand-icon"><i class="fa-solid fa-bridge"></i></div>
-   <div><strong>BRIDGE CHAT PRO</strong><small>BIENVENIDO</small></div>
+   <div><strong>YOUR BRIDGE HOME</strong><small>BRIDGE CHAT · BIENVENIDO</small></div>
   </div>
   <div class="admin-tabs">
    <button class="active" id="loginTab" onclick="authMode('login')">Iniciar sesión</button>
@@ -715,7 +716,7 @@ th{color:var(--gold)}
 
 <script>
 /* =========================================================
-   BRIDGE CHAT PRO SOCIAL — EDICIÓN PREMIUM
+   BRIDGE CHAT — YOUR BRIDGE HOME · EDICIÓN PREMIUM
    Tema claro/oscuro, retroceso, confirmación de lectura
    (doble plequita ✓✓), realtime, permisos auditados
 ========================================================= */
@@ -1917,31 +1918,53 @@ async function loadMessages() {
 
  const receiptsOn = localStorage.getItem("bridge_read_receipts") !== "0";
 
- $("messages").innerHTML = currentMessages.map(message => {
-  const senderId = message.sender_id || message.user_id;
-  const profile = profiles[senderId] || {};
-  const name = profile.display_name || profile.username || "Usuario";
-  const content = message.content || message.text || message.body || "";
-  const mine = senderId === currentUser.id;
-  const isSticker = message.message_type === "sticker";
+ /* ANTI-PARPADEO: solo se repinta cuando algo cambia de verdad.
+    El refresco automático de 10 s deja de tocar el DOM si no hay novedades. */
+ const allIds = currentMessages.map(m => String(m.id));
+ const signature = currentChat + "::" + allIds.join(",") + "::" +
+  (receiptsOn ? 1 : 0) + "::" + readUntil;
 
-  const sentAt = new Date(message.created_at).getTime();
-  const readState = mine && receiptsOn && readUntil >= sentAt;
+ const sameChat = loadMessages._chat === currentChat;
 
-  const ticks = mine
-   ? `<span class="ticks ${readState ? "read" : ""}" title="${readState ? "Leído" : "Entregado"}">✓✓</span>`
-   : "";
+ if (signature === loadMessages._sig && sameChat) {
+  /* Nada nuevo: salir sin repintar */
+ } else {
+  const prevSet = sameChat && Array.isArray(loadMessages._ids)
+   ? new Set(loadMessages._ids) : new Set();
+  const isFirstRender = !sameChat;
 
-  return `
-   <div class="bubble ${mine ? "mine" : ""} ${isSticker ? "sticker" : ""}">
+  $("messages").innerHTML = currentMessages.map(message => {
+   const senderId = message.sender_id || message.user_id;
+   const profile = profiles[senderId] || {};
+   const name = profile.display_name || profile.username || "Usuario";
+   const content = message.content || message.text || message.body || "";
+   const mine = senderId === currentUser.id;
+   const isSticker = message.message_type === "sticker";
+   /* Solo los mensajes realmente nuevos llevan animación de entrada */
+   const isNew = !isFirstRender && !prevSet.has(String(message.id));
+
+   const sentAt = new Date(message.created_at).getTime();
+   const readState = mine && receiptsOn && readUntil >= sentAt;
+
+   const ticks = mine
+    ? `<span class="ticks ${readState ? "read" : ""}" title="${readState ? "Leído" : "Entregado"}">✓✓</span>`
+    : "";
+
+   return `
+   <div class="bubble ${mine ? "mine" : ""} ${isSticker ? "sticker" : ""} ${isNew ? "new" : ""}">
     ${isSticker ? escapeHTML(content) : renderMarkdown(content)}
     <small>${escapeHTML(mine ? formatDate(message.created_at) : name + " · " + formatDate(message.created_at))}${ticks}</small>
    </div>
   `;
- }).join("") || '<div class="empty">Todavía no hay mensajes. ¡Saluda!</div>';
+  }).join("") || '<div class="empty">Todavía no hay mensajes. ¡Saluda!</div>';
 
- applyWall(localStorage.getItem("wall_" + currentChat));
- $("messages").scrollTop = $("messages").scrollHeight;
+  loadMessages._ids = allIds;
+  loadMessages._sig = signature;
+  loadMessages._chat = currentChat;
+
+  applyWall(localStorage.getItem("wall_" + currentChat));
+  $("messages").scrollTop = $("messages").scrollHeight;
+ }
 
  if (currentUser) {
   await sb
@@ -2740,7 +2763,7 @@ setTheme(localStorage.getItem("bridge_theme") || "dark");
 applyLanguage();
 boot();
 
-console.log("BRIDGE CHAT PRO SOCIAL (Premium) inicializado.");
+console.log("YOUR BRIDGE HOME · Bridge Chat inicializado.");
 </script>
 
 <script>
@@ -3048,4 +3071,4 @@ $("aiLog").innerHTML = '<div class="ai-msg bot"><b style="color:var(--gold)">Bri
 </script>
 
 </body>
-</html>
+ </html>
