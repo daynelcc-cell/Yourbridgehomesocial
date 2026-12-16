@@ -8,7 +8,7 @@
 <link rel="manifest" id="appManifest">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&family=Montserrat:wght@400;500;600;700;800&family=Poppins:wght@400;500;600;700&family=Inter:wght@400;500;600;700&family=Nunito:wght@400;600;700;800&family=Playfair+Display:wght@400;600;700&family=Caveat:wght@500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
 <style>
 :root{
@@ -32,7 +32,7 @@ body[data-theme="light"]{
  --shadow-sm:0 3px 12px rgba(29,39,53,.08);
 }
 *{box-sizing:border-box;-webkit-font-smoothing:antialiased}
-body{margin:0;background:var(--bg);color:var(--text);font-family:Montserrat,Arial,sans-serif;transition:background .25s,color .25s}
+body{margin:0;background:var(--bg);color:var(--text);font-family:'Outfit',Montserrat,Arial,sans-serif;transition:background .25s,color .25s}
 button,input,textarea,select{font:inherit}
 button{cursor:pointer;transition:all .18s ease}
 .app{min-height:100vh;display:flex}
@@ -100,18 +100,26 @@ textarea.field{resize:vertical;min-height:90px}
 .chat-row strong{font-size:11px}.chat-row small{display:block;color:var(--muted);font-size:9px;margin-top:4px}
 .chat-window{display:flex;flex-direction:column;min-width:0}
 .chat-messages{flex:1;overflow:auto;padding:16px;background:var(--msg-bg);border-radius:14px;transition:background .25s}
-.bubble{max-width:78%;padding:11px 13px;border-radius:15px;background:var(--bubble-o);color:var(--bubble-o-text);margin:8px 0;font-size:11px;line-height:1.6;overflow-wrap:anywhere;box-shadow:var(--shadow-sm)}
-.bubble.new{animation:fadeIn .18s ease}
-.bubble.mine{margin-left:auto;background:linear-gradient(135deg,var(--bubble-m),var(--gold-deep));color:var(--bubble-m-text);border-bottom-right-radius:4px}
+.bubble{max-width:78%;padding:11px 14px;border-radius:18px;background:linear-gradient(160deg,var(--bubble-o),#1a2a47);color:var(--bubble-o-text);margin:8px 0;font-size:12.5px;line-height:1.6;overflow-wrap:anywhere;border:1px solid #33445f88;box-shadow:0 4px 14px rgba(3,8,19,.4);position:relative;animation:fadeIn .18s ease}
+.bubble::after{content:"";position:absolute;bottom:0;left:-7px;width:12px;height:14px;background:inherit;border-bottom-left-radius:10px;border-right:1px solid #33445f88;clip-path:polygon(100% 0,100% 100%,0 100%)}
+.bubble.mine{margin-left:auto;background:linear-gradient(135deg,#e8b84d,#b98a2e 55%,var(--gold-deep));color:var(--bubble-m-text);border:1px solid #ffd97866;border-bottom-left-radius:18px;border-bottom-right-radius:4px;box-shadow:0 4px 16px #e8b84d38,0 0 0 1px #e8b84d22}
+.bubble.mine::after{left:auto;right:-7px;border-bottom-left-radius:0;border-bottom-right-radius:10px;border-right:0;border-left:1px solid #ffd97866}
+body[data-theme="light"] .bubble{border-color:#d9dfeb;box-shadow:0 4px 12px rgba(29,39,53,.12)}
+body[data-theme="light"] .bubble::after{border-color:#d9dfeb}
+body[data-theme="light"] .bubble.mine{border-color:#c9902288;box-shadow:0 4px 14px rgba(201,144,34,.25)}
 .bubble small{display:block;color:var(--muted);font-size:8px;text-align:right;margin-top:5px}
 .bubble.mine small{color:inherit;opacity:.75}
 .ticks{font-size:9px;font-weight:800;letter-spacing:-1px;margin-left:4px;opacity:.75}
 .ticks.read{color:#53d0ff;opacity:1}
-.composer{padding:12px 0;display:flex;gap:8px;align-items:flex-end}
-.composer textarea{min-height:44px;max-height:120px}
+.composer{padding:12px;background:var(--panel);border:1px solid var(--line);border-radius:22px;box-shadow:var(--shadow-sm);display:flex;gap:10px;align-items:flex-end;margin:10px 0 4px}
+.composer textarea{min-height:44px;max-height:140px;border-radius:14px;transition:border-color .2s,box-shadow .2s;background:var(--input)}
+.composer textarea:focus{border-color:var(--gold);box-shadow:0 0 0 3px #e8b84d2e,0 0 14px #e8b84d22;outline:none}
 .composer-tools{display:flex;gap:5px;flex-wrap:wrap}
-.composer-tools button{border:0;background:transparent;color:var(--muted);padding:8px;border-radius:9px}
+.composer-tools button{border:0;background:transparent;color:var(--muted);padding:8px;border-radius:9px;transition:color .15s,background .15s}
 .composer-tools button:hover{color:var(--gold);background:var(--hover)}
+.send-fab{width:48px;height:48px;min-width:48px;border-radius:50%;border:0;background:linear-gradient(135deg,var(--gold),var(--gold-deep));color:#fff4d8;font-size:15px;cursor:pointer;box-shadow:0 4px 14px #e8b84d44,0 0 0 1px #ffd97855;display:flex;align-items:center;justify-content:center;transition:transform .15s,box-shadow .15s}
+.send-fab:hover{transform:translateY(-2px);box-shadow:0 6px 20px #e8b84d66,0 0 0 1px #ffd97888}
+.send-fab:active{transform:scale(.95)}
 .people-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:13px}
 .person{text-align:center}.person .avatar{margin:0 auto 10px;width:55px;height:55px}
 .person strong{font-size:11px;display:block}.person small{color:var(--muted);font-size:9px}
@@ -200,6 +208,53 @@ th{color:var(--gold)}
  .chat-list{max-height:210px}.chat-window{height:58vh;min-height:390px}
  .section-head h1{font-size:19px}
 }
+
+/* ===== IDENTIDAD PORTAL + OPCIONES DE MENSAJE (YOUR BRIDGE HOME) ===== */
+.bubble{font-size:12.5px;border-radius:16px;padding:11px 14px;position:relative}
+.composer textarea{min-height:46px;max-height:130px;border-radius:13px;font-size:12.5px}
+.composer>.btn{height:46px;width:46px;padding:0;border-radius:13px;font-size:15px}
+/* Iconos estilo portal: fichas doradas */
+.nav button i{width:30px;height:30px;line-height:30px;border-radius:9px;background:linear-gradient(135deg,#ffe9a8,#e8b84d 55%,#c9942e);color:#182233!important;font-size:13px;text-align:center;box-shadow:0 3px 10px #e8b84d40, inset 0 1px 2px #ffffffaa, inset 0 -2px 4px #00000033}
+.composer-tools button{border:1px solid var(--line);background:var(--input);width:34px;height:34px;display:grid;place-items:center;border-radius:10px}
+.composer-tools button:hover{border-color:var(--gold);color:var(--gold);box-shadow:0 0 0 3px #e8b84d22}
+/* Botón de opciones en el globo */
+.msg-opts{position:absolute;top:-8px;right:-6px;width:26px;height:26px;border-radius:50%;border:1px solid var(--line);background:var(--panel);color:var(--muted);font-size:11px;opacity:0;transition:opacity .15s;z-index:2}
+.bubble:hover .msg-opts{opacity:1}
+.msg-opts:hover{color:var(--gold);border-color:var(--gold)}
+/* Selector de tipografías */
+.font-panel{position:absolute;bottom:100%;left:0;margin-bottom:8px;z-index:60;background:var(--panel);border:1px solid var(--gold);border-radius:16px;box-shadow:var(--shadow);padding:8px;min-width:230px;max-height:320px;overflow:auto}
+.font-opt{display:block;width:100%;border:1px solid transparent;background:transparent;color:var(--text);padding:9px 10px;border-radius:11px;text-align:left;cursor:pointer;transition:background .15s,border-color .15s}
+.font-opt strong{display:block;font-size:12px;font-weight:600}
+.font-opt span{display:block;font-size:10px;color:var(--muted);margin-top:2px}
+.font-opt:hover{background:var(--hover)}
+.font-opt.active{border-color:var(--gold);background:#e8b84d14}
+/* Menú contextual de opciones */
+.msg-menu{position:fixed;z-index:200;background:var(--panel);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);min-width:200px;padding:6px;display:none}
+.msg-menu.show{display:block}
+.msg-menu button{display:flex;align-items:center;gap:10px;width:100%;border:0;background:transparent;color:var(--text);font-size:12px;padding:9px 10px;border-radius:9px;text-align:left}
+.msg-menu button i{width:16px;text-align:center;color:var(--gold)}
+.msg-menu button:hover{background:var(--hover);color:var(--gold2)}
+.msg-menu button.danger{color:var(--danger)}
+.msg-menu button.danger i{color:var(--danger)}
+/* Cita de respuesta dentro del globo */
+.bubble-quote{border-left:3px solid var(--gold);background:#e8b84d14;border-radius:8px;padding:5px 9px;margin-bottom:6px;font-size:10.5px;color:var(--muted);overflow:hidden}
+.bubble-quote strong{color:var(--gold);display:block;font-size:10px}
+.bubble-quote span{display:block;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.bubble .del-tag{color:var(--muted);font-style:italic}
+.edited-tag{font-size:9px;color:var(--muted);margin-left:4px}
+.bubble.deleted{background:var(--hover);border-style:dashed;opacity:.8}
+/* Chip de respuesta sobre el composer */
+.reply-chip{display:flex;align-items:center;gap:10px;background:#e8b84d14;border:1px solid #e8b84d44;border-left:3px solid var(--gold);border-radius:10px;padding:7px 10px;margin-bottom:6px;font-size:11px}
+.reply-chip .rc-text{flex:1;min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;color:var(--muted)}
+.reply-chip .rc-text strong{color:var(--gold)}
+.reply-chip button{border:0;background:transparent;color:var(--muted);font-size:14px}
+.reply-chip button:hover{color:var(--danger)}
+.reply-chip.hidden{display:none}
+/* Barra de mensajes fijados */
+.pinned-bar{display:flex;align-items:center;gap:10px;background:linear-gradient(100deg,#e8b84d18,#e8b84d06);border:1px solid #e8b84d3a;border-radius:12px;padding:8px 12px;margin:10px 0 4px;font-size:11px;cursor:pointer;overflow:hidden}
+.pinned-bar i{color:var(--gold)}
+.pinned-bar .pb-text{flex:1;min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.pinned-bar.hidden{display:none}
 </style>
 </head>
 <body>
@@ -324,9 +379,11 @@ th{color:var(--gold)}
       <div class="avatar">B</div>
       <div><strong>Selecciona una conversación</strong></div>
      </div>
+      <div id="pinnedBar" class="pinned-bar hidden" onclick="scrollToPinned()"></div>
      <div class="chat-messages" id="messages">
       <div class="empty">Selecciona un chat para comenzar.</div>
      </div>
+      <div id="replyChip" class="reply-chip hidden"><span class="rc-text" id="replyChipText"></span><button onclick="cancelReply()" title="Cancelar respuesta">✕</button></div>
      <div class="composer">
       <div style="flex:1;min-width:0">
        <div class="composer-tools">
@@ -335,7 +392,9 @@ th{color:var(--gold)}
         <button title="Encuesta" onclick="openModal('pollModal')"><i class="fa-solid fa-square-poll-vertical"></i></button>
         <button title="Copiar limpio" onclick="copyLastClean()"><i class="fa-regular fa-copy"></i></button>
         <button title="Traducir último mensaje" onclick="translateLastMessage()"><i class="fa-solid fa-language"></i></button>
+        <button title="Tipografía" onclick="toggleFontPanel(event)"><strong style="font-family:Outfit,sans-serif">Aa</strong></button>
        </div>
+       <div class="font-panel hidden" id="fontPanel"></div>
        <div class="emoji-panel hidden" id="emojiPanel">
         <div class="emoji-tabs">
          <button class="active" onclick="emojiTab('emoji',this)">😊 Emojis</button>
@@ -347,7 +406,7 @@ th{color:var(--gold)}
        <textarea class="field" id="messageText" placeholder="Escribe un mensaje…"></textarea>
        <input type="file" id="chatFile" class="hidden" onchange="uploadChatFile(this.files[0]); this.value='';">
       </div>
-      <button class="btn" onclick="sendMessage()" style="height:44px"><i class="fa-solid fa-paper-plane"></i></button>
+      <button class="send-fab" onclick="sendMessage()" title="Enviar"><i class="fa-solid fa-paper-plane"></i></button>
      </div>
     </div>
    </div>
@@ -1224,6 +1283,13 @@ function setupRealtime() {
     }
     refreshUnreadCounts();
    })
+  .on("postgres_changes",
+   { event: "UPDATE", schema: "public", table: "bridge_messages" },
+   payload => {
+    if (payload.new.chat_id === currentChat) {
+     loadMessages();
+    }
+   })
   .subscribe();
 
  sb.channel("bridge-notifications")
@@ -1921,8 +1987,11 @@ async function loadMessages() {
  /* ANTI-PARPADEO: solo se repinta cuando algo cambia de verdad.
     El refresco automático de 10 s deja de tocar el DOM si no hay novedades. */
  const allIds = currentMessages.map(m => String(m.id));
+ const stateSig = currentMessages
+  .map(m => m.id + ":" + (m.pinned ? 1 : 0) + ":" + (m.is_deleted ? 1 : 0) + ":" + (m.edited ? 1 : 0) + ":" + (m.reply_to || ""))
+  .join("|");
  const signature = currentChat + "::" + allIds.join(",") + "::" +
-  (receiptsOn ? 1 : 0) + "::" + readUntil;
+  (receiptsOn ? 1 : 0) + "::" + readUntil + "::" + stateSig;
 
  const sameChat = loadMessages._chat === currentChat;
 
@@ -1933,7 +2002,10 @@ async function loadMessages() {
    ? new Set(loadMessages._ids) : new Set();
   const isFirstRender = !sameChat;
 
-  $("messages").innerHTML = currentMessages.map(message => {
+  const msgMap = {};
+ currentMessages.forEach(m => { msgMap[String(m.id)] = m; });
+
+ $("messages").innerHTML = currentMessages.map(message => {
    const senderId = message.sender_id || message.user_id;
    const profile = profiles[senderId] || {};
    const name = profile.display_name || profile.username || "Usuario";
@@ -1950,10 +2022,23 @@ async function loadMessages() {
     ? `<span class="ticks ${readState ? "read" : ""}" title="${readState ? "Leído" : "Entregado"}">✓✓</span>`
     : "";
 
-   return `
-   <div class="bubble ${mine ? "mine" : ""} ${isSticker ? "sticker" : ""} ${isNew ? "new" : ""}">
-    ${isSticker ? escapeHTML(content) : renderMarkdown(content)}
-    <small>${escapeHTML(mine ? formatDate(message.created_at) : name + " · " + formatDate(message.created_at))}${ticks}</small>
+   const mid = String(message.id);
+    const ref = message.reply_to ? msgMap[message.reply_to] : null;
+    let quoteHtml = "";
+    if (ref) {
+     const refSender = profiles[ref.sender_id || ref.user_id] || {};
+     const refName = (ref.sender_id || ref.user_id) === currentUser.id ? "Tú" : (refSender.display_name || refSender.username || "Usuario");
+     const refTxt = ref.is_deleted ? "Mensaje eliminado" : String(ref.content || ref.text || ref.body || "").slice(0, 80);
+     quoteHtml = `<div class="bubble-quote"><strong>${escapeHTML(refName)}</strong><span>${escapeHTML(refTxt)}</span></div>`;
+    }
+    return `
+   <div class="bubble ${mine ? "mine" : ""} ${isSticker ? "sticker" : ""} ${isNew ? "new" : ""} ${message.is_deleted ? "deleted" : ""}" data-id="${escapeHTML(mid)}">
+    ${quoteHtml}
+    ${message.is_deleted
+     ? '<span class="del-tag"><i class="fa-solid fa-ban"></i> Mensaje eliminado</span>'
+     : (isSticker ? escapeHTML(content) : renderMarkdown(content))}
+    ${message.is_deleted ? "" : `<button class="msg-opts" title="Opciones del mensaje" onclick="event.stopPropagation();openMsgMenu('${escapeHTML(mid)}',event)">⋯</button>`}
+    <small>${escapeHTML(mine ? formatDate(message.created_at) : name + " · " + formatDate(message.created_at))}${message.edited ? '<span class="edited-tag">(editado)</span>' : ""}${ticks}</small>
    </div>
   `;
   }).join("") || '<div class="empty">Todavía no hay mensajes. ¡Saluda!</div>';
@@ -1963,7 +2048,8 @@ async function loadMessages() {
   loadMessages._chat = currentChat;
 
   applyWall(localStorage.getItem("wall_" + currentChat));
-  $("messages").scrollTop = $("messages").scrollHeight;
+  renderPinnedBar();
+   $("messages").scrollTop = $("messages").scrollHeight;
  }
 
  if (currentUser) {
@@ -1984,14 +2070,17 @@ async function sendMessage() {
  const content = $("messageText").value.trim();
  if (!content) return;
 
- const { error } = await sb
-  .from("bridge_messages")
-  .insert({
+ const payload = {
    chat_id: currentChat,
    sender_id: currentUser.id,
    content,
    message_type: "text"
-  });
+  };
+  if (replyToMsg) payload.reply_to = replyToMsg.id;
+
+  const { error } = await sb
+  .from("bridge_messages")
+  .insert(payload);
 
  if (error) {
   showToast("No se pudo enviar: " + error.message);
@@ -1999,6 +2088,7 @@ async function sendMessage() {
  }
 
  $("messageText").value = "";
+ cancelReply();
  await loadMessages();
 }
 
@@ -2758,8 +2848,55 @@ document.addEventListener("visibilitychange", () => {
  }
 });
 
+/* ============ SELECTOR DE TIPOGRAFÍAS · YOUR BRIDGE HOME ============ */
+const FONT_LIST = [
+ { id: "Outfit", label: "Outfit — moderna y limpia" },
+ { id: "Poppins", label: "Poppins — geométrica" },
+ { id: "Inter", label: "Inter — neutra y legible" },
+ { id: "Nunito", label: "Nunito — redondeada" },
+ { id: "Montserrat", label: "Montserrat — elegante" },
+ { id: "Playfair Display", label: "Playfair Display — clásica serif" },
+ { id: "Caveat", label: "Caveat — manuscrita" }
+];
+
+function applyFont(fid) {
+ fid = FONT_LIST.some(f => f.id === fid) ? fid : "Outfit";
+ document.body.style.fontFamily = "'" + fid + "',Montserrat,Arial,sans-serif";
+ localStorage.setItem("bridge_font", fid);
+}
+
+function renderFontPanel() {
+ const cur = localStorage.getItem("bridge_font") || "Outfit";
+ const fp = $("fontPanel");
+ if (!fp) return;
+ fp.innerHTML = FONT_LIST.map(f =>
+  `<button class="font-opt ${f.id === cur ? "active" : ""}" onclick="pickFont('${f.id}')" style="font-family:'${f.id}',sans-serif"><strong>${f.label}</strong><span>Tu puente al mundo · ¡Hola!</span></button>`
+ ).join("");
+}
+
+function toggleFontPanel(ev) {
+ if (ev) ev.stopPropagation();
+ const fp = $("fontPanel");
+ if (!fp) return;
+ if (fp.classList.contains("hidden")) renderFontPanel();
+ fp.classList.toggle("hidden");
+}
+
+function pickFont(fid) {
+ applyFont(fid);
+ const fp = $("fontPanel");
+ if (fp) fp.classList.add("hidden");
+ showToast("Tipografía: " + fid);
+}
+
+document.addEventListener("click", (ev) => {
+ const fp = $("fontPanel");
+ if (fp && !fp.classList.contains("hidden") && !fp.contains(ev.target)) fp.classList.add("hidden");
+});
+
 setupAppManifest();
 setTheme(localStorage.getItem("bridge_theme") || "dark");
+applyFont(localStorage.getItem("bridge_font") || "Outfit");
 applyLanguage();
 boot();
 
@@ -3070,5 +3207,237 @@ renderServices(); renderCoupons(); renderNotes(); renderSecurity(); renderReputa
 $("aiLog").innerHTML = '<div class="ai-msg bot"><b style="color:var(--gold)">Bridge AI:</b> ¡Hola! Soy tu asistente personal de Bridge.</div>';
 </script>
 
+<div id="msgMenu" class="msg-menu"></div>
+<div class="modal" id="editModal"><div class="modal-box"><h2>Editar mensaje</h2><textarea class="field" id="editText" style="min-height:90px"></textarea><div class="form-row"><button class="btn" onclick="saveEdit()">Guardar</button><button class="btn secondary" onclick="closeModal('editModal')">Cancelar</button></div></div></div>
+<div class="modal" id="fwdModal"><div class="modal-box"><h2>Reenviar mensaje</h2><p class="muted tiny">Elige la conversación de destino:</p><div id="fwdList" style="max-height:260px;overflow:auto"></div><button class="btn secondary" style="width:100%;margin-top:12px" onclick="closeModal('fwdModal')">Cancelar</button></div></div>
+<script>
+/* ===== OPCIONES DE MENSAJE · YOUR BRIDGE HOME =====
+   Responder · Copiar · Editar · Eliminar · Fijar · Guardar · Reenviar
+   Menú: clic derecho (PC) o mantener pulsado 0,5 s (móvil, con vibración) */
+
+let replyToMsg = null;
+let menuTargetId = null;
+let editTargetId = null;
+let fwdTargetId = null;
+
+function msgById(id) {
+ return (currentMessages || []).find(m => String(m.id) === String(id));
+}
+
+function openMsgMenu(id, ev) {
+ const m = msgById(id);
+ if (!m || !currentUser || m.is_deleted) return;
+ menuTargetId = id;
+ const menu = $("msgMenu");
+ const mine = (m.sender_id || m.user_id) === currentUser.id;
+ menu.innerHTML = `
+  <button onclick="menuAction('reply')"><i class="fa-solid fa-reply"></i> Responder</button>
+  <button onclick="menuAction('copy')"><i class="fa-regular fa-copy"></i> Copiar texto</button>
+  ${mine ? `<button onclick="menuAction('edit')"><i class="fa-solid fa-pen"></i> Editar</button>
+  <button onclick="menuAction('delete')" class="danger"><i class="fa-solid fa-trash"></i> Eliminar</button>` : ""}
+  <button onclick="menuAction('pin')"><i class="fa-solid fa-thumbtack"></i> ${m.pinned ? "Desfijar" : "Fijar mensaje"}</button>
+  <button onclick="menuAction('save')"><i class="fa-solid fa-bookmark"></i> Guardar</button>
+  <button onclick="menuAction('forward')"><i class="fa-solid fa-share"></i> Reenviar</button>`;
+ menu.classList.add("show");
+ const pad = 8, mw = menu.offsetWidth || 210, mh = menu.offsetHeight || 240;
+ let x = ev && ev.clientX != null ? ev.clientX : (window.innerWidth - mw) / 2;
+ let y = ev && ev.clientY != null ? ev.clientY : window.innerHeight / 2;
+ if (x + mw > window.innerWidth - pad) x = window.innerWidth - mw - pad;
+ if (y + mh > window.innerHeight - pad) y = window.innerHeight - mh - pad;
+ menu.style.left = Math.max(pad, x) + "px";
+ menu.style.top = Math.max(pad, y) + "px";
+ if (ev && ev.preventDefault) ev.preventDefault();
+}
+
+function closeMsgMenu() {
+ const menu = $("msgMenu");
+ if (menu) menu.classList.remove("show");
+}
+
+document.addEventListener("click", closeMsgMenu);
+document.addEventListener("scroll", closeMsgMenu, true);
+window.addEventListener("resize", closeMsgMenu);
+
+function menuAction(action) {
+ const m = msgById(menuTargetId);
+ closeMsgMenu();
+ if (!m) return;
+ if (action === "reply") startReply(m);
+ else if (action === "copy") copyMsg(m);
+ else if (action === "edit") startEdit(m);
+ else if (action === "delete") deleteMsg(m);
+ else if (action === "pin") togglePin(m);
+ else if (action === "save") saveMessage(m.id);
+ else if (action === "forward") openForward(m);
+}
+
+/* RESPONDER */
+function startReply(m) {
+ replyToMsg = m;
+ const sender = m.sender_id || m.user_id;
+ const txt = String(m.content || m.text || m.body || "").slice(0, 80);
+ $("replyChipText").innerHTML =
+  `<strong>${escapeHTML(sender === currentUser.id ? "Tú" : "Respondiendo")}</strong> · ${escapeHTML(txt)}`;
+ $("replyChip").classList.remove("hidden");
+ $("messageText").focus();
+}
+
+function cancelReply() {
+ replyToMsg = null;
+ const c = $("replyChip");
+ if (c) c.classList.add("hidden");
+}
+
+/* COPIAR */
+function copyMsg(m) {
+ const txt = m.content || m.text || m.body || "";
+ navigator.clipboard && navigator.clipboard.writeText(txt)
+  .then(() => showToast("Texto copiado."))
+  .catch(() => showToast("No se pudo copiar."));
+}
+
+/* EDITAR */
+function startEdit(m) {
+ $("editText").value = m.content || m.text || m.body || "";
+ editTargetId = String(m.id);
+ openModal("editModal");
+}
+
+async function saveEdit() {
+ const text = $("editText").value.trim();
+ if (!text || !editTargetId) return;
+ const { error } = await sb
+  .from("bridge_messages")
+  .update({ content: text, edited: true })
+  .eq("id", editTargetId);
+ closeModal("editModal");
+ if (error) {
+  showToast("No se pudo editar: " + error.message);
+  return;
+ }
+ cancelReply();
+ await loadMessages();
+ showToast("Mensaje editado.");
+}
+
+/* ELIMINAR (borrado lógico: aparece «Mensaje eliminado») */
+async function deleteMsg(m) {
+ if (!confirm("¿Eliminar este mensaje?")) return;
+ const { error } = await sb
+  .from("bridge_messages")
+  .update({ is_deleted: true })
+  .eq("id", m.id);
+ if (error) {
+  showToast("No se pudo eliminar: " + error.message);
+  return;
+ }
+ await loadMessages();
+ showToast("Mensaje eliminado.");
+}
+
+/* FIJAR / DESFIJAR (RPC segura con respaldo) */
+async function togglePin(m) {
+ let error = null;
+ const res = await sb.rpc("bridge_pin_message", { p_msg_id: String(m.id), p_pinned: !m.pinned });
+ error = res.error;
+ if (error) {
+  const alt = await sb.from("bridge_messages").update({ pinned: !m.pinned }).eq("id", m.id);
+  error = alt.error;
+ }
+ if (error) {
+  showToast("No se pudo fijar: " + error.message);
+  return;
+ }
+ await loadMessages();
+ showToast(m.pinned ? "Mensaje desfijado." : "Mensaje fijado.");
+}
+
+/* REENVIAR */
+async function openForward(m) {
+ fwdTargetId = m.id;
+ const list = $("fwdList");
+ const ids = (myMemberships || []).map(x => x.chat_id);
+ let chats = [];
+ if (ids.length) {
+  const { data } = await sb
+   .from("bridge_chats")
+   .select("id,title,chat_type")
+   .in("id", ids)
+   .eq("is_active", true);
+  chats = data || [];
+ }
+ list.innerHTML = chats.length
+  ? chats.map(c => `<button class="btn secondary" style="width:100%;margin:4px 0;justify-content:flex-start" onclick="forwardTo('${escapeHTML(c.id)}')"><i class="fa-solid fa-comments"></i> ${escapeHTML(c.title || "Conversación")}</button>`).join("")
+  : '<div class="empty">No tienes conversaciones.</div>';
+ openModal("fwdModal");
+}
+
+async function forwardTo(chatId) {
+ if (!fwdTargetId) return;
+ const m = msgById(fwdTargetId);
+ closeModal("fwdModal");
+ if (!m || !currentUser) return;
+ const { error } = await sb
+  .from("bridge_messages")
+  .insert({
+   chat_id: chatId,
+   sender_id: currentUser.id,
+   content: (m.content || m.text || m.body || ""),
+   message_type: m.message_type || "text"
+  });
+ if (error) {
+  showToast("No se pudo reenviar: " + error.message);
+  return;
+ }
+ showToast("Mensaje reenviado.");
+}
+
+/* BARRA DE MENSAJES FIJADOS */
+function renderPinnedBar() {
+ const bar = $("pinnedBar");
+ if (!bar) return;
+ const pins = (currentMessages || []).filter(m => m.pinned && !m.is_deleted);
+ if (!pins.length) {
+  bar.classList.add("hidden");
+  return;
+ }
+ const last = pins[pins.length - 1];
+ const txt = String(last.content || last.text || last.body || "").slice(0, 90);
+ bar.innerHTML = `<i class="fa-solid fa-thumbtack"></i><span class="pb-text">${escapeHTML(txt)}</span><i class="fa-solid fa-chevron-down"></i>`;
+ bar.dataset.pinId = String(last.id);
+ bar.classList.remove("hidden");
+}
+
+function scrollToPinned() {
+ const bar = $("pinnedBar");
+ if (!bar || !bar.dataset.pinId) return;
+ const el = document.querySelector(`.bubble[data-id="${bar.dataset.pinId}"]`);
+ if (el) el.scrollIntoView({ behavior: "smooth", block: "center" });
+}
+
+/* ENLACE DEL MENÚ: clic derecho (PC) y mantener pulsado (móvil) */
+(function bindMsgEvents() {
+ const box = $("messages");
+ if (!box) return;
+ box.addEventListener("contextmenu", ev => {
+  const bubble = ev.target.closest(".bubble");
+  if (!bubble || bubble.classList.contains("deleted")) return;
+  ev.preventDefault();
+  openMsgMenu(bubble.dataset.id, ev);
+ });
+ let timer = null, start = null;
+ box.addEventListener("touchstart", ev => {
+  const bubble = ev.target.closest(".bubble");
+  if (!bubble || bubble.classList.contains("deleted")) return;
+  start = { id: bubble.dataset.id, x: ev.touches[0].clientX, y: ev.touches[0].clientY };
+  timer = setTimeout(() => {
+   if (navigator.vibrate) navigator.vibrate(30);
+   if (start) openMsgMenu(start.id, { clientX: start.x, clientY: start.y });
+  }, 500);
+ }, { passive: true });
+ ["touchend", "touchmove", "touchcancel"].forEach(t =>
+  box.addEventListener(t, () => { if (timer) { clearTimeout(timer); timer = null; } }, { passive: true }));
+})();
+</script>
 </body>
- </html>
+</html>
