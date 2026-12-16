@@ -255,6 +255,25 @@ th{color:var(--gold)}
 .pinned-bar i{color:var(--gold)}
 .pinned-bar .pb-text{flex:1;min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
 .pinned-bar.hidden{display:none}
+
+/* ===== NOTAS DE VOZ ===== */
+.rec-bar{display:flex;align-items:center;gap:10px;flex:1;min-width:0;
+ padding:8px 12px;background:#e8b84d14;border:1px solid #e8b84d44;
+ border-radius:12px;font-size:12px}
+.rec-dot{width:9px;height:9px;border-radius:50%;background:var(--danger);
+ animation:blink 1s infinite;flex:none}
+@keyframes blink{50%{opacity:.2}}
+.rec-time{font-variant-numeric:tabular-nums;font-weight:700;color:var(--gold)}
+.rec-cancel{margin-left:auto;background:transparent;border:0;color:var(--muted);
+ cursor:pointer;font-size:11px;padding:4px 8px;border-radius:8px}
+.rec-cancel:hover{color:var(--danger);background:var(--hover)}
+.composer-tools button.rec-active{color:var(--danger);border-color:var(--danger);
+ box-shadow:0 0 0 3px #ff647c22}
+.audio-note{display:flex;align-items:center;gap:8px;margin-top:2px}
+.audio-note audio{height:34px;max-width:210px}
+.bubble.mine .audio-note audio{filter:invert(1) hue-rotate(180deg) saturate(.6) brightness(1.1)}
+.audio-dur{font-size:9px;opacity:.75;white-space:nowrap}
+@media(max-width:600px){.audio-note audio{max-width:150px}}
 </style>
 </head>
 <body>
@@ -389,6 +408,7 @@ th{color:var(--gold)}
        <div class="composer-tools">
         <button title="Emojis y stickers" onclick="toggleEmojiPanel()"><i class="fa-regular fa-face-smile"></i></button>
         <button title="Adjuntar archivo" onclick="document.getElementById('chatFile').click()"><i class="fa-solid fa-paperclip"></i></button>
+        <button title="Nota de voz" id="micBtn" onclick="toggleMicRec()"><i class="fa-solid fa-microphone"></i></button>
         <button title="Encuesta" onclick="openModal('pollModal')"><i class="fa-solid fa-square-poll-vertical"></i></button>
         <button title="Copiar limpio" onclick="copyLastClean()"><i class="fa-regular fa-copy"></i></button>
         <button title="Traducir último mensaje" onclick="translateLastMessage()"><i class="fa-solid fa-language"></i></button>
@@ -2036,7 +2056,10 @@ async function loadMessages() {
     ${quoteHtml}
     ${message.is_deleted
      ? '<span class="del-tag"><i class="fa-solid fa-ban"></i> Mensaje eliminado</span>'
-     : (isSticker ? escapeHTML(content) : renderMarkdown(content))}
+     : (isSticker ? escapeHTML(content)
+     : (message.message_type === "audio"
+       ? `<div class="audio-note">🎙<audio controls preload="metadata" src="${escapeHTML(message.audio_url || "")}"></audio><span class="audio-dur">${fmtDur(message.duration || 0)}</span></div>`
+       : renderMarkdown(content)))}
     ${message.is_deleted ? "" : `<button class="msg-opts" title="Opciones del mensaje" onclick="event.stopPropagation();openMsgMenu('${escapeHTML(mid)}',event)">⋯</button>`}
     <small>${escapeHTML(mine ? formatDate(message.created_at) : name + " · " + formatDate(message.created_at))}${message.edited ? '<span class="edited-tag">(editado)</span>' : ""}${ticks}</small>
    </div>
@@ -3232,9 +3255,9 @@ function openMsgMenu(id, ev) {
  const mine = (m.sender_id || m.user_id) === currentUser.id;
  menu.innerHTML = `
   <button onclick="menuAction('reply')"><i class="fa-solid fa-reply"></i> Responder</button>
-  <button onclick="menuAction('copy')"><i class="fa-regular fa-copy"></i> Copiar texto</button>
-  ${mine ? `<button onclick="menuAction('edit')"><i class="fa-solid fa-pen"></i> Editar</button>
-  <button onclick="menuAction('delete')" class="danger"><i class="fa-solid fa-trash"></i> Eliminar</button>` : ""}
+  ${m.message_type !== "audio" ? `<button onclick="menuAction('copy')"><i class="fa-regular fa-copy"></i> Copiar texto</button>` : ""}
+  ${mine && m.message_type !== "audio" ? `<button onclick="menuAction('edit')"><i class="fa-solid fa-pen"></i> Editar</button>` : ""}
+  ${mine ? `<button onclick="menuAction('delete')" class="danger"><i class="fa-solid fa-trash"></i> Eliminar</button>` : ""}
   <button onclick="menuAction('pin')"><i class="fa-solid fa-thumbtack"></i> ${m.pinned ? "Desfijar" : "Fijar mensaje"}</button>
   <button onclick="menuAction('save')"><i class="fa-solid fa-bookmark"></i> Guardar</button>
   <button onclick="menuAction('forward')"><i class="fa-solid fa-share"></i> Reenviar</button>`;
@@ -3438,6 +3461,108 @@ function scrollToPinned() {
  ["touchend", "touchmove", "touchcancel"].forEach(t =>
   box.addEventListener(t, () => { if (timer) { clearTimeout(timer); timer = null; } }, { passive: true }));
 })();
+
+/* ===== NOTAS DE VOZ ===== */
+let mediaRec = null, recChunks = [], recTimer = null, recSeconds = 0;
+
+const fmtDur = s => Math.floor(s/60) + ":" + String(s%60).padStart(2,"0");
+
+function toggleMicRec(){
+ if (mediaRec && mediaRec.state === "recording") { try { mediaRec.stop(); } catch(e){} return; }
+ startRec();
+}
+
+async function startRec(){
+ if (!currentUser || !currentChat) { showToast("Selecciona una conversación."); return; }
+ let stream;
+ try {
+  stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+ } catch(e) {
+  showToast("Necesitas dar permiso al micrófono.");
+  return;
+ }
+ recChunks = []; recSeconds = 0;
+ try { mediaRec = new MediaRecorder(stream); }
+ catch(e) { showToast("Tu navegador no soporta grabación."); return; }
+
+ const composer = document.querySelector(".composer");
+ const inner = composer?.querySelector("div[style*='flex']");
+ const bar = document.createElement("div");
+ bar.className = "rec-bar";
+ bar.id = "recBar";
+ bar.innerHTML = '<span class="rec-dot"></span><span class="rec-time" id="recTime">0:00</span>' +
+  '<button class="rec-cancel" id="recCancel">Cancelar</button>';
+ if (inner) {
+  inner.style.display = "none";
+  composer.insertBefore(bar, inner);
+ } else {
+  composer.appendChild(bar);
+ }
+ $("recCancel").onclick = e => { e.stopPropagation(); cancelRec(stream); };
+
+ mediaRec.ondataavailable = ev => { if (ev.data.size) recChunks.push(ev.data); };
+ mediaRec.onstop = async () => {
+  stream.getTracks().forEach(t => t.stop());
+  const secs = recSeconds;
+  cleanupRec();
+  if (secs < 1) { showToast("Grabación demasiado corta."); return; }
+  await sendVoice(new Blob(recChunks, { type: mediaRec.mimeType || "audio/webm" }), secs);
+ };
+ mediaRec.start();
+ $("micBtn")?.classList.add("rec-active");
+ recTimer = setInterval(() => {
+  recSeconds++;
+  const t = $("recTime");
+  if (t) t.textContent = fmtDur(recSeconds);
+  if (recSeconds >= 120) { try { mediaRec.stop(); } catch(e){} }
+ }, 1000);
+}
+
+function cleanupRec(){
+ clearInterval(recTimer);
+ $("micBtn")?.classList.remove("rec-active");
+ $("recBar")?.remove();
+ const composer = document.querySelector(".composer");
+ const inner = composer?.querySelector("div[style*='flex']");
+ if (inner) inner.style.display = "";
+}
+
+function cancelRec(stream){
+ mediaRec.onstop = null;
+ clearInterval(recTimer);
+ try { mediaRec.stop(); } catch(e){}
+ stream.getTracks().forEach(t => t.stop());
+ cleanupRec();
+}
+
+async function sendVoice(blob, secs){
+ const path = `${currentUser.id}/${Date.now()}.webm`;
+ const { error: upErr } = await sb.storage
+  .from("bridge-chat-files")
+  .upload(path, blob, { contentType: blob.type, upsert: false });
+
+ if (upErr) { showToast("No se pudo subir el audio: " + upErr.message); return; }
+
+ const { data: urlData } = sb.storage
+  .from("bridge-chat-files")
+  .getPublicUrl(path);
+
+ const payload = {
+  chat_id: currentChat,
+  sender_id: currentUser.id,
+  content: "🎙 Nota de voz",
+  message_type: "audio",
+  audio_url: urlData.publicUrl,
+  duration: secs
+ };
+ if (replyToMsg) payload.reply_to = replyToMsg.id;
+
+ const { error } = await sb.from("bridge_messages").insert(payload);
+
+ if (error) { showToast("Audio subido, pero no se pudo enviar el mensaje."); return; }
+ cancelReply();
+ await loadMessages();
+}
 </script>
 </body>
 </html>
