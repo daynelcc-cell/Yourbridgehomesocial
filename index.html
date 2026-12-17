@@ -209,20 +209,6 @@ th{color:var(--gold)}
 .nav button i{width:30px;height:30px;line-height:30px;border-radius:9px;background:linear-gradient(135deg,#ffe9a8,#e8b84d 55%,#c9942e);color:#182233!important;font-size:13px;text-align:center;box-shadow:0 3px 10px #e8b84d40, inset 0 1px 2px #ffffffaa, inset 0 -2px 4px #00000033}
 .composer-tools button{border:1px solid var(--line);background:var(--input);width:34px;height:34px;display:grid;place-items:center;border-radius:10px}
 .composer-tools button:hover{border-color:var(--gold);color:var(--gold);box-shadow:0 0 0 3px #e8b84d22}
-/* ===== NOTAS DE VOZ (YOUR BRIDGE HOME) ===== */
-.rec-bar{display:flex;align-items:center;gap:10px;background:var(--input);border:1px solid var(--gold);border-radius:12px;padding:8px 12px;margin-bottom:7px;animation:fadeIn .2s ease}
-.rec-dot{width:10px;height:10px;border-radius:50%;background:#ff5a5a;animation:recPulse 1s ease infinite}
-@keyframes recPulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.4;transform:scale(.8)}}
-.rec-bar .rec-time{font-size:12px;font-weight:700;color:var(--gold);min-width:46px;font-variant-numeric:tabular-nums}
-.rec-bar .rec-hint{font-size:10px;color:var(--muted);flex:1}
-.rec-bar button{border:1px solid var(--line);background:transparent;color:var(--muted);padding:6px 12px;border-radius:9px;font-size:11px}
-.rec-bar button:hover{color:var(--text);border-color:var(--text)}
-.rec-bar button.rec-send{background:linear-gradient(135deg,var(--gold2),var(--gold-deep));color:#182233;border:0;font-weight:800}
-.rec-bar button.rec-send:hover{color:#182233;box-shadow:0 3px 12px #e8b84d55}
-.voice-player{display:flex;flex-direction:column;gap:5px;min-width:200px}
-.voice-player audio{width:100%;height:36px}
-.voice-player .voice-label{font-size:9px;color:var(--muted);display:flex;align-items:center;gap:5px}
-.voice-player .voice-label i{color:var(--gold)}
 /* Botón de opciones en el globo */
 .msg-opts{position:absolute;top:-8px;right:-6px;width:26px;height:26px;border-radius:50%;border:1px solid var(--line);background:var(--panel);color:var(--muted);font-size:11px;opacity:0;transition:opacity .15s;z-index:2}
 .bubble:hover .msg-opts{opacity:1}
@@ -242,6 +228,21 @@ th{color:var(--gold)}
 .bubble .del-tag{color:var(--muted);font-style:italic}
 .edited-tag{font-size:9px;color:var(--muted);margin-left:4px}
 .bubble.deleted{background:var(--hover);border-style:dashed;opacity:.8}
+/* NOTAS DE VOZ */
+.voice-bar{display:flex;align-items:center;gap:10px;background:var(--panel);border:1px solid var(--gold);border-radius:13px;padding:9px 12px;margin-bottom:8px;animation:fadeIn .18s ease}
+.voice-bar .vb-dot{width:10px;height:10px;border-radius:50%;background:#e5484d;animation:vbPulse 1s ease infinite}
+@keyframes vbPulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.45;transform:scale(1.25)}}
+.voice-bar .vb-hint{color:var(--muted);font-size:11.5px;flex:1}
+.voice-bar #vbTime{color:var(--gold);font-weight:700;font-size:12.5px;min-width:34px}
+.voice-bar .vb-cancel{border:1px solid var(--line);background:transparent;color:var(--muted);border-radius:10px;padding:6px 12px;font-size:11.5px;cursor:pointer}
+.voice-bar .vb-cancel:hover{border-color:#e5484d;color:#e5484d}
+.voice-bar .vb-send{border:0;background:linear-gradient(135deg,var(--gold),var(--gold2));color:#1c1503;border-radius:10px;padding:6px 16px;font-weight:700;font-size:11.5px;cursor:pointer;box-shadow:0 3px 10px #e8b84d40}
+.voice-bar .vb-send:hover{filter:brightness(1.08)}
+.voice-player{display:flex;align-items:center;gap:8px;min-width:220px}
+.voice-player i{opacity:.75}
+.voice-player audio{width:200px;height:36px;max-width:100%}
+@media(max-width:520px){.voice-player audio{width:150px}}
+
 /* Chip de respuesta sobre el composer */
 .reply-chip{display:flex;align-items:center;gap:10px;background:#e8b84d14;border:1px solid #e8b84d44;border-left:3px solid var(--gold);border-radius:10px;padding:7px 10px;margin-bottom:6px;font-size:11px}
 .reply-chip .rc-text{flex:1;min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;color:var(--muted)}
@@ -383,6 +384,13 @@ th{color:var(--gold)}
       <div class="empty">Selecciona un chat para comenzar.</div>
      </div>
       <div id="replyChip" class="reply-chip hidden"><span class="rc-text" id="replyChipText"></span><button onclick="cancelReply()" title="Cancelar respuesta">✕</button></div>
+      <div id="voiceBar" class="voice-bar hidden">
+       <span class="vb-dot"></span>
+       <span id="vbTime">0:00</span>
+       <span class="vb-hint">Grabando…</span>
+       <button class="vb-cancel" onclick="cancelVoiceRecord()" title="Descartar">Descartar</button>
+       <button class="vb-send" onclick="finishVoiceRecord()" title="Enviar">Enviar</button>
+      </div>
      <div class="composer">
       <div style="flex:1;min-width:0">
        <div class="composer-tools">
@@ -391,7 +399,7 @@ th{color:var(--gold)}
         <button title="Encuesta" onclick="openModal('pollModal')"><i class="fa-solid fa-square-poll-vertical"></i></button>
         <button title="Copiar limpio" onclick="copyLastClean()"><i class="fa-regular fa-copy"></i></button>
         <button title="Traducir último mensaje" onclick="translateLastMessage()"><i class="fa-solid fa-language"></i></button>
-        <button title="Nota de voz" id="micBtn" onclick="toggleVoiceRecording()"><i class="fa-solid fa-microphone"></i></button>
+        <button title="Nota de voz" onclick="toggleVoiceRecord()"><i class="fa-solid fa-microphone"></i></button>
        </div>
        <div class="emoji-panel hidden" id="emojiPanel">
         <div class="emoji-tabs">
@@ -400,13 +408,6 @@ th{color:var(--gold)}
         </div>
         <div class="emoji-grid" id="emojiGrid"></div>
         <div class="sticker-grid hidden" id="stickerGrid"></div>
-       </div>
-       <div class="rec-bar hidden" id="recBar">
-        <span class="rec-dot"></span>
-        <span class="rec-time" id="recTime">0:00</span>
-        <span class="rec-hint">Grabando… habla con normalidad</span>
-        <button onclick="cancelVoiceRecording()">Descartar</button>
-        <button class="rec-send" onclick="sendVoiceRecording()">Enviar</button>
        </div>
        <textarea class="field" id="messageText" placeholder="Escribe un mensaje…"></textarea>
        <input type="file" id="chatFile" class="hidden" onchange="uploadChatFile(this.files[0]); this.value='';">
@@ -2017,6 +2018,7 @@ async function loadMessages() {
    const content = message.content || message.text || message.body || "";
    const mine = senderId === currentUser.id;
    const isSticker = message.message_type === "sticker";
+   const isVoice = message.message_type === "voice";
    /* Solo los mensajes realmente nuevos llevan animación de entrada */
    const isNew = !isFirstRender && !prevSet.has(String(message.id));
 
@@ -2041,10 +2043,7 @@ async function loadMessages() {
     ${quoteHtml}
     ${message.is_deleted
      ? '<span class="del-tag"><i class="fa-solid fa-ban"></i> Mensaje eliminado</span>'
-     : (isSticker ? escapeHTML(content)
-       : message.message_type === "voice"
-        ? `<div class="voice-player"><span class="voice-label"><i class="fa-solid fa-microphone"></i> Nota de voz</span><audio controls preload="metadata" src="${escapeHTML(content)}"></audio></div>`
-        : renderMarkdown(content))}
+     : (isSticker ? escapeHTML(content) : (isVoice ? voiceBubbleHtml(content) : renderMarkdown(content)))}
     ${message.is_deleted ? "" : `<button class="msg-opts" title="Opciones del mensaje" onclick="event.stopPropagation();openMsgMenu('${escapeHTML(mid)}',event)">⋯</button>`}
     <small>${escapeHTML(mine ? formatDate(message.created_at) : name + " · " + formatDate(message.created_at))}${message.edited ? '<span class="edited-tag">(editado)</span>' : ""}${ticks}</small>
    </div>
@@ -2067,6 +2066,145 @@ async function loadMessages() {
    .eq("chat_id", currentChat)
    .eq("user_id", currentUser.id);
  }
+}
+
+/* NOTAS DE VOZ — grabación, envío y reproductor */
+let vr = { recorder: null, chunks: [], stream: null, startedAt: 0, timer: null, action: null, blob: null };
+
+function pickVoiceMime() {
+ if (typeof MediaRecorder === "undefined") return "";
+ const types = ["audio/webm;codecs=opus", "audio/webm", "audio/mp4", "audio/ogg;codecs=opus", "audio/mpeg"];
+ return types.find(t => { try { return MediaRecorder.isTypeSupported(t); } catch (e) { return false; } }) || "";
+}
+
+async function toggleVoiceRecord() {
+ if (!currentUser || !currentChat) { showToast("Selecciona una conversación."); return; }
+ if (vr.recorder && vr.recorder.state === "recording") { showToast("Ya estás grabando."); return; }
+ if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+  showToast("Tu navegador no soporta grabación de voz.");
+  return;
+ }
+ try {
+  vr.stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+ } catch (err) {
+  showToast("No hay acceso al micrófono: " + (err && err.message ? err.message : "permiso denegado"));
+  return;
+ }
+ const mime = pickVoiceMime();
+ try {
+  vr.recorder = mime ? new MediaRecorder(vr.stream, { mimeType: mime }) : new MediaRecorder(vr.stream);
+ } catch (err) {
+  showToast("No se pudo iniciar la grabación: " + err.message);
+  stopVoiceStream();
+  return;
+ }
+ vr.chunks = [];
+ vr.blob = null;
+ vr.action = null;
+ vr.startedAt = Date.now();
+ vr.recorder.ondataavailable = e => { if (e.data && e.data.size) vr.chunks.push(e.data); };
+ vr.recorder.onerror = () => { showToast("Error durante la grabación."); cancelVoiceRecord(true); };
+ vr.recorder.onstop = () => {
+  try { vr.blob = new Blob(vr.chunks, { type: vr.recorder.mimeType || "audio/webm" }); } catch (err) { vr.blob = null; }
+  stopVoiceStream();
+  if (vr.action === "send") sendVoiceBlob();
+  else vr.action = null;
+ };
+ vr.recorder.start(250);
+ const bar = $("voiceBar");
+ if (bar) bar.classList.remove("hidden");
+ $("vbTime").textContent = "0:00";
+ vr.timer = setInterval(() => {
+  const s = Math.floor((Date.now() - vr.startedAt) / 1000);
+  $("vbTime").textContent = Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0");
+  if (s >= 120) { showToast("Máximo 2 minutos por nota."); finishVoiceRecord(); }
+ }, 250);
+}
+
+function stopVoiceStream() {
+ if (vr.stream) { vr.stream.getTracks().forEach(t => { try { t.stop(); } catch (e) {} }); vr.stream = null; }
+ if (vr.timer) { clearInterval(vr.timer); vr.timer = null; }
+}
+
+function hideVoiceBar() { const bar = $("voiceBar"); if (bar) bar.classList.add("hidden"); }
+
+function finishVoiceRecord() {
+ if (!vr.recorder) return;
+ vr.action = "send";
+ try {
+  if (vr.recorder.state !== "inactive") vr.recorder.stop();
+  else if (vr.blob) sendVoiceBlob();
+ } catch (err) {
+  showToast("No se pudo detener la grabación: " + err.message);
+ }
+}
+
+function cancelVoiceRecord(silent) {
+ vr.action = "cancel";
+ try { if (vr.recorder && vr.recorder.state !== "inactive") vr.recorder.stop(); } catch (err) {}
+ stopVoiceStream();
+ hideVoiceBar();
+ vr.chunks = [];
+ vr.blob = null;
+ if (!silent) showToast("Grabación descartada.");
+}
+
+function voiceBubbleHtml(url) {
+ const safe = escapeHTML(url || "");
+ if (!safe) return '<span class="del-tag"><i class="fa-solid fa-ban"></i> Nota de voz no disponible</span>';
+ return `<div class="voice-player"><i class="fa-solid fa-microphone-lines"></i><audio controls preload="metadata" src="${safe}"></audio></div>`;
+}
+
+async function sendVoiceBlob() {
+ const bar = $("voiceBar");
+ if (!vr.blob || !vr.blob.size) {
+  showToast("No se capturó el audio. Verifica el micrófono e intenta de nuevo.");
+  vr.action = null;
+  hideVoiceBar();
+  return;
+ }
+ if (vr.blob.size < 1200) {
+  showToast("La nota es demasiado corta. Graba unos segundos más.");
+  vr.action = null;
+  hideVoiceBar();
+  return;
+ }
+ if (bar) bar.classList.add("hidden");
+ const mime = vr.blob.type || "audio/webm";
+ const ext = mime.includes("mp4") ? "m4a" : mime.includes("ogg") ? "ogg" : mime.includes("mpeg") ? "mp3" : "webm";
+ const path = currentUser.id + "/voz_" + Date.now() + "." + ext;
+ showToast("Enviando nota de voz…");
+ const { error: upErr } = await sb.storage
+  .from("bridge-chat-files")
+  .upload(path, vr.blob, { contentType: mime, cacheControl: "3600" });
+ if (upErr) {
+  showToast("No se pudo subir el audio: " + upErr.message);
+  vr.action = null;
+  return;
+ }
+ const { data: urlData } = sb.storage
+  .from("bridge-chat-files")
+  .getPublicUrl(path);
+ const payload = {
+  chat_id: currentChat,
+  sender_id: currentUser.id,
+  content: urlData.publicUrl,
+  message_type: "voice"
+ };
+ if (replyToMsg) payload.reply_to = replyToMsg.id;
+ const { error: msgErr } = await sb
+  .from("bridge_messages")
+  .insert(payload);
+ if (msgErr) {
+  showToast("Audio subido, pero no se pudo enviar el mensaje: " + msgErr.message);
+  vr.action = null;
+  return;
+ }
+ vr.action = null;
+ vr.blob = null;
+ vr.recorder = null;
+ cancelReply();
+ await loadMessages();
 }
 
 async function sendMessage() {
@@ -2096,144 +2234,6 @@ async function sendMessage() {
  }
 
  $("messageText").value = "";
- cancelReply();
- await loadMessages();
-}
-
-/* ===== NOTAS DE VOZ: grabar, descartar, enviar ===== */
-let mediaRecorder = null;
-let audioChunks = [];
-let recTimer = null;
-let recSeconds = 0;
-
-function toggleVoiceRecording() {
- if (mediaRecorder && mediaRecorder.state === "recording") return; /* ya grabando */
- startVoiceRecording();
-}
-
-async function startVoiceRecording() {
- if (!currentUser || !currentChat) {
-  showToast("Selecciona una conversación.");
-  return;
- }
- if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-  showToast("Tu navegador no soporta grabación de voz.");
-  return;
- }
- let stream;
- try {
-  stream = await navigator.mediaDevices.getUserMedia({ audio: true });
- } catch (err) {
-  showToast("No hay permiso de micrófono: revisa los ajustes del navegador.");
-  return;
- }
-
- audioChunks = [];
- recSeconds = 0;
- try {
-  mediaRecorder = new MediaRecorder(stream);
- } catch (err) {
-  showToast("No se pudo iniciar la grabación: " + err.message);
-  stream.getTracks().forEach(t => t.stop());
-  return;
- }
-
- mediaRecorder.ondataavailable = e => { if (e.data && e.data.size) audioChunks.push(e.data); };
-
- mediaRecorder.onstop = () => { stream.getTracks().forEach(t => t.stop()); };
-
- try {
-  mediaRecorder.start();
- } catch (err) {
-  showToast("No se pudo iniciar la grabación: " + err.message);
-  return;
- }
-
- $("recBar").classList.remove("hidden");
- $("recTime").textContent = "0:00";
-
- recTimer = setInterval(() => {
-  recSeconds++;
-  const m = Math.floor(recSeconds / 60);
-  const s = String(recSeconds % 60).padStart(2, "0");
-  $("recTime").textContent = m + ":" + s;
-  /* Límite de 2 minutos: envía automáticamente para cuidar tu cuota de Storage */
-  if (recSeconds >= 120) {
-   showToast("Límite de 2 minutos alcanzado: enviando nota…");
-   sendVoiceRecording();
-  }
- }, 1000);
-}
-
-function stopRecorder() {
- clearInterval(recTimer);
- recTimer = null;
- $("recBar").classList.add("hidden");
- if (mediaRecorder && mediaRecorder.state !== "inactive") mediaRecorder.stop();
-}
-
-function cancelVoiceRecording() {
- audioChunks = [];
- stopRecorder();
- showToast("Grabación descartada.");
-}
-
-async function sendVoiceRecording() {
- if (!audioChunks.length) {
-  stopRecorder();
-  showToast("No se capturó audio.");
-  return;
- }
- const type = mediaRecorder && mediaRecorder.mimeType ? mediaRecorder.mimeType : "audio/webm";
- const blob = new Blob(audioChunks, { type });
- audioChunks = [];
- stopRecorder();
-
- if (blob.size < 800) {
-  showToast("El audio quedó vacío: graba de nuevo.");
-  return;
- }
- if (blob.size > 3 * 1024 * 1024) {
-  showToast("El audio es demasiado grande (máx. 2 minutos).");
-  return;
- }
-
- showToast("Subiendo nota de voz…");
-
- const ext = type.includes("ogg") ? "ogg" : type.includes("mp4") ? "m4a" : "webm";
- const path = currentUser.id + "/" + Date.now() + "." + ext;
-
- const { error: upErr } = await sb
-  .storage
-  .from("bridge-audio")
-  .upload(path, blob, { contentType: type, upsert: false });
-
- if (upErr) {
-  showToast("Error al subir el audio: " + upErr.message);
-  return;
- }
-
- const { data: pub } = sb.storage.from("bridge-audio").getPublicUrl(path);
- const url = pub && pub.publicUrl ? pub.publicUrl : null;
- if (!url) {
-  showToast("No se pudo obtener la URL del audio.");
-  return;
- }
-
- const payload = {
-  chat_id: currentChat,
-  sender_id: currentUser.id,
-  content: url,
-  message_type: "voice"
- };
- if (replyToMsg) payload.reply_to = replyToMsg.id;
-
- const { error } = await sb.from("bridge_messages").insert(payload);
- if (error) {
-  showToast("No se pudo enviar la nota de voz: " + error.message);
-  return;
- }
-
  cancelReply();
  await loadMessages();
 }
