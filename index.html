@@ -8,7 +8,7 @@
 <link rel="manifest" id="appManifest">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&family=Montserrat:wght@400;500;600;700;800&family=Poppins:wght@400;500;600;700&family=Inter:wght@400;500;600;700&family=Nunito:wght@400;600;700;800&family=Playfair+Display:wght@400;600;700&family=Caveat:wght@500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
 <style>
 :root{
@@ -100,26 +100,18 @@ textarea.field{resize:vertical;min-height:90px}
 .chat-row strong{font-size:11px}.chat-row small{display:block;color:var(--muted);font-size:9px;margin-top:4px}
 .chat-window{display:flex;flex-direction:column;min-width:0}
 .chat-messages{flex:1;overflow:auto;padding:16px;background:var(--msg-bg);border-radius:14px;transition:background .25s}
-.bubble{max-width:78%;padding:11px 14px;border-radius:18px;background:linear-gradient(160deg,var(--bubble-o),#1a2a47);color:var(--bubble-o-text);margin:8px 0;font-size:12.5px;line-height:1.6;overflow-wrap:anywhere;border:1px solid #33445f88;box-shadow:0 4px 14px rgba(3,8,19,.4);position:relative;animation:fadeIn .18s ease}
-.bubble::after{content:"";position:absolute;bottom:0;left:-7px;width:12px;height:14px;background:inherit;border-bottom-left-radius:10px;border-right:1px solid #33445f88;clip-path:polygon(100% 0,100% 100%,0 100%)}
-.bubble.mine{margin-left:auto;background:linear-gradient(135deg,#e8b84d,#b98a2e 55%,var(--gold-deep));color:var(--bubble-m-text);border:1px solid #ffd97866;border-bottom-left-radius:18px;border-bottom-right-radius:4px;box-shadow:0 4px 16px #e8b84d38,0 0 0 1px #e8b84d22}
-.bubble.mine::after{left:auto;right:-7px;border-bottom-left-radius:0;border-bottom-right-radius:10px;border-right:0;border-left:1px solid #ffd97866}
-body[data-theme="light"] .bubble{border-color:#d9dfeb;box-shadow:0 4px 12px rgba(29,39,53,.12)}
-body[data-theme="light"] .bubble::after{border-color:#d9dfeb}
-body[data-theme="light"] .bubble.mine{border-color:#c9902288;box-shadow:0 4px 14px rgba(201,144,34,.25)}
+.bubble{max-width:78%;padding:11px 13px;border-radius:15px;background:var(--bubble-o);color:var(--bubble-o-text);margin:8px 0;font-size:11px;line-height:1.6;overflow-wrap:anywhere;box-shadow:var(--shadow-sm)}
+.bubble.new{animation:fadeIn .18s ease}
+.bubble.mine{margin-left:auto;background:linear-gradient(135deg,var(--bubble-m),var(--gold-deep));color:var(--bubble-m-text);border-bottom-right-radius:4px}
 .bubble small{display:block;color:var(--muted);font-size:8px;text-align:right;margin-top:5px}
 .bubble.mine small{color:inherit;opacity:.75}
 .ticks{font-size:9px;font-weight:800;letter-spacing:-1px;margin-left:4px;opacity:.75}
 .ticks.read{color:#53d0ff;opacity:1}
-.composer{padding:12px;background:var(--panel);border:1px solid var(--line);border-radius:22px;box-shadow:var(--shadow-sm);display:flex;gap:10px;align-items:flex-end;margin:10px 0 4px}
-.composer textarea{min-height:44px;max-height:140px;border-radius:14px;transition:border-color .2s,box-shadow .2s;background:var(--input)}
-.composer textarea:focus{border-color:var(--gold);box-shadow:0 0 0 3px #e8b84d2e,0 0 14px #e8b84d22;outline:none}
+.composer{padding:12px 0;display:flex;gap:8px;align-items:flex-end}
+.composer textarea{min-height:44px;max-height:120px}
 .composer-tools{display:flex;gap:5px;flex-wrap:wrap}
-.composer-tools button{border:0;background:transparent;color:var(--muted);padding:8px;border-radius:9px;transition:color .15s,background .15s}
+.composer-tools button{border:0;background:transparent;color:var(--muted);padding:8px;border-radius:9px}
 .composer-tools button:hover{color:var(--gold);background:var(--hover)}
-.send-fab{width:48px;height:48px;min-width:48px;border-radius:50%;border:0;background:linear-gradient(135deg,var(--gold),var(--gold-deep));color:#fff4d8;font-size:15px;cursor:pointer;box-shadow:0 4px 14px #e8b84d44,0 0 0 1px #ffd97855;display:flex;align-items:center;justify-content:center;transition:transform .15s,box-shadow .15s}
-.send-fab:hover{transform:translateY(-2px);box-shadow:0 6px 20px #e8b84d66,0 0 0 1px #ffd97888}
-.send-fab:active{transform:scale(.95)}
 .people-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:13px}
 .person{text-align:center}.person .avatar{margin:0 auto 10px;width:55px;height:55px}
 .person strong{font-size:11px;display:block}.person small{color:var(--muted);font-size:9px}
@@ -217,17 +209,24 @@ th{color:var(--gold)}
 .nav button i{width:30px;height:30px;line-height:30px;border-radius:9px;background:linear-gradient(135deg,#ffe9a8,#e8b84d 55%,#c9942e);color:#182233!important;font-size:13px;text-align:center;box-shadow:0 3px 10px #e8b84d40, inset 0 1px 2px #ffffffaa, inset 0 -2px 4px #00000033}
 .composer-tools button{border:1px solid var(--line);background:var(--input);width:34px;height:34px;display:grid;place-items:center;border-radius:10px}
 .composer-tools button:hover{border-color:var(--gold);color:var(--gold);box-shadow:0 0 0 3px #e8b84d22}
+/* ===== NOTAS DE VOZ (YOUR BRIDGE HOME) ===== */
+.rec-bar{display:flex;align-items:center;gap:10px;background:var(--input);border:1px solid var(--gold);border-radius:12px;padding:8px 12px;margin-bottom:7px;animation:fadeIn .2s ease}
+.rec-dot{width:10px;height:10px;border-radius:50%;background:#ff5a5a;animation:recPulse 1s ease infinite}
+@keyframes recPulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.4;transform:scale(.8)}}
+.rec-bar .rec-time{font-size:12px;font-weight:700;color:var(--gold);min-width:46px;font-variant-numeric:tabular-nums}
+.rec-bar .rec-hint{font-size:10px;color:var(--muted);flex:1}
+.rec-bar button{border:1px solid var(--line);background:transparent;color:var(--muted);padding:6px 12px;border-radius:9px;font-size:11px}
+.rec-bar button:hover{color:var(--text);border-color:var(--text)}
+.rec-bar button.rec-send{background:linear-gradient(135deg,var(--gold2),var(--gold-deep));color:#182233;border:0;font-weight:800}
+.rec-bar button.rec-send:hover{color:#182233;box-shadow:0 3px 12px #e8b84d55}
+.voice-player{display:flex;flex-direction:column;gap:5px;min-width:200px}
+.voice-player audio{width:100%;height:36px}
+.voice-player .voice-label{font-size:9px;color:var(--muted);display:flex;align-items:center;gap:5px}
+.voice-player .voice-label i{color:var(--gold)}
 /* Botón de opciones en el globo */
 .msg-opts{position:absolute;top:-8px;right:-6px;width:26px;height:26px;border-radius:50%;border:1px solid var(--line);background:var(--panel);color:var(--muted);font-size:11px;opacity:0;transition:opacity .15s;z-index:2}
 .bubble:hover .msg-opts{opacity:1}
 .msg-opts:hover{color:var(--gold);border-color:var(--gold)}
-/* Selector de tipografías */
-.font-panel{position:absolute;bottom:100%;left:0;margin-bottom:8px;z-index:60;background:var(--panel);border:1px solid var(--gold);border-radius:16px;box-shadow:var(--shadow);padding:8px;min-width:230px;max-height:320px;overflow:auto}
-.font-opt{display:block;width:100%;border:1px solid transparent;background:transparent;color:var(--text);padding:9px 10px;border-radius:11px;text-align:left;cursor:pointer;transition:background .15s,border-color .15s}
-.font-opt strong{display:block;font-size:12px;font-weight:600}
-.font-opt span{display:block;font-size:10px;color:var(--muted);margin-top:2px}
-.font-opt:hover{background:var(--hover)}
-.font-opt.active{border-color:var(--gold);background:#e8b84d14}
 /* Menú contextual de opciones */
 .msg-menu{position:fixed;z-index:200;background:var(--panel);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);min-width:200px;padding:6px;display:none}
 .msg-menu.show{display:block}
@@ -255,25 +254,6 @@ th{color:var(--gold)}
 .pinned-bar i{color:var(--gold)}
 .pinned-bar .pb-text{flex:1;min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
 .pinned-bar.hidden{display:none}
-
-/* ===== NOTAS DE VOZ ===== */
-.rec-bar{display:flex;align-items:center;gap:10px;flex:1;min-width:0;
- padding:8px 12px;background:#e8b84d14;border:1px solid #e8b84d44;
- border-radius:12px;font-size:12px}
-.rec-dot{width:9px;height:9px;border-radius:50%;background:var(--danger);
- animation:blink 1s infinite;flex:none}
-@keyframes blink{50%{opacity:.2}}
-.rec-time{font-variant-numeric:tabular-nums;font-weight:700;color:var(--gold)}
-.rec-cancel{margin-left:auto;background:transparent;border:0;color:var(--muted);
- cursor:pointer;font-size:11px;padding:4px 8px;border-radius:8px}
-.rec-cancel:hover{color:var(--danger);background:var(--hover)}
-.composer-tools button.rec-active{color:var(--danger);border-color:var(--danger);
- box-shadow:0 0 0 3px #ff647c22}
-.audio-note{display:flex;align-items:center;gap:8px;margin-top:2px}
-.audio-note audio{height:34px;max-width:210px}
-.bubble.mine .audio-note audio{filter:invert(1) hue-rotate(180deg) saturate(.6) brightness(1.1)}
-.audio-dur{font-size:9px;opacity:.75;white-space:nowrap}
-@media(max-width:600px){.audio-note audio{max-width:150px}}
 </style>
 </head>
 <body>
@@ -408,13 +388,11 @@ th{color:var(--gold)}
        <div class="composer-tools">
         <button title="Emojis y stickers" onclick="toggleEmojiPanel()"><i class="fa-regular fa-face-smile"></i></button>
         <button title="Adjuntar archivo" onclick="document.getElementById('chatFile').click()"><i class="fa-solid fa-paperclip"></i></button>
-        <button title="Nota de voz" id="micBtn" onclick="toggleMicRec()"><i class="fa-solid fa-microphone"></i></button>
         <button title="Encuesta" onclick="openModal('pollModal')"><i class="fa-solid fa-square-poll-vertical"></i></button>
         <button title="Copiar limpio" onclick="copyLastClean()"><i class="fa-regular fa-copy"></i></button>
         <button title="Traducir último mensaje" onclick="translateLastMessage()"><i class="fa-solid fa-language"></i></button>
-        <button title="Tipografía" onclick="toggleFontPanel(event)"><strong style="font-family:Outfit,sans-serif">Aa</strong></button>
+        <button title="Nota de voz" id="micBtn" onclick="toggleVoiceRecording()"><i class="fa-solid fa-microphone"></i></button>
        </div>
-       <div class="font-panel hidden" id="fontPanel"></div>
        <div class="emoji-panel hidden" id="emojiPanel">
         <div class="emoji-tabs">
          <button class="active" onclick="emojiTab('emoji',this)">😊 Emojis</button>
@@ -423,10 +401,17 @@ th{color:var(--gold)}
         <div class="emoji-grid" id="emojiGrid"></div>
         <div class="sticker-grid hidden" id="stickerGrid"></div>
        </div>
+       <div class="rec-bar hidden" id="recBar">
+        <span class="rec-dot"></span>
+        <span class="rec-time" id="recTime">0:00</span>
+        <span class="rec-hint">Grabando… habla con normalidad</span>
+        <button onclick="cancelVoiceRecording()">Descartar</button>
+        <button class="rec-send" onclick="sendVoiceRecording()">Enviar</button>
+       </div>
        <textarea class="field" id="messageText" placeholder="Escribe un mensaje…"></textarea>
        <input type="file" id="chatFile" class="hidden" onchange="uploadChatFile(this.files[0]); this.value='';">
       </div>
-      <button class="send-fab" onclick="sendMessage()" title="Enviar"><i class="fa-solid fa-paper-plane"></i></button>
+      <button class="btn" onclick="sendMessage()" style="height:44px"><i class="fa-solid fa-paper-plane"></i></button>
      </div>
     </div>
    </div>
@@ -2057,9 +2042,9 @@ async function loadMessages() {
     ${message.is_deleted
      ? '<span class="del-tag"><i class="fa-solid fa-ban"></i> Mensaje eliminado</span>'
      : (isSticker ? escapeHTML(content)
-     : (message.message_type === "audio"
-       ? `<div class="audio-note">🎙<audio controls preload="metadata" src="${escapeHTML(message.audio_url || "")}"></audio><span class="audio-dur">${fmtDur(message.duration || 0)}</span></div>`
-       : renderMarkdown(content)))}
+       : message.message_type === "voice"
+        ? `<div class="voice-player"><span class="voice-label"><i class="fa-solid fa-microphone"></i> Nota de voz</span><audio controls preload="metadata" src="${escapeHTML(content)}"></audio></div>`
+        : renderMarkdown(content))}
     ${message.is_deleted ? "" : `<button class="msg-opts" title="Opciones del mensaje" onclick="event.stopPropagation();openMsgMenu('${escapeHTML(mid)}',event)">⋯</button>`}
     <small>${escapeHTML(mine ? formatDate(message.created_at) : name + " · " + formatDate(message.created_at))}${message.edited ? '<span class="edited-tag">(editado)</span>' : ""}${ticks}</small>
    </div>
@@ -2111,6 +2096,144 @@ async function sendMessage() {
  }
 
  $("messageText").value = "";
+ cancelReply();
+ await loadMessages();
+}
+
+/* ===== NOTAS DE VOZ: grabar, descartar, enviar ===== */
+let mediaRecorder = null;
+let audioChunks = [];
+let recTimer = null;
+let recSeconds = 0;
+
+function toggleVoiceRecording() {
+ if (mediaRecorder && mediaRecorder.state === "recording") return; /* ya grabando */
+ startVoiceRecording();
+}
+
+async function startVoiceRecording() {
+ if (!currentUser || !currentChat) {
+  showToast("Selecciona una conversación.");
+  return;
+ }
+ if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+  showToast("Tu navegador no soporta grabación de voz.");
+  return;
+ }
+ let stream;
+ try {
+  stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+ } catch (err) {
+  showToast("No hay permiso de micrófono: revisa los ajustes del navegador.");
+  return;
+ }
+
+ audioChunks = [];
+ recSeconds = 0;
+ try {
+  mediaRecorder = new MediaRecorder(stream);
+ } catch (err) {
+  showToast("No se pudo iniciar la grabación: " + err.message);
+  stream.getTracks().forEach(t => t.stop());
+  return;
+ }
+
+ mediaRecorder.ondataavailable = e => { if (e.data && e.data.size) audioChunks.push(e.data); };
+
+ mediaRecorder.onstop = () => { stream.getTracks().forEach(t => t.stop()); };
+
+ try {
+  mediaRecorder.start();
+ } catch (err) {
+  showToast("No se pudo iniciar la grabación: " + err.message);
+  return;
+ }
+
+ $("recBar").classList.remove("hidden");
+ $("recTime").textContent = "0:00";
+
+ recTimer = setInterval(() => {
+  recSeconds++;
+  const m = Math.floor(recSeconds / 60);
+  const s = String(recSeconds % 60).padStart(2, "0");
+  $("recTime").textContent = m + ":" + s;
+  /* Límite de 2 minutos: envía automáticamente para cuidar tu cuota de Storage */
+  if (recSeconds >= 120) {
+   showToast("Límite de 2 minutos alcanzado: enviando nota…");
+   sendVoiceRecording();
+  }
+ }, 1000);
+}
+
+function stopRecorder() {
+ clearInterval(recTimer);
+ recTimer = null;
+ $("recBar").classList.add("hidden");
+ if (mediaRecorder && mediaRecorder.state !== "inactive") mediaRecorder.stop();
+}
+
+function cancelVoiceRecording() {
+ audioChunks = [];
+ stopRecorder();
+ showToast("Grabación descartada.");
+}
+
+async function sendVoiceRecording() {
+ if (!audioChunks.length) {
+  stopRecorder();
+  showToast("No se capturó audio.");
+  return;
+ }
+ const type = mediaRecorder && mediaRecorder.mimeType ? mediaRecorder.mimeType : "audio/webm";
+ const blob = new Blob(audioChunks, { type });
+ audioChunks = [];
+ stopRecorder();
+
+ if (blob.size < 800) {
+  showToast("El audio quedó vacío: graba de nuevo.");
+  return;
+ }
+ if (blob.size > 3 * 1024 * 1024) {
+  showToast("El audio es demasiado grande (máx. 2 minutos).");
+  return;
+ }
+
+ showToast("Subiendo nota de voz…");
+
+ const ext = type.includes("ogg") ? "ogg" : type.includes("mp4") ? "m4a" : "webm";
+ const path = currentUser.id + "/" + Date.now() + "." + ext;
+
+ const { error: upErr } = await sb
+  .storage
+  .from("bridge-audio")
+  .upload(path, blob, { contentType: type, upsert: false });
+
+ if (upErr) {
+  showToast("Error al subir el audio: " + upErr.message);
+  return;
+ }
+
+ const { data: pub } = sb.storage.from("bridge-audio").getPublicUrl(path);
+ const url = pub && pub.publicUrl ? pub.publicUrl : null;
+ if (!url) {
+  showToast("No se pudo obtener la URL del audio.");
+  return;
+ }
+
+ const payload = {
+  chat_id: currentChat,
+  sender_id: currentUser.id,
+  content: url,
+  message_type: "voice"
+ };
+ if (replyToMsg) payload.reply_to = replyToMsg.id;
+
+ const { error } = await sb.from("bridge_messages").insert(payload);
+ if (error) {
+  showToast("No se pudo enviar la nota de voz: " + error.message);
+  return;
+ }
+
  cancelReply();
  await loadMessages();
 }
@@ -2871,55 +2994,8 @@ document.addEventListener("visibilitychange", () => {
  }
 });
 
-/* ============ SELECTOR DE TIPOGRAFÍAS · YOUR BRIDGE HOME ============ */
-const FONT_LIST = [
- { id: "Outfit", label: "Outfit — moderna y limpia" },
- { id: "Poppins", label: "Poppins — geométrica" },
- { id: "Inter", label: "Inter — neutra y legible" },
- { id: "Nunito", label: "Nunito — redondeada" },
- { id: "Montserrat", label: "Montserrat — elegante" },
- { id: "Playfair Display", label: "Playfair Display — clásica serif" },
- { id: "Caveat", label: "Caveat — manuscrita" }
-];
-
-function applyFont(fid) {
- fid = FONT_LIST.some(f => f.id === fid) ? fid : "Outfit";
- document.body.style.fontFamily = "'" + fid + "',Montserrat,Arial,sans-serif";
- localStorage.setItem("bridge_font", fid);
-}
-
-function renderFontPanel() {
- const cur = localStorage.getItem("bridge_font") || "Outfit";
- const fp = $("fontPanel");
- if (!fp) return;
- fp.innerHTML = FONT_LIST.map(f =>
-  `<button class="font-opt ${f.id === cur ? "active" : ""}" onclick="pickFont('${f.id}')" style="font-family:'${f.id}',sans-serif"><strong>${f.label}</strong><span>Tu puente al mundo · ¡Hola!</span></button>`
- ).join("");
-}
-
-function toggleFontPanel(ev) {
- if (ev) ev.stopPropagation();
- const fp = $("fontPanel");
- if (!fp) return;
- if (fp.classList.contains("hidden")) renderFontPanel();
- fp.classList.toggle("hidden");
-}
-
-function pickFont(fid) {
- applyFont(fid);
- const fp = $("fontPanel");
- if (fp) fp.classList.add("hidden");
- showToast("Tipografía: " + fid);
-}
-
-document.addEventListener("click", (ev) => {
- const fp = $("fontPanel");
- if (fp && !fp.classList.contains("hidden") && !fp.contains(ev.target)) fp.classList.add("hidden");
-});
-
 setupAppManifest();
 setTheme(localStorage.getItem("bridge_theme") || "dark");
-applyFont(localStorage.getItem("bridge_font") || "Outfit");
 applyLanguage();
 boot();
 
@@ -3255,9 +3331,9 @@ function openMsgMenu(id, ev) {
  const mine = (m.sender_id || m.user_id) === currentUser.id;
  menu.innerHTML = `
   <button onclick="menuAction('reply')"><i class="fa-solid fa-reply"></i> Responder</button>
-  ${m.message_type !== "audio" ? `<button onclick="menuAction('copy')"><i class="fa-regular fa-copy"></i> Copiar texto</button>` : ""}
-  ${mine && m.message_type !== "audio" ? `<button onclick="menuAction('edit')"><i class="fa-solid fa-pen"></i> Editar</button>` : ""}
-  ${mine ? `<button onclick="menuAction('delete')" class="danger"><i class="fa-solid fa-trash"></i> Eliminar</button>` : ""}
+  <button onclick="menuAction('copy')"><i class="fa-regular fa-copy"></i> Copiar texto</button>
+  ${mine ? `<button onclick="menuAction('edit')"><i class="fa-solid fa-pen"></i> Editar</button>
+  <button onclick="menuAction('delete')" class="danger"><i class="fa-solid fa-trash"></i> Eliminar</button>` : ""}
   <button onclick="menuAction('pin')"><i class="fa-solid fa-thumbtack"></i> ${m.pinned ? "Desfijar" : "Fijar mensaje"}</button>
   <button onclick="menuAction('save')"><i class="fa-solid fa-bookmark"></i> Guardar</button>
   <button onclick="menuAction('forward')"><i class="fa-solid fa-share"></i> Reenviar</button>`;
@@ -3461,108 +3537,6 @@ function scrollToPinned() {
  ["touchend", "touchmove", "touchcancel"].forEach(t =>
   box.addEventListener(t, () => { if (timer) { clearTimeout(timer); timer = null; } }, { passive: true }));
 })();
-
-/* ===== NOTAS DE VOZ ===== */
-let mediaRec = null, recChunks = [], recTimer = null, recSeconds = 0;
-
-const fmtDur = s => Math.floor(s/60) + ":" + String(s%60).padStart(2,"0");
-
-function toggleMicRec(){
- if (mediaRec && mediaRec.state === "recording") { try { mediaRec.stop(); } catch(e){} return; }
- startRec();
-}
-
-async function startRec(){
- if (!currentUser || !currentChat) { showToast("Selecciona una conversación."); return; }
- let stream;
- try {
-  stream = await navigator.mediaDevices.getUserMedia({ audio: true });
- } catch(e) {
-  showToast("Necesitas dar permiso al micrófono.");
-  return;
- }
- recChunks = []; recSeconds = 0;
- try { mediaRec = new MediaRecorder(stream); }
- catch(e) { showToast("Tu navegador no soporta grabación."); return; }
-
- const composer = document.querySelector(".composer");
- const inner = composer?.querySelector("div[style*='flex']");
- const bar = document.createElement("div");
- bar.className = "rec-bar";
- bar.id = "recBar";
- bar.innerHTML = '<span class="rec-dot"></span><span class="rec-time" id="recTime">0:00</span>' +
-  '<button class="rec-cancel" id="recCancel">Cancelar</button>';
- if (inner) {
-  inner.style.display = "none";
-  composer.insertBefore(bar, inner);
- } else {
-  composer.appendChild(bar);
- }
- $("recCancel").onclick = e => { e.stopPropagation(); cancelRec(stream); };
-
- mediaRec.ondataavailable = ev => { if (ev.data.size) recChunks.push(ev.data); };
- mediaRec.onstop = async () => {
-  stream.getTracks().forEach(t => t.stop());
-  const secs = recSeconds;
-  cleanupRec();
-  if (secs < 1) { showToast("Grabación demasiado corta."); return; }
-  await sendVoice(new Blob(recChunks, { type: mediaRec.mimeType || "audio/webm" }), secs);
- };
- mediaRec.start();
- $("micBtn")?.classList.add("rec-active");
- recTimer = setInterval(() => {
-  recSeconds++;
-  const t = $("recTime");
-  if (t) t.textContent = fmtDur(recSeconds);
-  if (recSeconds >= 120) { try { mediaRec.stop(); } catch(e){} }
- }, 1000);
-}
-
-function cleanupRec(){
- clearInterval(recTimer);
- $("micBtn")?.classList.remove("rec-active");
- $("recBar")?.remove();
- const composer = document.querySelector(".composer");
- const inner = composer?.querySelector("div[style*='flex']");
- if (inner) inner.style.display = "";
-}
-
-function cancelRec(stream){
- mediaRec.onstop = null;
- clearInterval(recTimer);
- try { mediaRec.stop(); } catch(e){}
- stream.getTracks().forEach(t => t.stop());
- cleanupRec();
-}
-
-async function sendVoice(blob, secs){
- const path = `${currentUser.id}/${Date.now()}.webm`;
- const { error: upErr } = await sb.storage
-  .from("bridge-chat-files")
-  .upload(path, blob, { contentType: blob.type, upsert: false });
-
- if (upErr) { showToast("No se pudo subir el audio: " + upErr.message); return; }
-
- const { data: urlData } = sb.storage
-  .from("bridge-chat-files")
-  .getPublicUrl(path);
-
- const payload = {
-  chat_id: currentChat,
-  sender_id: currentUser.id,
-  content: "🎙 Nota de voz",
-  message_type: "audio",
-  audio_url: urlData.publicUrl,
-  duration: secs
- };
- if (replyToMsg) payload.reply_to = replyToMsg.id;
-
- const { error } = await sb.from("bridge_messages").insert(payload);
-
- if (error) { showToast("Audio subido, pero no se pudo enviar el mensaje."); return; }
- cancelReply();
- await loadMessages();
-}
 </script>
 </body>
 </html>
