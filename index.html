@@ -1605,10 +1605,16 @@ function searchPeople() {
 
 async function loadMySubscriptions() {
  if (!currentUser) return;
- const { data } = await sb
+ const { data, error } = await sb
   .from("bridge_subscriptions")
   .select("target_id")
   .eq("subscriber_id", currentUser.id);
+ if (error) {
+  mySubscriptions = new Set();
+  console.warn("BRIDGE CHAT: no se pudo cargar bridge_subscriptions. Ejecuta la migración SQL incluida en el repositorio.", error);
+  showToast("Suscripciones no disponibles todavía. El administrador debe aplicar la migración SQL.");
+  return;
+ }
  mySubscriptions = new Set((data || []).map(s => s.target_id));
 }
 
