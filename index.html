@@ -3234,20 +3234,222 @@ function renderCoupons() {
    </div></div>`).join("");
 }
 
-/* ---- Bridge AI (local, honesto) ---- */
-function aiSend() {
- const v = ($("aiInput").value || "").trim();
- if (!v) return;
- $("aiLog").innerHTML += `<div class="ai-msg you">${escapeHTML(v)}</div>`;
- $("aiInput").value = "";
- $("aiLog").scrollTop = $("aiLog").scrollHeight;
- setTimeout(() => {
-  const resp = "De momento respondo con módulos locales: puedo ayudarte con notas, recordatorios y traducir frases del chat. Para respuestas completas necesito conectar Bridge AI a un modelo real — dímelo cuando quieras hacerlo.";
-  $("aiLog").innerHTML += `<div class="ai-msg bot"><b style="color:var(--gold)">Bridge AI:</b> ${resp}</div>`;
-  $("aiLog").scrollTop = $("aiLog").scrollHeight;
- }, 500);
+/* ---- BRIDGE AI: base de conocimiento local v1.0 ---- */
+const BRIDGE_AI_KNOWLEDGE_VERSION = "1.0";
+const BRIDGE_AI_KNOWLEDGE = [
+  [
+    "Qué es Bridge Chat",
+    "Bridge Chat es una plataforma social de YOUR BRIDGE HOME para conversar, compartir publicaciones, descubrir personas y usar herramientas comunitarias. La versión actual combina funciones conectadas a Supabase con algunas herramientas locales del navegador."
+  ],
+  [
+    "Registro",
+    "Para registrarte, abre Registro, escribe tu nombre de usuario, nombre visible y contraseña, confirma la contraseña y envía el formulario. El nombre de usuario identifica tu cuenta."
+  ],
+  [
+    "Iniciar sesión",
+    "Abre Iniciar sesión e introduce el usuario y la contraseña con los que te registraste. Si no puedes entrar, revisa los datos y la conexión."
+  ],
+  [
+    "Perfil",
+    "En Mi perfil puedes consultar y actualizar la información personal que la versión actual permita editar. No compartas contraseñas ni datos privados en publicaciones."
+  ],
+  [
+    "Muro",
+    "El Muro muestra publicaciones de la comunidad. Puedes revisar el contenido disponible y las interacciones habilitadas. La carga depende de la conexión y de los permisos de Supabase."
+  ],
+  [
+    "Publicaciones",
+    "Las publicaciones del muro se guardan en bridge_posts. La visibilidad y las reglas de acceso dependen de la configuración de la aplicación y las políticas RLS."
+  ],
+  [
+    "Comentarios",
+    "Los comentarios pertenecen a publicaciones y se gestionan desde el área de interacción del muro. Si no aparecen, puede haber un problema de conexión o permisos."
+  ],
+  [
+    "Reacciones",
+    "Las reacciones permiten responder a publicaciones. La aplicación utiliza bridge_post_reactions para almacenar las reacciones asociadas al muro."
+  ],
+  [
+    "Historias",
+    "Las historias son contenido temporal que la aplicación filtra para mostrar durante un periodo de aproximadamente 24 horas. Se almacenan en bridge_stories."
+  ],
+  [
+    "Personas",
+    "La sección Personas permite explorar perfiles de otros miembros. Respeta la privacidad y no publiques información personal de terceros sin permiso."
+  ],
+  [
+    "Descubrir",
+    "Descubrir sirve para encontrar contenido o miembros dentro de Bridge Chat, según las funciones disponibles en la versión publicada."
+  ],
+  [
+    "Mensajes",
+    "Los mensajes privados se organizan en conversaciones. La aplicación utiliza bridge_chats, bridge_chat_members y bridge_messages para gestionar chats y participantes."
+  ],
+  [
+    "Grupos",
+    "Los grupos reúnen a varios participantes en una conversación. El acceso y la administración dependen de la membresía y de las reglas de permisos."
+  ],
+  [
+    "Formato de mensajes",
+    "El compositor puede ofrecer opciones de formato como negrita, cursiva, tachado, código o texto oculto. La disponibilidad depende de los controles visibles en la pantalla."
+  ],
+  [
+    "Responder y editar",
+    "Usa las opciones del mensaje para responder o editar cuando estén disponibles. Algunas acciones pueden estar limitadas por la propiedad del mensaje o los permisos."
+  ],
+  [
+    "Archivos",
+    "La aplicación contempla el envío de archivos mediante el almacenamiento bridge-chat-files. Los formatos y límites dependen de la configuración del proyecto Supabase."
+  ],
+  [
+    "Notas de voz",
+    "La función de voz usa la grabación del navegador y el almacenamiento bridge-chat-files. Requiere permiso de micrófono y conexión."
+  ],
+  [
+    "Encuestas",
+    "Las encuestas usan bridge_polls y bridge_poll_options. Abre la encuesta, revisa las opciones y vota si la interacción está habilitada."
+  ],
+  [
+    "Guardados",
+    "Los mensajes guardados se gestionan con bridge_saved_messages. Usa Guardados para volver a consultar elementos que hayas marcado."
+  ],
+  [
+    "Notificaciones",
+    "Las notificaciones se almacenan en bridge_notifications. Si no se actualizan, comprueba la conexión y los permisos de la sesión."
+  ],
+  [
+    "Avisos",
+    "Los avisos de la plataforma se muestran en la sección correspondiente y se gestionan mediante bridge_announcements."
+  ],
+  [
+    "Comunidades",
+    "La versión actual incluye una experiencia local de comunidades guardada en el navegador con la clave br_communities. No debe confundirse con un servicio de comunidad sincronizado entre dispositivos."
+  ],
+  [
+    "Eventos",
+    "Los eventos de la versión actual se almacenan localmente con la clave br_events. El botón Asistir puede mostrar una confirmación visual y no equivale a una reserva externa."
+  ],
+  [
+    "Mercado",
+    "El área Mercado utiliza datos locales del navegador con la clave br_market. No representa por sí sola un sistema de pagos ni una compraventa con transacciones integradas."
+  ],
+  [
+    "Empleo",
+    "El área Empleo utiliza la clave local br_jobs. Una confirmación de postulación en pantalla no garantiza que una solicitud haya sido enviada a un empleador."
+  ],
+  [
+    "Servicios",
+    "El directorio de servicios utiliza la clave local br_services. El botón Pedir puede ser solo una interacción visual y no confirma una contratación."
+  ],
+  [
+    "Cupones",
+    "La sección de cupones contiene ofertas definidas en la interfaz y permite copiar códigos cuando estén disponibles. Comprueba condiciones y vigencia antes de utilizarlos."
+  ],
+  [
+    "Traducción",
+    "La traducción de frases puede utilizar el servicio MyMemory y requiere Internet. Revisa el resultado, porque las traducciones automáticas pueden contener errores."
+  ],
+  [
+    "Escáner",
+    "El escáner usa la cámara del dispositivo mediante getUserMedia. Debes conceder permiso de cámara y abrir la página en un contexto seguro compatible."
+  ],
+  [
+    "Notas personales",
+    "Las notas personales se guardan localmente en el navegador con la clave br_notes. Si borras los datos del navegador o cambias de dispositivo, podrías perderlas."
+  ],
+  [
+    "Reputación",
+    "La reputación utiliza puntos locales con la clave br_points en la versión actual. No debe interpretarse como una verificación oficial de identidad."
+  ],
+  [
+    "Configuración",
+    "La interfaz guarda preferencias locales como tema, idioma y confirmaciones de lectura mediante bridge_theme, bridge_lang y bridge_read_receipts."
+  ],
+  [
+    "Privacidad",
+    "No compartas contraseñas, códigos de acceso ni documentos sensibles en espacios públicos. Revisa los ajustes de privacidad antes de publicar."
+  ],
+  [
+    "Seguridad",
+    "Bridge Chat utiliza Supabase Auth y políticas RLS para proteger datos. La clave pública de Supabase puede estar en el navegador; nunca debe colocarse una clave service_role en el HTML."
+  ],
+  [
+    "Administración",
+    "El panel de administración incluye herramientas para consultar usuarios, moderación, reportes, avisos y seguridad. Las acciones sensibles deben estar protegidas también en el servidor y en RLS."
+  ],
+  [
+    "Usuarios",
+    "La administración permite revisar cuentas y aplicar las herramientas de moderación disponibles. La interfaz por sí sola no concede privilegios; el servidor debe validar cada acción."
+  ],
+  [
+    "Moderadores",
+    "La versión revisada muestra herramientas de consulta de moderadores. No se debe asumir que desde esa pantalla se pueden cambiar roles si no existe una acción segura implementada."
+  ],
+  [
+    "Reportes",
+    "Los reportes ayudan a revisar contenido o conductas que requieren atención. Deben evaluarse antes de aplicar medidas de moderación."
+  ],
+  [
+    "Fundador y administrador",
+    "El perfil principal previsto para la administración es admin_2825ea45, con rol super_admin. La autorización real debe comprobarse en Supabase y en las políticas del servidor."
+  ],
+  [
+    "Conexión y fallos",
+    "Si una pantalla no carga, comprueba Internet, vuelve a iniciar sesión y actualiza la página. Si solo falla el muro, revisa bridge_posts, sus columnas y las políticas RLS sin borrar tablas."
+  ],
+  [
+    "Alcance de Bridge AI",
+    "Esta BRIDGE AI es una base de conocimiento local de ayuda. Responde sobre las funciones documentadas, pero no es un modelo generativo, no aprende automáticamente y no ejecuta acciones administrativas."
+  ],
+  [
+    "Noticias",
+    "En la versión revisada todavía no existe un módulo BRIDGE NOTICIAS integrado. La futura sección deberá distinguir Noticias importantes y Noticias normales, sin sustituir el Muro ni mezclar categorías."
+  ]
+];
+function bridgeAINormalize(value) {
+ return String(value || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9ñü\s]/g, " ").replace(/\s+/g, " ").trim();
 }
-
+function bridgeAIAnswer(question) {
+ const q = bridgeAINormalize(question);
+ if (!q) return "Escribe una pregunta y te ayudaré a encontrar la sección o función correspondiente.";
+ const stop = new Set(["como","que","para","donde","cuando","cual","cuales","quiero","puedo","tengo","hay","una","uno","las","los","del","por","con","sobre","esta","este","eso","desde","usar","hacer","funciona","ayuda","dime"]);
+ const terms = q.split(" ").filter(w => w.length > 2 && !stop.has(w));
+ let best = null, bestScore = 0;
+ for (const item of BRIDGE_AI_KNOWLEDGE) {
+  const hay = bridgeAINormalize(item[0] + " " + item[1]);
+  let score = 0;
+  for (const term of terms) {
+   if (bridgeAINormalize(item[0]).includes(term)) score += 4;
+   else if (hay.includes(term)) score += 1;
+  }
+  if (score > bestScore) { best = item; bestScore = score; }
+ }
+ if (!best || bestScore < 1) return "Todavía no encuentro una respuesta exacta en mi base de conocimiento de Bridge Chat. Prueba con el nombre de una sección, por ejemplo: Muro, Mensajes, Perfil, Encuestas, Guardados, Administración o Seguridad. Esta ayuda es local y no consulta automáticamente la base de datos.";
+ return best[1] + "\n\nTema: " + best[0] + ".";
+}
+function aiSend() {
+ const input = $("aiInput");
+ const log = $("aiLog");
+ const v = (input?.value || "").trim();
+ if (!v || !log) return;
+ const userLine = document.createElement("div");
+ userLine.className = "ai-msg you";
+ userLine.textContent = v;
+ log.appendChild(userLine);
+ input.value = "";
+ const botLine = document.createElement("div");
+ botLine.className = "ai-msg bot";
+ const label = document.createElement("b");
+ label.style.color = "var(--gold)";
+ label.textContent = "Bridge AI: ";
+ const answer = document.createElement("span");
+ answer.textContent = bridgeAIAnswer(v);
+ botLine.appendChild(label);
+ botLine.appendChild(answer);
+ log.appendChild(botLine);
+ log.scrollTop = log.scrollHeight;
+}
+ 
 /* ---- Escáner ---- */
 let camStream = null;
 async function startScanner() {
