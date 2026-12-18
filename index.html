@@ -631,6 +631,7 @@ th{color:var(--gold)}
     <button onclick="adminTab('moderation',this)">Moderación</button>
     <button onclick="adminTab('notices',this)">Avisos</button>
     <button onclick="adminTab('security',this)">Seguridad</button>
+    <button onclick="adminTab('moderators',this)">Moderadores</button>
    </div>
    <div class="card" id="adminPanel">
     <p class="tiny muted">Panel de administración. Las acciones privilegiadas se validan en Supabase.</p>
@@ -2801,6 +2802,7 @@ function adminTab(tab, button) {
  if (!isAdmin()) { panel.textContent = "Acceso restringido."; return; }
 
  if (tab === "users") { adminLoadUsers(); return; }
+ if (tab === "moderators") { adminLoadModerators(); return; }
  if (tab === "moderation") { adminLoadReports(); return; }
  if (tab === "notices") {
   panel.innerHTML = `
@@ -2835,6 +2837,7 @@ function adminTab(tab, button) {
    <div class="card col-6" style="padding:14px"><strong><i class="fa-solid fa-flag"></i> Moderación</strong><p class="tiny muted">Revisa los reportes enviados por los miembros.</p><button class="btn small" onclick="adminTab('moderation',document.querySelectorAll('#view-admin .admin-tabs button')[2])">Revisar reportes</button></div>
    <div class="card col-6" style="padding:14px"><strong><i class="fa-solid fa-bullhorn"></i> Comunicados</strong><p class="tiny muted">Publica avisos importantes de la plataforma.</p><button class="btn small" onclick="adminTab('notices',document.querySelectorAll('#view-admin .admin-tabs button')[3])">Gestionar avisos</button></div>
    <div class="card col-6" style="padding:14px"><strong><i class="fa-solid fa-lock"></i> Protección</strong><p class="tiny muted">Buenas prácticas y controles de acceso.</p><button class="btn small" onclick="adminTab('security',document.querySelectorAll('#view-admin .admin-tabs button')[4])">Ver seguridad</button></div>
+   <div class="card col-6" style="padding:14px"><strong><i class="fa-solid fa-user-shield"></i> Moderadores</strong><p class="tiny muted">Consulta las cuentas con permisos especiales.</p><button class="btn small" onclick="adminTab('moderators',document.querySelectorAll('#view-admin .admin-tabs button')[5])">Ver equipo</button></div>
   </div>
   <p class="tiny muted">Las cifras superiores muestran únicamente los registros que la sesión administrativa puede consultar según las políticas activas de Supabase.</p>`;
 }
@@ -2898,6 +2901,45 @@ function adminFilterUsers() {
  document.querySelectorAll("#adminUsersTable tr[data-search]").forEach(row => {
   row.style.display = row.dataset.search.includes(query) ? "" : "none";
  });
+}
+
+async function adminLoadModerators() {
+ if (!isAdmin()) return;
+ $("adminPanel").innerHTML = '<p class="tiny muted">Cargando equipo de moderación…</p>';
+ const { data, error } = await sb
+  .from("bridge_profiles")
+  .select("*")
+  .in("role", ["moderator", "admin", "super_admin"])
+  .order("created_at", { ascending: true })
+  .limit(200);
+ if (error) {
+  $("adminPanel").innerHTML = '<h3>Equipo de moderación</h3><p class="tiny" style="color:var(--danger)">No se pudo consultar el equipo: ' + escapeHTML(error.message) + '</p>';
+  return;
+ }
+ const team = data || [];
+ const labels = { moderator:"Moderador", admin:"Administrador", super_admin:"Administrador principal" };
+ $("adminPanel").innerHTML = `
+  <div class="section-head">
+   <div><h3>Equipo de moderación</h3><p class="tiny muted">${team.length} cuentas con rol administrativo o de moderación.</p></div>
+   <button class="btn small secondary" onclick="adminLoadModerators()"><i class="fa-solid fa-rotate"></i> Actualizar</button>
+  </div>
+  <div class="card" style="padding:13px;margin:10px 0">
+   <strong><i class="fa-solid fa-shield-halved"></i> Control de permisos</strong>
+   <p class="tiny muted" style="margin-top:7px">Los cambios de rol se mantienen protegidos por Supabase. Esta pantalla permite revisar quiénes tienen permisos; no modifica roles desde el navegador ni concede privilegios por sí sola.</p>
+  </div>
+  <div class="table-wrap"><table>
+   <tr><th>Miembro</th><th>Permiso</th><th>Verificación</th><th>Estado</th></tr>
+   ${team.map(user => {
+    const restricted = Boolean(user.is_blocked || user.blocked || user.banned || user.suspended);
+    return `<tr>
+     <td><strong>${escapeHTML(user.display_name || user.username || "Usuario")}</strong><br><small class="muted">@${escapeHTML(user.username || "")}</small></td>
+     <td>${escapeHTML(labels[user.role] || user.role || "—")}</td>
+     <td>${user.verified ? "Verificado" : "No verificado"}</td>
+     <td>${restricted ? '<span style="color:var(--danger)">Restringido</span>' : '<span style="color:var(--success,#39b980)">Activo</span>'}</td>
+    </tr>`;
+   }).join("")}
+  </table></div>
+  ${team.length ? "" : '<p class="tiny muted">No hay perfiles con esos roles visibles para esta sesión.</p>'}`;
 }
 
 async function adminLoadReports() {
