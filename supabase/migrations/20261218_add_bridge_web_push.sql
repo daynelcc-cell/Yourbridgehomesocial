@@ -20,6 +20,7 @@ create policy push_subscriptions_update_own on public.push_subscriptions for upd
 drop policy if exists push_subscriptions_delete_own on public.push_subscriptions;
 create policy push_subscriptions_delete_own on public.push_subscriptions for delete to authenticated using ((select auth.uid())=user_id);
 grant select,insert,update,delete on public.push_subscriptions to authenticated;
+grant select,delete on public.push_subscriptions to service_role;
 create schema if not exists private;
 revoke all on schema private from public,anon,authenticated;
 create or replace function public.get_push_config() returns jsonb language sql security definer set search_path=''
