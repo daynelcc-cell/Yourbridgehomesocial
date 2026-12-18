@@ -168,6 +168,12 @@ th{color:var(--gold)}
  padding:7px 12px;border-radius:20px;font-size:10px}
 .folder-tabs button.active{color:var(--gold);border-color:var(--gold)}
 /* ===== CHAT PROFESIONAL ===== */
+.chat-search-row{display:flex;align-items:center;gap:8px;padding:8px 0}
+.chat-search-row>i{color:var(--gold);font-size:12px}
+.chat-search-row .field{padding:9px 11px;min-width:0}
+.chat-search-row .icon-btn{width:34px;height:34px;flex:0 0 34px}
+.chat-search-row #chatSearchCount{white-space:nowrap;min-width:28px;text-align:right}
+.chat-search-hit{outline:2px solid var(--gold);outline-offset:2px}
 .chat-window-head{display:flex;align-items:center;gap:12px;padding-bottom:12px;border-bottom:1px solid var(--line)}
 .chat-window-head .status{font-size:10px;color:var(--green);display:block;margin-top:3px}
 .bubble:not(.mine){border-bottom-left-radius:4px}
@@ -383,6 +389,12 @@ th{color:var(--gold)}
       <div><strong>Selecciona una conversación</strong></div>
      </div>
       <div id="pinnedBar" class="pinned-bar hidden" onclick="scrollToPinned()"></div>
+      <div class="chat-search-row">
+       <i class="fa-solid fa-magnifying-glass"></i>
+       <input id="chatMessageSearch" class="field" type="search" maxlength="100" placeholder="Buscar en los últimos 100 mensajes…" oninput="filterChatMessages(this.value)" aria-label="Buscar mensajes de esta conversación">
+       <span id="chatSearchCount" class="tiny muted" aria-live="polite"></span>
+       <button class="icon-btn" type="button" title="Limpiar búsqueda" onclick="clearChatMessageSearch()"><i class="fa-solid fa-xmark"></i></button>
+      </div>
      <div class="chat-messages" id="messages">
       <div class="empty">Selecciona un chat para comenzar.</div>
      </div>
@@ -2078,6 +2090,25 @@ async function loadMessages() {
  }
 }
 
+/* BÚSQUEDA LOCAL EN LOS ÚLTIMOS 100 MENSAJES. No consume consultas extra. */
+function filterChatMessages(value) {
+ const query = String(value || "").trim().toLocaleLowerCase();
+ const bubbles = [...document.querySelectorAll("#messages .bubble")];
+ let matches = 0;
+ bubbles.forEach(bubble => {
+  const found = !query || bubble.textContent.toLocaleLowerCase().includes(query);
+  bubble.style.display = found ? "" : "none";
+  bubble.classList.toggle("chat-search-hit", !!query && found);
+  if (found && query) matches++;
+ });
+ const counter = $("chatSearchCount");
+ if (counter) counter.textContent = query ? matches + (matches === 1 ? " resultado" : " resultados") : "";
+}
+function clearChatMessageSearch() {
+ const input = $("chatMessageSearch");
+ if (input) input.value = "";
+ filterChatMessages("");
+}
 /* NOTAS DE VOZ — grabación, envío y reproductor */
 let vr = { recorder: null, chunks: [], stream: null, startedAt: 0, timer: null, action: null, blob: null };
 
@@ -3032,15 +3063,16 @@ document.querySelectorAll(".nav [data-view]").forEach(button => {
 /* ACTUALIZACIÓN PERIÓDICA (respaldo de Realtime) */
 
 setInterval(() => {
- if (!currentUser) return;
+ /* Realtime entrega cambios al instante. Respaldo cada 30 s;
+    se pausa con la pestaña oculta para cuidar la cuota gratuita. */
+ if (!currentUser || document.hidden) return;
 
  if (currentChat && $("view-chats")?.classList.contains("active")) {
   loadMessages();
  }
-
  refreshNotificationBadge();
  refreshUnreadCounts();
-}, 10000);
+}, 30000);
 
 /* ESTADO INICIAL */
 
