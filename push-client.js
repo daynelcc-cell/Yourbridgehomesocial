@@ -5,13 +5,11 @@
     console.info("Este navegador no admite Web Push.");
     return;
   }
-
   const toBytes = value => {
     const padded = value + "=".repeat((4 - value.length % 4) % 4);
     const raw = atob(padded.replace(/-/g, "+").replace(/_/g, "/"));
     return Uint8Array.from(raw, c => c.charCodeAt(0));
   };
-
   const button = document.createElement("button");
   button.type = "button";
   button.textContent = "🔔 Activar notificaciones";
@@ -31,10 +29,11 @@
     button.disabled = true;
     button.textContent = "Activando…";
     try {
-      const { data: { user }, error } = await cfg.client.auth.getUser();
-      if (error || !user) throw new Error("Primero inicia sesión en la aplicación.");
+      // Request permission immediately inside the user gesture.
       const permission = await Notification.requestPermission();
       if (permission !== "granted") throw new Error("No se concedió permiso para las notificaciones.");
+      const { data: { user }, error } = await cfg.client.auth.getUser();
+      if (error || !user) throw new Error("Permiso concedido. Ahora inicia sesión y vuelve a pulsar Activar notificaciones.");
       const keyResponse = await fetch(cfg.edgeUrl, { method: "GET" });
       if (!keyResponse.ok) throw new Error("No se pudo obtener la configuración segura de notificaciones.");
       const { vapid_public: vapidPublic } = await keyResponse.json();
@@ -50,10 +49,8 @@
       }
       const sub = subscription.toJSON();
       const { error: saveError } = await cfg.client.from("push_subscriptions").upsert({
-        user_id: user.id,
-        endpoint: sub.endpoint,
-        p256dh: sub.keys?.p256dh,
-        auth: sub.keys?.auth,
+        user_id: user.id, endpoint: sub.endpoint,
+        p256dh: sub.keys?.p256dh, auth: sub.keys?.auth,
         user_agent: navigator.userAgent
       }, { onConflict: "endpoint" });
       if (saveError) throw saveError;
