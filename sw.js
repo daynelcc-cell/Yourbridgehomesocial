@@ -1,13 +1,27 @@
-const APP_NAME = "YOUR BRIDGE HOME / BRIDGE CHAT";
+const APP_NAME = "BRIDGE CHAT";
+const PREFIX = "bridge-chat";
 self.addEventListener("push", event => {
-  let data = {};
-  try { data = event.data ? event.data.json() : {}; } catch (_) {}
-  event.waitUntil(self.registration.showNotification(data.title || APP_NAME, {
-    body: data.body || "Tienes una nueva notificación.",
-    tag: data.tag || "app-notification",
-    data: { url: data.url || "./" },
-    renotify: false
-  }));
+  event.waitUntil((async () => {
+    let data = {};
+    try {
+      if (!event.data) return;
+      data = event.data.json();
+    } catch (_) {
+      return;
+    }
+    const title = typeof data.title === "string" ? data.title.trim().slice(0, 100) : "";
+    const body = typeof data.body === "string" ? data.body.trim().slice(0, 500) : "";
+    const tag = typeof data.tag === "string" ? data.tag.trim().slice(0, 180) : "";
+    // Fail closed: never show empty or generic fallback notifications.
+    if (!title || !body || !tag || !tag.startsWith(PREFIX + "-")) return;
+    await self.registration.showNotification(title, {
+      body,
+      tag,
+      data: { url: data.url || "./" },
+      renotify: false,
+      silent: true
+    });
+  })());
 });
 self.addEventListener("notificationclick", event => {
   event.notification.close();
