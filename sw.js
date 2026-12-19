@@ -1,5 +1,5 @@
 const APP_NAME = "BRIDGE CHAT";
-const PREFIX = "bridge-chat";
+const PREFIX = "bridge";
 self.addEventListener("push", event => {
   event.waitUntil((async () => {
     let data = {};
