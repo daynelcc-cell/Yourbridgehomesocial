@@ -1321,26 +1321,13 @@ function setupRealtime() {
    payload => {
     if (payload.new.user_id === currentUser.id) {
      refreshNotificationBadge();
-     notificarEscritorio(payload.new);
+
     }
    })
   .subscribe();
 }
 
-async function notificarEscritorio(notif) {
- if (document.visibilityState === "visible") return;
-
- try {
-  if (Notification.permission === "default") {
-   await Notification.requestPermission();
-  }
-  if (Notification.permission === "granted") {
-   new Notification(notif.title || "Bridge Chat", {
-    body: notif.content || notif.message || ""
-   });
-  }
- } catch (e) {}
-}
+async function notificarEscritorio() { /* Notificaciones del navegador desactivadas; se conserva el centro interno. */ }
 
 /* PERFIL */
 
@@ -2753,12 +2740,6 @@ async function showNotifications() {
   return;
  }
 
- try {
-  if (Notification.permission === "default") {
-   await Notification.requestPermission();
-  }
- } catch (e) {}
-
  const notifications = await loadNotifications();
 
  if (notifications.length) {
@@ -3906,7 +3887,6 @@ function scrollToPinned() {
   box.addEventListener(t, () => { if (timer) { clearTimeout(timer); timer = null; } }, { passive: true }));
 })();
 </script>
-<script>window.YBH_PUSH_CONFIG = { client: sb, edgeUrl: "https://uypowqvwaiaifrbpbhzi.supabase.co/functions/v1/push-send", serviceWorker: "./sw.js" };</script>
 <script src="./push-client.js"></script>
 </body>
 </html>
