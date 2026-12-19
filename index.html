@@ -285,6 +285,7 @@ th{color:var(--gold)}
   <button data-view="groups"><i class="fa-solid fa-people-group"></i>Grupos y comunidades</button>
   <button data-view="saved"><i class="fa-solid fa-bookmark"></i>Guardados</button>
   <div class="nav-label">COMUNIDAD</div>
+  <button data-view="news"><i class="fa-solid fa-newspaper"></i>Noticias</button>
   <button data-view="communities"><i class="fa-solid fa-people-roof"></i>Comunidades</button>
   <button data-view="events"><i class="fa-solid fa-calendar-days"></i>Eventos</button>
   <button data-view="discover"><i class="fa-solid fa-magnifying-glass"></i>Descubrir personas</button>
@@ -354,6 +355,29 @@ th{color:var(--gold)}
    </div>
    <div id="announcements"></div>
    <div id="feed"><div class="empty"><i class="fa-solid fa-comments"></i>Inicia sesión para ver las publicaciones.</div></div>
+  </section>
+
+  <section class="view" id="view-news">
+   <div class="section-head">
+    <div><h1>Noticias de Cuba y la comunidad</h1><p>Actualización del sábado 19 de diciembre de 2026 · Resúmenes con enlaces a las fuentes.</p></div>
+    <span class="pill">HOY · 19 DIC</span>
+   </div>
+   <div class="card" style="border-left:4px solid var(--danger);margin-bottom:16px">
+    <strong>🚨 Noticias importantes</strong>
+    <div class="grid" style="margin-top:12px">
+     <article class="card"><small class="muted">19/12/2026 · CiberCuba</small><h3>Nuevas sanciones y su posible efecto en remesas y recargas</h3><p>Las medidas no prohíben de forma general los envíos familiares ni las recargas autorizadas, pero pueden afectar a intermediarios concretos. Conviene verificar el proveedor y la operación antes de enviar.</p><a class="btn secondary" href="https://www.cibercuba.com/noticias/2026-12-19-u1-e129488-s27061-nid348645-nuevas-sanciones-eeuu-cuba-afectan-remesas-recargas" target="_blank" rel="noopener noreferrer">Leer fuente ↗</a></article>
+     <article class="card"><small class="muted">19/12/2026 · Cubainformación / teleSUR</small><h3>Aprueban una nueva Ley de Inversión Extranjera</h3><p>La Asamblea aprobó cambios para ampliar modalidades de inversión. La ley contempla a cubanos residentes en el exterior como posibles inversionistas extranjeros.</p><a class="btn secondary" href="https://admin.cubainformacion.tv/cuba/20261219/126791/126791-asamblea-nacional-de-cuba-aprueba-nueva-ley-de-inversion-extranjera" target="_blank" rel="noopener noreferrer">Leer fuente ↗</a></article>
+     <article class="card"><small class="muted">19/12/2026 · Cubainformación</small><h3>Presupuesto del Estado para 2027</h3><p>El Parlamento aprobó el presupuesto, que proyecta un 21 % más de ingresos y un 16 % más de gastos; prevé además la implantación gradual del IVA.</p><a class="btn secondary" href="https://www.cubainformacion.tv/cuba/20261219/126790/126790-presupuesto-del-estado-que-cada-peso-tenga-un-impacto-real-en-el-pueblo" target="_blank" rel="noopener noreferrer">Leer fuente ↗</a></article>
+    </div>
+   </div>
+   <div class="card" style="border-left:4px solid var(--primary)">
+    <strong>🌍 Noticias normales</strong>
+    <div class="grid" style="margin-top:12px">
+     <article class="card"><small class="muted">19/12/2026 · CiberCuba / CENAIS</small><h3>Sismo perceptible en Santiago de Cuba</h3><p>Se reportó un movimiento de magnitud 3,1. La información publicada indicó que no hubo daños materiales ni víctimas; los parámetros podían revisarse.</p><a class="btn secondary" href="https://www.cibercuba.com/noticias/2026-12-19-u1-e74-s27061-nid348660-sismo-magnitud-31-siente-ciudad-santiago-cuba-durante" target="_blank" rel="noopener noreferrer">Leer fuente ↗</a></article>
+     <article class="card"><small class="muted">19/12/2026 · El Alambique</small><h3>Referencias de cambio del dólar y el euro</h3><p>La fuente recoge referencias informales y oficiales distintas. Los valores cambian y no representan una oferta de cambio ni un precio garantizado.</p><a class="btn secondary" href="https://elalambique.net/tasas/" target="_blank" rel="noopener noreferrer">Consultar tasas ↗</a></article>
+    </div>
+   </div>
+   <p class="tiny muted" style="margin-top:12px">BRIDGE CHAT resume información publicada por medios y fuentes citadas. Verifica los datos y las condiciones vigentes directamente en la fuente antes de tomar decisiones.</p>
   </section>
 
   <section class="view" id="view-stories">
@@ -1052,6 +1076,7 @@ function navigate(view, push = true) {
 
  const titles = {
   home:"Muro social",
+  news:"Noticias",
   stories:"Historias",
   people:"Personas",
   chats:"Mensajes y chats",
@@ -3433,7 +3458,7 @@ const BRIDGE_AI_KNOWLEDGE = [
   ],
   [
     "Noticias",
-    "En la versión revisada todavía no existe un módulo BRIDGE NOTICIAS integrado. La futura sección deberá distinguir Noticias importantes y Noticias normales, sin sustituir el Muro ni mezclar categorías."
+    "BRIDGE CHAT incluye una sección Noticias de Cuba y la comunidad. Está separada del Muro social y distingue Noticias importantes y Noticias normales. Las publicaciones llevan fecha y enlace a su fuente; la información debe verificarse porque puede cambiar."
   ]
 ];
 function bridgeAINormalize(value) {
