@@ -1087,6 +1087,7 @@ function navigate(view, push = true) {
  if (view === "people") loadPeople();
  if (view === "chats") loadChats();
  if (view === "groups") loadGroups();
+ if (view === "communities") loadCommunities();
  if (view === "saved") loadSaved();
  if (view === "discover") renderDiscover();
  if (view === "stats") loadStats();
@@ -3118,28 +3119,76 @@ async function translateLastMessage() {
  } catch (e) { showToast("Sin conexión con el traductor."); }
 }
 
-/* ---- Comunidades temáticas ---- */
-let communities = JSON.parse(localStorage.getItem("br_communities") || JSON.stringify([
- { name: "Vecinos de Murino", desc: "Avisos del barrio y servicios", members: 214, joined: true },
- { name: "Rusos-Españoles Bridge", desc: "Intercambio de idiomas", members: 187, joined: false },
- { name: "Choferes y entregas", desc: "Rutas y trabajo compartido", members: 96, joined: false }
-]));
+/* ---- Comunidades temáticas · datos reales en Supabase ---- */
+let communities = [];
+
+async function loadCommunities() {
+ if (!currentUser) return;
+ const list = $("commList");
+ if (list) list.innerHTML = '<div class="card"><div class="empty">Cargando comunidades…</div></div>';
+
+ const [{ data, error }, { data: memberships, error: memberError }] = await Promise.all([
+  sb.from("bridge_communities")
+   .select("id,name,description,member_count,created_at")
+   .eq("is_active", true)
+   .order("created_at", { ascending: true }),
+  sb.from("bridge_community_members")
+   .select("community_id")
+   .eq("user_id", currentUser.id)
+ ]);
+
+ if (error || memberError) {
+  console.error("loadCommunities:", error || memberError);
+  if (list) list.innerHTML = '<div class="card"><div class="empty">No se pudieron cargar las comunidades. Inténtalo de nuevo.</div></div>';
+  return;
+ }
+
+ const joinedIds = new Set((memberships || []).map(m => m.community_id));
+ communities = (data || []).map(c => ({ ...c, joined: joinedIds.has(c.id) }));
+ renderCommunities();
+}
+
 function renderCommunities() {
- $("commList").innerHTML = communities.map((c, i) => `
+ const list = $("commList");
+ if (!list) return;
+ list.innerHTML = communities.map(c => `
   <div class="card post-head" style="margin-bottom:10px">
    <div class="avatar">🏘</div>
-   <div style="flex:1"><strong>${escapeHTML(c.name)}</strong>
-    <small>${escapeHTML(c.desc)} · ${c.members} miembros</small></div>
-   <button class="btn small ${c.joined ? "secondary" : ""}" onclick="toggleCommunity(${i})">
+   <div style="flex:1;min-width:0">
+    <strong>${escapeHTML(c.name)}</strong>
+    <small>${escapeHTML(c.description || "")} · ${Number(c.member_count || 0)} miembros</small>
+   </div>
+   <button class="btn small ${c.joined ? "secondary" : ""}" onclick="toggleCommunity('${c.id}')">
     ${c.joined ? "✓ Miembro" : "Unirse"}</button>
-  </div>`).join("");
+  </div>`).join("") || '<div class="card"><div class="empty">Todavía no hay comunidades. Puedes crear la primera.</div></div>';
 }
-function toggleCommunity(i) {
- communities[i].joined = !communities[i].joined;
- communities[i].members += communities[i].joined ? 1 : -1;
- localStorage.setItem("br_communities", JSON.stringify(communities));
- renderCommunities();
- showToast(communities[i].joined ? "Te uniste a " + communities[i].name : "Saliste de la comunidad.");
+
+async function toggleCommunity(communityId) {
+ if (!currentUser) return;
+ const community = communities.find(c => c.id === communityId);
+ if (!community) return;
+
+ if (community.joined) {
+  const { error } = await sb.from("bridge_community_members")
+   .delete()
+   .eq("community_id", communityId)
+   .eq("user_id", currentUser.id);
+  if (error) {
+   showToast("No se pudo abandonar la comunidad: " + error.message);
+   return;
+  }
+  showToast("Has salido de " + community.name + ".");
+ } else {
+  const { error } = await sb.from("bridge_community_members")
+   .insert({ community_id: communityId, user_id: currentUser.id });
+  if (error) {
+   showToast(error.code === "23505" ? "Ya formas parte de esta comunidad." : "No se pudo unir: " + error.message);
+   await loadCommunities();
+   return;
+  }
+  showToast("Te has unido a " + community.name + ".");
+ }
+ await loadCommunities();
 }
 
 /* ---- Eventos ---- */
@@ -3552,13 +3601,39 @@ async function loadStats() {
 }
 
 /* ---- Creaciones desde modales ---- */
-function createCommunity() {
+async function createCommunity() {
+ if (!currentUser) return;
  const name = ($("commName").value || "").trim();
- if (!name) return;
- communities.unshift({ name, desc: "Creada por ti", members: 1, joined: true });
- localStorage.setItem("br_communities", JSON.stringify(communities));
- $("commName").value = ""; closeModal("commModal");
- renderCommunities(); showToast("Comunidad creada.");
+ if (!name) {
+  showToast("Escribe el nombre de la comunidad.");
+  return;
+ }
+
+ const { data: community, error } = await sb.from("bridge_communities")
+  .insert({
+   name,
+   description: "Creada por la comunidad",
+   created_by: currentUser.id
+  })
+  .select("id,name")
+  .single();
+
+ if (error) {
+  showToast("No se pudo crear la comunidad: " + error.message);
+  return;
+ }
+
+ const { error: memberError } = await sb.from("bridge_community_members")
+  .insert({ community_id: community.id, user_id: currentUser.id });
+
+ $("commName").value = "";
+ closeModal("commModal");
+ if (memberError) {
+  showToast("Comunidad creada, pero no se pudo registrar tu membresía: " + memberError.message);
+ } else {
+  showToast("Comunidad creada y ya formas parte de ella.");
+ }
+ await loadCommunities();
 }
 function createEvent() {
  const name = ($("evName").value || "").trim();
@@ -3594,7 +3669,7 @@ function createService() {
 }
 
 /* ---- Arranque de los módulos nuevos ---- */
-renderCommunities(); renderEvents(); renderMarket(); renderJobs();
+renderEvents(); renderMarket(); renderJobs();
 renderServices(); renderCoupons(); renderNotes(); renderSecurity(); renderReputation();
 $("aiLog").innerHTML = '<div class="ai-msg bot"><b style="color:var(--gold)">Bridge AI:</b> ¡Hola! Soy tu asistente personal de Bridge.</div>';
 </script>
