@@ -3458,8 +3458,27 @@ const BRIDGE_AI_KNOWLEDGE = [
   [
     "Noticias",
     "BRIDGE CHAT incluye una sección Noticias de Cuba y la comunidad. Está separada del Muro social y distingue Noticias importantes y Noticias normales. Las publicaciones llevan fecha y enlace a su fuente; la información debe verificarse porque puede cambiar."
+  ],
+  [
+    "YOUR BRIDGE HOME",
+    "YOUR BRIDGE HOME es una agencia de viajes y envío de remesas. Su página ofrece información sobre recargas, remesas, boletos, trámites, destinos, visas, tasas orientativas y contacto con el administrador. Sitio oficial: https://daynelcc-cell.github.io/Your-bridge-home/."
+  ],
+  [
+    "Tasas de cambio de YOUR BRIDGE HOME",
+    "Las tasas activas consultadas el 20 de diciembre de 2026 son: USD 970 CUP, EUR 1.010 CUP, CAD 627,37 CUP, MLC 528 CUP, MXN 52,05 CUP y Zelle 989,76 CUP. Son tasas orientativas, no oficiales, pueden variar y deben confirmarse en la página antes de cualquier operación."
+  ],
+  [
+    "Recargas de YOUR BRIDGE HOME",
+    "YOUR BRIDGE HOME publica recargas y paquetes en RUB. Los precios activos consultados el 20 de diciembre de 2026 incluyen VOZ 150 RUB, SALDO 210 RUB, COMBITO 1 320 RUB, COMBITO 350 RUB, Internet COMBITO 380 RUB, saldo COMBITO 580 RUB, INTERNET 600 RUB e INTERNET 680 RUB. La disponibilidad y los precios pueden cambiar; confirma la oferta vigente en la web."
+  ],
+  [
+    "Remesas y operaciones",
+    "YOUR BRIDGE HOME ofrece información sobre remesas y corredores. La disponibilidad depende del proveedor, país, entidad financiera y normativa aplicable. Las nuevas reglas cubanas para agentes de pago no significan que cualquier negocio pueda entregar remesas; confirma siempre el canal y las condiciones. Para una operación concreta, consulta al administrador."
+  ],
+  [
+    "Notificaciones push pausadas",
+    "Las notificaciones push de YOUR BRIDGE HOME y BRIDGE CHAT están pausadas temporalmente. Las notificaciones push no deben presentarse como activas mientras dure la pausa. Las notificaciones internas de la cuenta dentro de cada aplicación son una función distinta."
   ]
-];
 function bridgeAINormalize(value) {
  return String(value || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9ñü\s]/g, " ").replace(/\s+/g, " ").trim();
 }
