@@ -1,0 +1,21 @@
+{
+  "id": "./",
+  "name": "BRIDGE CHAT",
+  "short_name": "Bridge Chat",
+  "description": "Comunidad digital para conectar, conversar y compartir con YOUR BRIDGE HOME.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#0f172a",
+  "theme_color": "#0f172a",
+  "lang": "es",
+  "icons": [
+    {
+      "src": "./icon-winter.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
