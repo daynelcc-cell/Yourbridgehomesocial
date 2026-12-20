@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://daynelcc-cell.github.io/Yourbridgehomesocial/sitemap.xml
