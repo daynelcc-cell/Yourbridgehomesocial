@@ -16,7 +16,12 @@
 <meta name="twitter:title" content="BRIDGE CHAT | Comunidad YOUR BRIDGE HOME">
 <meta name="twitter:description" content="BRIDGE CHAT: comunidad digital para conectar, conversar, compartir publicaciones y mantenerte al día con la comunidad YOUR BRIDGE HOME.">
 <title>BRIDGE CHAT | YOUR BRIDGE HOME</title>
-<link rel="manifest" id="appManifest">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" href="./icon-winter.svg" type="image/svg+xml">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Bridge Chat">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -962,27 +967,13 @@ function toggleTheme() {
 /* INSTALACIÓN COMO APP (PWA) */
 
 function setupAppManifest() {
- try {
-  const icon = "data:image/svg+xml," + encodeURIComponent("<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'><defs><linearGradient id='g' x1='0' y1='0' x2='1' y2='1'><stop stop-color='#fff0bd'/><stop offset='.45' stop-color='#e7b94f'/><stop offset='1' stop-color='#9d6a18'/></linearGradient><radialGradient id='b'><stop stop-color='#174477'/><stop offset='1' stop-color='#050d1c'/></radialGradient></defs><rect width='512' height='512' rx='112' fill='#071426'/><rect x='14' y='14' width='484' height='484' rx='100' fill='url(#b)' stroke='url(#g)' stroke-width='12'/><path d='M88 166Q88 116 138 116H338Q388 116 388 166V270Q388 320 338 320H194L115 374V320Q88 308 88 270Z' fill='url(#g)' stroke='#fff0c2' stroke-width='7'/><path d='M224 260Q224 226 258 226H378Q420 226 420 268V348Q420 390 378 390H346L295 430V390Q224 385 224 348Z' fill='#0b2a50' stroke='url(#g)' stroke-width='12'/><g fill='#10223b'><circle cx='170' cy='220' r='15'/><circle cx='238' cy='220' r='15'/><circle cx='306' cy='220' r='15'/></g><g fill='#f3d88e'><circle cx='285' cy='306' r='10'/><circle cx='333' cy='306' r='10'/><circle cx='381' cy='306' r='10'/></g><g fill='none' stroke='#fff' stroke-width='8' stroke-linecap='round'><path d='M104 72v60m-26-45 52 30m-52 0 52-30M410 72v60m-26-45 52 30m-52 0 52-30'/></g><g fill='#fff'><circle cx='255' cy='65' r='5'/><circle cx='438' cy='264' r='6'/><circle cx='70' cy='276' r='5'/><circle cx='350' cy='445' r='4'/></g></svg>");
-
-  const manifest = {
-   name: "Bridge Chat Pro Social",
-   short_name: "BridgeChat",
-   start_url: ".",
-   scope: ".",
-   display: "standalone",
-   background_color: "#0f172a",
-   theme_color: "#0f172a",
-   description: "Red social y mensajería Bridge Chat Pro",
-   icons: [{ src: icon, sizes: "any", type: "image/svg+xml", purpose: "any" }]
-  };
-
-  const link = $("appManifest");
-  if (link) {
-   link.href = "data:application/manifest+json," +
-    encodeURIComponent(JSON.stringify(manifest));
-  }
- } catch (e) {}
+ const link = $("appManifest");
+ if (link) link.href = "./manifest.webmanifest";
+ if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+   navigator.serviceWorker.register("./sw.js", { scope: "./" }).catch(() => {});
+  }, { once: true });
+ }
 }
 
 window.addEventListener("beforeinstallprompt", event => {
