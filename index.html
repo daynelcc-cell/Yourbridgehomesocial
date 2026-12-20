@@ -3479,6 +3479,7 @@ const BRIDGE_AI_KNOWLEDGE = [
     "Notificaciones push pausadas",
     "Las notificaciones push de YOUR BRIDGE HOME y BRIDGE CHAT están pausadas temporalmente. Las notificaciones push no deben presentarse como activas mientras dure la pausa. Las notificaciones internas de la cuenta dentro de cada aplicación son una función distinta."
   ]
+];
 function bridgeAINormalize(value) {
  return String(value || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9ñü\s]/g, " ").replace(/\s+/g, " ").trim();
 }
