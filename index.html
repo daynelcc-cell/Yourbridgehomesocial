@@ -375,48 +375,18 @@ th{color:var(--gold)}
 
   <section class="view" id="view-news">
    <div class="section-head">
-    <div><h1>🌉 BRIDGE AL DÍA</h1><p>Noticias verificadas sobre cubanos en América · Selección editorial de Bridge.</p></div>
-    <span class="pill">ACTUALIZADO · 20/12/2026</span>
+    <div><h1>🌉 BRIDGE AL DÍA</h1><p>Resúmenes informativos de la comunidad cubana · Selección editorial BRIDGE.</p></div>
+    <span class="pill" id="bridgeNewsUpdated">INFORMACIÓN BRIDGE</span>
    </div>
    <div class="card" style="border-left:4px solid var(--danger);margin-bottom:16px">
     <strong>🚨 Noticias importantes</strong>
-    <div class="grid" style="margin-top:12px">
-     <article class="card col-6">
-      <small class="muted">BRIDGE · 11/12/2026 · ESTADOS UNIDOS</small>
-      <h3>Termina el programa de Permiso de Reunificación Familiar (FRP)</h3>
-      <p>La terminación del programa para cubanos y otros seis países es efectiva desde el 11 de diciembre. Las personas que ya recibieron parole deben esperar su notificación individual. Si el período inicial sigue vigente, la terminación individual será 60 días después de esa notificación, salvo que USCIS haya recibido correctamente una solicitud I-485 el 11 de diciembre o antes. La medida afecta el parole FRP; no cancela automáticamente otros estatus migratorios.</p>
-      <p class="tiny muted">A quién afecta: beneficiarios del FRP. Qué hacer: revisar la notificación individual y buscar asesoría legal acreditada.</p>
-     </article>
-     <article class="card col-6">
-      <small class="muted">BRIDGE · 18/12/2026 · MÉXICO</small>
-      <h3>Cubanos trasladados desde EE. UU. afrontan obstáculos para pedir asilo</h3>
-      <p>Un reportaje documenta la llegada de cubanos enviados a México bajo el programa de deportación a terceros países. Algunos afrontan demoras en sus solicitudes de asilo y dificultades para acceder a alojamiento, atención médica y asistencia jurídica. Al cierre del reportaje, el Gobierno mexicano no había respondido a la consulta.</p>
-      <p class="tiny muted">A quién afecta: cubanos trasladados a México. Importante: el traslado no concede residencia ni refugio automáticamente.</p>
-     </article>
-     <article class="card col-6">
-      <small class="muted">BRIDGE · 11/12/2026 · BRASIL · GUYANA</small>
-      <h3>Bonfim abre un punto fronterizo para migrantes y solicitantes de refugio</h3>
-      <p>En Bonfim, Roraima, ya funciona un puesto donde se puede realizar el registro migratorio y presentar solicitudes de reconocimiento de la condición de refugiado al entrar desde Guyana. Evita un desplazamiento de unos 120 km hasta Boa Vista. La solicitud no equivale a la concesión automática del refugio: la decisión corresponde al CONARE.</p>
-      <p class="tiny muted">A quién afecta: migrantes que ingresan a Brasil por la frontera con Guyana, incluidos cubanos.</p>
-     </article>
-    </div>
+    <div id="bridgeChatImportantNews" class="grid" style="margin-top:12px"><div class="empty">Cargando avisos importantes…</div></div>
    </div>
-   <div class="card" style="border-left:4px solid var(--primary);margin-bottom:16px">
-    <strong>🌎 Seguimiento de deportaciones</strong>
-    <div class="grid" style="margin-top:12px">
-     <article class="card col-6">
-      <small class="muted">BRIDGE · 18/12/2026 · ESTADOS UNIDOS</small>
-      <h3>Caso reportado de una cubana deportada a África tras meses detenida</h3>
-      <p>Se documentó el caso de una joven cubana que denunció haber permanecido diez meses detenida en Estados Unidos antes de ser deportada a Bangui, República Centroafricana. Es un caso individual reportado y no significa que todas las personas cubanas con procesos migratorios reciban ese destino.</p>
-      <p class="tiny muted">Qué tener en cuenta: quienes tengan una orden de expulsión deben revisar su expediente y recibir asesoría legal cualificada.</p>
-     </article>
-    </div>
+   <div class="card" style="border-left:4px solid var(--gold);margin-bottom:16px">
+    <strong>🌍 Resúmenes y avisos comunitarios</strong>
+    <div id="bridgeChatNormalNews" class="grid" style="margin-top:12px"><div class="empty">Cargando novedades…</div></div>
    </div>
-   <div class="card" style="border-left:4px solid var(--gold);margin-bottom:12px">
-    <strong>ℹ️ Verificación BRIDGE</strong>
-    <p class="tiny muted" style="margin-top:7px">No incorporamos como confirmadas las afirmaciones sobre detenciones en Guantánamo ni cambios migratorios sin respaldo documental suficiente. Para esta edición no se verificó una novedad nueva de vuelos o tarifas de remesas que justifique repetir el informe anterior.</p>
-   </div>
-   <p class="tiny muted" style="margin-top:12px">BRIDGE NOTICIAS · Información contrastada y redactada para nuestra comunidad. Las situaciones migratorias dependen del expediente y de las decisiones de las autoridades competentes.</p>
+   <p class="tiny muted" style="margin-top:12px">BRIDGE CHAT comparte resúmenes breves. La información ampliada se organiza en YOUR BRIDGE HOME. No publicamos precios, tasas ni tarifas en las noticias.</p>
   </section>
 
   <section class="view" id="view-stories">
@@ -2687,16 +2657,40 @@ async function loadSaved() {
 
 /* AVISOS */
 
+function parseBridgeNewsAnnouncement(item){
+ const raw=String(item.title||"");
+ const match=raw.match(/^BRIDGE_NEWS\|(IMPORTANT|NORMAL)\|(.*)$/);
+ if(!match)return null;
+ return {id:item.id,category:match[1],title:match[2]||"Información BRIDGE",content:item.content||item.message||"",created_at:item.created_at};
+}
+function bridgeChatNewsText(value){
+ return String(value||"")
+  .replace(/(?:\b(?:USD|EUR|CAD|CUP|RUB|MLC|MXN|ZELLE|CLA)\s*[$€]?\s*[\d][\d.,]*|[\d][\d.,]*\s*(?:USD|EUR|CAD|CUP|RUB|MLC|MXN|ZELLE|CLA|€|\$))/gi,"")
+  .replace(/\s{2,}/g," ").replace(/\s+([,.;:])/g,"$1").trim();
+}
+function renderBridgeChatNews(items){
+ const news=(items||[]).map(parseBridgeNewsAnnouncement).filter(Boolean);
+ const important=news.filter(n=>n.category==="IMPORTANT");
+ const normal=news.filter(n=>n.category==="NORMAL");
+ const card=n=>`<article class="card col-6"><small class="muted">BRIDGE · ${escapeHTML(formatDate(n.created_at))}</small><h3>${escapeHTML(bridgeChatNewsText(n.title))}</h3><p>${escapeHTML(bridgeChatNewsText(n.content))}</p><p class="tiny muted">Información comunitaria BRIDGE · Consulta YOUR BRIDGE HOME para la información ampliada.</p></article>`;
+ const ig=$("bridgeChatImportantNews"),ng=$("bridgeChatNormalNews");
+ if(ig)ig.innerHTML=important.length?important.map(card).join(""):'<div class="empty">No hay noticias importantes publicadas.</div>';
+ if(ng)ng.innerHTML=normal.length?normal.map(card).join(""):'<div class="empty">No hay novedades comunitarias publicadas.</div>';
+ const stamp=$("bridgeNewsUpdated");if(stamp)stamp.textContent="ACTUALIZADO · "+new Date().toLocaleDateString("es-ES");
+}
 async function loadAnnouncements() {
  const { data, error } = await sb
   .from("bridge_announcements")
   .select("*")
   .order("created_at", { ascending: false })
-  .limit(10);
-
+  .limit(100);
  if (error) return;
-
- $("announcements").innerHTML = (data || []).map(item => `
+ const all=data||[];
+ const news=all.filter(item=>String(item.title||"").startsWith("BRIDGE_NEWS|"));
+ renderBridgeChatNews(news);
+ const general=all.filter(item=>!String(item.title||"").startsWith("BRIDGE_NEWS|")).slice(0,10);
+ const host=$("announcements");
+ if(host)host.innerHTML=general.map(item=>`
   <div class="card announcement">
    <strong>${escapeHTML(item.title || "Aviso de Bridge")}</strong>
    <p class="tiny muted">${escapeHTML(item.content || item.message || "")}</p>
@@ -2861,12 +2855,7 @@ function adminTab(tab, button) {
  if (tab === "moderators") { adminLoadModerators(); return; }
  if (tab === "moderation") { adminLoadReports(); return; }
  if (tab === "notices") {
-  panel.innerHTML = `
-   <div class="section-head"><div><h3>Avisos generales</h3><p class="tiny muted">Comunicaciones oficiales para toda la comunidad.</p></div></div>
-   <div class="card" style="padding:16px">
-    <p class="tiny muted">Publica novedades, mantenimientos y mensajes importantes visibles para los miembros.</p>
-    <button class="btn" onclick="adminCreateAnnouncement()"><i class="fa-solid fa-bullhorn"></i> Crear aviso</button>
-   </div>`;
+  adminLoadBridgeNews();
   return;
  }
  if (tab === "security") {
@@ -3021,6 +3010,66 @@ async function adminLoadReports() {
     <small class="muted">${escapeHTML(report.status || "Pendiente")} · ${escapeHTML(formatDate(report.created_at))}</small>
    </article>`).join("") || '<p class="tiny muted">No hay reportes.</p>'}
  `;
+}
+
+async function adminLoadBridgeNews(){
+ if(!isAdmin())return;
+ const panel=$("adminPanel");
+ panel.innerHTML=`
+  <div class="section-head"><div><h3>Noticias y avisos BRIDGE</h3><p class="tiny muted">Administra resúmenes de BRIDGE AL DÍA. Las noticias completas permanecen en YOUR BRIDGE HOME.</p></div><button class="btn small secondary" onclick="adminLoadBridgeNews()"><i class="fa-solid fa-rotate"></i> Actualizar</button></div>
+  <div class="card" style="padding:16px;margin-bottom:14px">
+   <input type="hidden" id="bridgeNewsId">
+   <label class="tiny muted">Categoría</label>
+   <select id="bridgeNewsCategory" class="field" style="margin:6px 0 10px"><option value="IMPORTANT">🚨 Noticia importante</option><option value="NORMAL">🌍 Resumen comunitario</option></select>
+   <label class="tiny muted">Título breve</label>
+   <input id="bridgeNewsTitle" class="field" maxlength="160" placeholder="Título del aviso" style="margin:6px 0 10px">
+   <label class="tiny muted">Resumen</label>
+   <textarea id="bridgeNewsContent" class="field" rows="4" maxlength="1800" placeholder="Resumen breve sin precios, tasas ni tarifas" style="margin:6px 0 10px"></textarea>
+   <div class="form-row"><button class="btn" onclick="adminSaveBridgeNews()"><i class="fa-solid fa-floppy-disk"></i> Publicar / guardar</button><button class="btn secondary" onclick="adminClearBridgeNews()">Nuevo</button><button class="btn secondary" onclick="adminCreateAnnouncement()"><i class="fa-solid fa-bullhorn"></i> Aviso general</button></div>
+   <p class="tiny muted" style="margin-top:8px">No introduzcas precios, tasas de cambio, tarifas de vuelos, importes de remesas ni recargas.</p>
+  </div>
+  <div id="adminBridgeNewsList"><p class="tiny muted">Cargando publicaciones…</p></div>`;
+ await adminRefreshBridgeNewsList();
+}
+function adminClearBridgeNews(){
+ ["bridgeNewsId","bridgeNewsTitle","bridgeNewsContent"].forEach(id=>{const el=$(id);if(el)el.value="";});
+ const cat=$("bridgeNewsCategory");if(cat)cat.value="IMPORTANT";
+}
+async function adminRefreshBridgeNewsList(){
+ if(!isAdmin())return;
+ const host=$("adminBridgeNewsList");if(!host)return;
+ const {data,error}=await sb.from("bridge_announcements").select("*").order("created_at",{ascending:false}).limit(100);
+ if(error){host.innerHTML='<p class="tiny muted">No se pudieron cargar las noticias. Comprueba los permisos de administración.</p>';return;}
+ const items=(data||[]).map(item=>({...item,parsed:parseBridgeNewsAnnouncement(item)})).filter(item=>item.parsed);
+ host.innerHTML=items.map(item=>`<article class="post" style="margin:8px 0"><strong>${item.parsed.category==="IMPORTANT"?"🚨":"🌍"} ${escapeHTML(item.parsed.title)}</strong><p class="tiny muted">${escapeHTML(item.parsed.content)}</p><small class="muted">${escapeHTML(formatDate(item.created_at))}</small><div class="form-row" style="margin-top:8px"><button class="btn small secondary" onclick="adminEditBridgeNews('${escapeHTML(item.id)}')">Editar</button><button class="btn small danger" onclick="adminDeleteBridgeNews('${escapeHTML(item.id)}')">Eliminar</button></div></article>`).join("")||'<p class="tiny muted">Todavía no hay noticias de BRIDGE AL DÍA.</p>';
+}
+async function adminSaveBridgeNews(){
+ if(!isAdmin())return;
+ const id=$("bridgeNewsId")?.value||"";
+ const category=$("bridgeNewsCategory")?.value||"IMPORTANT";
+ const title=($("bridgeNewsTitle")?.value||"").trim();
+ const content=($("bridgeNewsContent")?.value||"").trim();
+ if(!title||!content){showToast("Completa el título y el resumen.");return;}
+ const hasMoney=/(?:\b(?:USD|EUR|CAD|CUP|RUB|MLC|MXN|ZELLE|CLA)\s*[$€]?\s*[\d][\d.,]*|[\d][\d.,]*\s*(?:USD|EUR|CAD|CUP|RUB|MLC|MXN|ZELLE|CLA|€|\$))/i.test(title+" "+content);
+ if(hasMoney){showToast("No se permiten precios, tasas ni tarifas en noticias.");return;}
+ const payload={title:"BRIDGE_NEWS|"+category+"|"+title,content};
+ const result=id?await sb.from("bridge_announcements").update(payload).eq("id",id):await sb.from("bridge_announcements").insert(payload);
+ if(result.error){showToast("No se pudo guardar: "+result.error.message);return;}
+ adminClearBridgeNews();showToast("Noticia publicada en BRIDGE CHAT.");await loadAnnouncements();await adminRefreshBridgeNewsList();
+}
+async function adminEditBridgeNews(id){
+ if(!isAdmin())return;
+ const {data,error}=await sb.from("bridge_announcements").select("*").eq("id",id).maybeSingle();
+ if(error||!data){showToast("No se pudo abrir la noticia.");return;}
+ const item=parseBridgeNewsAnnouncement(data);if(!item)return;
+ $("bridgeNewsId").value=String(data.id);$("bridgeNewsCategory").value=item.category;$("bridgeNewsTitle").value=item.title;$("bridgeNewsContent").value=item.content;
+ $("adminPanel").scrollIntoView({behavior:"smooth",block:"start"});
+}
+async function adminDeleteBridgeNews(id){
+ if(!isAdmin()||!confirm("¿Eliminar esta publicación de BRIDGE AL DÍA?"))return;
+ const {error}=await sb.from("bridge_announcements").delete().eq("id",id);
+ if(error){showToast("No se pudo eliminar: "+error.message);return;}
+ showToast("Publicación eliminada.");await loadAnnouncements();await adminRefreshBridgeNewsList();
 }
 
 async function adminCreateAnnouncement() {
