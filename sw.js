@@ -40,7 +40,7 @@ self.addEventListener("notificationclick", event => {
     await self.clients.openWindow(target.href);
   })());
 });
-const APP_CACHE = "bridge-chat-pwa-v1";
+const APP_CACHE = "bridge-chat-pwa-v2";
 self.addEventListener("install", event => {
   event.waitUntil(
     caches.open(APP_CACHE)
