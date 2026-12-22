@@ -2213,12 +2213,12 @@ async function signBridgeAttachments(messages) {
   const path = bridgeStoragePathFromMessage(message);
   if (!path) { message._attachmentUrl = ""; return; }
   const cached = bridgeSignedUrlCache.get(path);
-  if (cached && cached.expiresAt > Date.now() + 300000) {
+  if (cached && cached.expiresAt > Date.now() + 60000) {
    message._attachmentUrl = cached.url;
   } else {
-   const { data, error } = await bucket.createSignedUrl(path, 86400);
+   const { data, error } = await bucket.createSignedUrl(path, 900);
    message._attachmentUrl = error ? "" : data?.signedUrl || "";
-   if (message._attachmentUrl) bridgeSignedUrlCache.set(path, { url: message._attachmentUrl, expiresAt: Date.now() + 86400000 });
+   if (message._attachmentUrl) bridgeSignedUrlCache.set(path, { url: message._attachmentUrl, expiresAt: Date.now() + 900000 });
   }
   message._attachmentName = path.split("/").pop() || "archivo";
  }));
