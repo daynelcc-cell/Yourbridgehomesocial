@@ -2196,7 +2196,7 @@ function bridgeStoragePathFromMessage(message) {
  const content = String(message?.content || "");
  if (content.startsWith("bridge-file:")) return content.slice("bridge-file:".length);
  if (content.startsWith("bridge-voice:")) return content.slice("bridge-voice:".length);
- const match = content.match(/\\/storage\\/v1\\/object\\/(?:public|sign)\\/bridge-chat-files\\/([^?\\s]+)/);
+ const match = content.match(/\/storage\/v1\/object\/(?:public|sign)\/bridge-chat-files\/([^?\s]+)/);
  if (!match) return "";
  try { return decodeURIComponent(match[1]); } catch (e) { return match[1]; }
 }
