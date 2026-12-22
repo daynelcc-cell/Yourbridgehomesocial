@@ -1985,6 +1985,7 @@ async function loadMessages() {
  }
 
  currentMessages = data || [];
+ await signBridgeAttachments(currentMessages);
 
  /* CONFIRMACIÓN DE LECTURA: ✓✓ gris (entregado) → ✓✓ azul (leído) */
  const { data: members } = await sb
@@ -2017,7 +2018,7 @@ async function loadMessages() {
     El refresco automático de 10 s deja de tocar el DOM si no hay novedades. */
  const allIds = currentMessages.map(m => String(m.id));
  const stateSig = currentMessages
-  .map(m => m.id + ":" + (m.pinned ? 1 : 0) + ":" + (m.is_deleted ? 1 : 0) + ":" + (m.edited ? 1 : 0) + ":" + (m.reply_to || ""))
+  .map(m => m.id + ":" + (m.pinned ? 1 : 0) + ":" + (m.is_deleted ? 1 : 0) + ":" + (m.edited ? 1 : 0) + ":" + (m.reply_to || "") + ":" + (m.content || "") + ":" + (m._attachmentUrl || ""))
   .join("|");
  const signature = currentChat + "::" + allIds.join(",") + "::" +
   (receiptsOn ? 1 : 0) + "::" + readUntil + "::" + stateSig;
@@ -2058,7 +2059,7 @@ async function loadMessages() {
     if (ref) {
      const refSender = profiles[ref.sender_id || ref.user_id] || {};
      const refName = (ref.sender_id || ref.user_id) === currentUser.id ? "Tú" : (refSender.display_name || refSender.username || "Usuario");
-     const refTxt = ref.is_deleted ? "Mensaje eliminado" : String(ref.content || ref.text || ref.body || "").slice(0, 80);
+     const refTxt = ref.is_deleted ? "Mensaje eliminado" : (ref.message_type === "voice" ? "Nota de voz" : (ref.message_type === "file" || String(ref.content || "").startsWith("Archivo compartido:") || String(ref.content || "").startsWith("bridge-file:") ? "Archivo adjunto" : String(ref.content || ref.text || ref.body || "").slice(0, 80)));
      quoteHtml = `<div class="bubble-quote"><strong>${escapeHTML(refName)}</strong><span>${escapeHTML(refTxt)}</span></div>`;
     }
     return `
@@ -2066,7 +2067,7 @@ async function loadMessages() {
     ${quoteHtml}
     ${message.is_deleted
      ? '<span class="del-tag"><i class="fa-solid fa-ban"></i> Mensaje eliminado</span>'
-     : (isSticker ? escapeHTML(content) : (isVoice ? voiceBubbleHtml(content) : renderMarkdown(content)))}
+     : (isSticker ? escapeHTML(content) : (isVoice ? voiceBubbleHtml(message._attachmentUrl) : (message.message_type === "file" || content.startsWith("Archivo compartido:") || content.startsWith("bridge-file:") ? bridgeFileBubbleHtml(message._attachmentUrl, message._attachmentName) : renderMarkdown(content))))}
     ${message.is_deleted ? "" : `<button class="msg-opts" title="Opciones del mensaje" onclick="event.stopPropagation();openMsgMenu('${escapeHTML(mid)}',event)">⋯</button>`}
     <small>${escapeHTML(mine ? formatDate(message.created_at) : name + " · " + formatDate(message.created_at))}${message.edited ? '<span class="edited-tag">(editado)</span>' : ""}${ticks}</small>
    </div>
@@ -2191,9 +2192,46 @@ function cancelVoiceRecord(silent) {
  if (!silent) showToast("Grabación descartada.");
 }
 
+function bridgeStoragePathFromMessage(message) {
+ const content = String(message?.content || "");
+ if (content.startsWith("bridge-file:")) return content.slice("bridge-file:".length);
+ if (content.startsWith("bridge-voice:")) return content.slice("bridge-voice:".length);
+ const match = content.match(/\\/storage\\/v1\\/object\\/(?:public|sign)\\/bridge-chat-files\\/([^?\\s]+)/);
+ if (!match) return "";
+ try { return decodeURIComponent(match[1]); } catch (e) { return match[1]; }
+}
+
+async function signBridgeAttachments(messages) {
+ const bucket = sb.storage.from("bridge-chat-files");
+ await Promise.all((messages || []).map(async message => {
+  const content = String(message.content || "");
+  const isVoice = message.message_type === "voice";
+  const isFile = message.message_type === "file" || content.startsWith("bridge-file:") || content.startsWith("Archivo compartido:");
+  if (!isVoice && !isFile) return;
+  const path = bridgeStoragePathFromMessage(message);
+  if (!path) { message._attachmentUrl = ""; return; }
+  const cached = bridgeSignedUrlCache.get(path);
+  if (cached && cached.expiresAt > Date.now() + 300000) {
+   message._attachmentUrl = cached.url;
+  } else {
+   const { data, error } = await bucket.createSignedUrl(path, 86400);
+   message._attachmentUrl = error ? "" : data?.signedUrl || "";
+   if (message._attachmentUrl) bridgeSignedUrlCache.set(path, { url: message._attachmentUrl, expiresAt: Date.now() + 86400000 });
+  }
+  message._attachmentName = path.split("/").pop() || "archivo";
+ }));
+}
+
+const bridgeSignedUrlCache = new Map();
+
+function bridgeFileBubbleHtml(url, name) {
+ if (!url) return '<span class="del-tag"><i class="fa-solid fa-ban"></i> Archivo no disponible o sin permiso</span>';
+ return `<a class="bridge-file-link" href="${escapeHTML(url)}" target="_blank" rel="noopener noreferrer"><i class="fa-solid fa-file-arrow-down"></i> ${escapeHTML(name || "Descargar archivo")}</a>`;
+}
+
 function voiceBubbleHtml(url) {
  const safe = escapeHTML(url || "");
- if (!safe) return '<span class="del-tag"><i class="fa-solid fa-ban"></i> Nota de voz no disponible</span>';
+ if (!safe) return '<span class="del-tag"><i class="fa-solid fa-ban"></i> Nota de voz no disponible o sin permiso</span>';
  return `<div class="voice-player"><i class="fa-solid fa-microphone-lines"></i><audio controls preload="metadata" src="${safe}"></audio></div>`;
 }
 
@@ -2224,13 +2262,10 @@ async function sendVoiceBlob() {
   vr.action = null;
   return;
  }
- const { data: urlData } = sb.storage
-  .from("bridge-chat-files")
-  .getPublicUrl(path);
  const payload = {
   chat_id: currentChat,
   sender_id: currentUser.id,
-  content: urlData.publicUrl,
+  content: "bridge-voice:" + path,
   message_type: "voice"
  };
  if (replyToMsg) payload.reply_to = replyToMsg.id;
@@ -2238,7 +2273,8 @@ async function sendVoiceBlob() {
   .from("bridge_messages")
   .insert(payload);
  if (msgErr) {
-  showToast("Audio subido, pero no se pudo enviar el mensaje: " + msgErr.message);
+  await sb.storage.from("bridge-chat-files").remove([path]);
+  showToast("No se pudo enviar el audio. Se canceló la carga: " + msgErr.message);
   vr.action = null;
   return;
  }
@@ -2551,18 +2587,20 @@ async function uploadChatFile(file) {
   .from(bucket)
   .getPublicUrl(data.path);
 
- const content = "Archivo compartido: " + urlData.publicUrl;
+ const content = "bridge-file:" + data.path;
 
  const { error: messageError } = await sb
   .from("bridge_messages")
   .insert({
    chat_id: currentChat,
    sender_id: currentUser.id,
-   content
+   content,
+   message_type: "file"
   });
 
  if (messageError) {
-  showToast("Archivo subido, pero no se pudo enviar el mensaje.");
+  await sb.storage.from(bucket).remove([data.path]);
+  showToast("No se pudo enviar el archivo. Se canceló la carga.");
   return;
  }
 
