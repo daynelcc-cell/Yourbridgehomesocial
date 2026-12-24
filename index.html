@@ -2705,7 +2705,11 @@ function bridgeChatNewsText(value){
   .replace(/\s{2,}/g," ").replace(/\s+([,.;:])/g,"$1").trim();
 }
 function bridgeChatNewsLinkify(value){
- return escapeHTML(bridgeChatNewsText(value)).replace(/https:\/\/[^\s<]+/g,url=>'<a href="'+url+'" target="_blank" rel="noopener noreferrer">Abrir enlace</a>');
+ return escapeHTML(bridgeChatNewsText(value)).replace(/https:\/\/[^\s<]+/g,url=>{
+  const clean=url.replace(/[),.;!?]+$/,"");
+  const trailing=url.slice(clean.length);
+  return '<a href="'+clean+'" target="_blank" rel="noopener noreferrer">Abrir enlace</a>'+trailing;
+ });
 }
 function renderBridgeChatNews(items){
  const news=(items||[]).map(parseBridgeNewsAnnouncement).filter(Boolean);
