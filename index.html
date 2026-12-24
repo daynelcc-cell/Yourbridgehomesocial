@@ -2704,11 +2704,14 @@ function bridgeChatNewsText(value){
   .replace(/(?:\b(?:USD|EUR|CAD|CUP|RUB|MLC|MXN|ZELLE|CLA)\s*[$€]?\s*[\d][\d.,]*|[\d][\d.,]*\s*(?:USD|EUR|CAD|CUP|RUB|MLC|MXN|ZELLE|CLA|€|\$))/gi,"")
   .replace(/\s{2,}/g," ").replace(/\s+([,.;:])/g,"$1").trim();
 }
+function bridgeChatNewsLinkify(value){
+ return escapeHTML(bridgeChatNewsText(value)).replace(/https:\/\/[^\s<]+/g,url=>'<a href="'+url+'" target="_blank" rel="noopener noreferrer">Abrir enlace</a>');
+}
 function renderBridgeChatNews(items){
  const news=(items||[]).map(parseBridgeNewsAnnouncement).filter(Boolean);
  const important=news.filter(n=>n.category==="IMPORTANT");
  const normal=news.filter(n=>n.category==="NORMAL");
- const card=n=>`<article class="card col-6"><small class="muted">BRIDGE · ${escapeHTML(formatDate(n.created_at))}</small><h3>${escapeHTML(bridgeChatNewsText(n.title))}</h3><p>${escapeHTML(bridgeChatNewsText(n.content))}</p><p class="tiny muted">Información comunitaria BRIDGE · Consulta YOUR BRIDGE HOME para la información ampliada.</p></article>`;
+ const card=n=>`<article class="card col-6"><small class="muted">BRIDGE · ${escapeHTML(formatDate(n.created_at))}</small><h3>${escapeHTML(bridgeChatNewsText(n.title))}</h3><p>${bridgeChatNewsLinkify(n.content)}</p><p class="tiny muted">Información comunitaria BRIDGE · Consulta YOUR BRIDGE HOME para la información ampliada.</p></article>`;
  const ig=$("bridgeChatImportantNews"),ng=$("bridgeChatNormalNews");
  if(ig)ig.innerHTML=important.length?important.map(card).join(""):'<div class="empty">No hay noticias importantes publicadas.</div>';
  if(ng)ng.innerHTML=normal.length?normal.map(card).join(""):'<div class="empty">No hay novedades comunitarias publicadas.</div>';
