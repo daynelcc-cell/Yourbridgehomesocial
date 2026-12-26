@@ -1182,22 +1182,15 @@ async function submitAuth() {
    return;
   }
 
-  if (data.user) {
-   const { error: profileError } = await sb
-    .from("bridge_profiles")
-    .upsert({
-     id: data.user.id,
-     username: username.toLowerCase(),
-     display_name: username
-    });
-
-   if (profileError) {
-    console.error("No se pudo crear el perfil:", profileError);
-   }
+  if (!data.user) {
+   setText("authError", "No se pudo confirmar la creación de la cuenta. Inténtalo nuevamente.");
+   return;
   }
 
+  // El perfil se crea exclusivamente mediante el trigger bridge2_auth_user_created
+  // en Supabase. No duplicar el INSERT/UPSERT desde el navegador.
   if (!data.session) {
-   setText("authError", "Cuenta creada. Si no puedes entrar, desactiva 'Confirm email' en Supabase: Authentication → Providers → Email.");
+   setText("authError", "La cuenta fue creada, pero Supabase no inició la sesión. El acceso inmediato requiere desactivar la confirmación de correo en la configuración de autenticación del proyecto.");
    return;
   }
 
