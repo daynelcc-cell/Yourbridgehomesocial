@@ -695,6 +695,7 @@ th{color:var(--gold)}
     <button onclick="adminTab('notices',this)">Avisos</button>
     <button onclick="adminTab('security',this)">Seguridad</button>
     <button onclick="adminTab('moderators',this)">Moderadores</button>
+    <button onclick="adminTab('sessions',this)">Sesiones</button>
    </div>
    <div class="card" id="adminPanel">
     <p class="tiny muted">Panel de administración. Las acciones privilegiadas se validan en Supabase.</p>
@@ -862,6 +863,7 @@ const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
 let currentUser = null;
 let currentProfile = null;
+let bridgeSessionId = null;
 let currentChat = null;
 let currentMessages = [];
 let peopleCache = [];
@@ -915,6 +917,8 @@ function isAdmin() {
   (currentUser.id === ADMIN_UID ||
    currentUser.email?.toLowerCase() === ADMIN_EMAIL.toLowerCase());
 }
+function isModerator() { return !!currentUser && (isAdmin() || currentProfile?.role === "moderator"); }
+function canOpenAdmin() { return isAdmin() || isModerator(); }
 
 function internalEmail(username) {
  const value = String(username || "").trim().toLowerCase();
@@ -1232,6 +1236,9 @@ async function submitAuth() {
 
 async function logout() {
  try {
+  if (bridgeSessionId && currentUser) {
+   await sb.from("bridge_user_sessions").update({is_active:false,disconnected_at:new Date().toISOString(),last_seen_at:new Date().toISOString()}).eq("id",bridgeSessionId).eq("user_id",currentUser.id);
+  }
   await sb.auth.signOut();
  } catch (e) {
   console.error("signOut:", e);
@@ -1247,6 +1254,30 @@ async function logout() {
  currentProfile = null;
  currentChat = null;
  location.reload();
+}
+
+async function bridgeTrackSession() {
+ if(!currentUser)return;
+ try{
+  const key="bridge_session_id_"+currentUser.id;
+  bridgeSessionId=localStorage.getItem(key);
+  if(!bridgeSessionId){bridgeSessionId=crypto.randomUUID();localStorage.setItem(key,bridgeSessionId);}
+  const mobile=/Android|iPhone|iPad|Mobile/i.test(navigator.userAgent);
+  const {error}=await sb.from("bridge_user_sessions").upsert({
+   id:bridgeSessionId,user_id:currentUser.id,
+   session_label:mobile?"Dispositivo móvil":"Navegador web",
+   device_info:String(navigator.userAgent||"Dispositivo").slice(0,240),
+   last_seen_at:new Date().toISOString(),is_active:true,disconnected_at:null
+  },{onConflict:"id"});
+  if(error)console.warn("Registro de sesión:",error.message);
+ }catch(e){console.warn("Registro de sesión no disponible:",e);}
+}
+async function bridgeHeartbeat(){
+ if(!currentUser||!bridgeSessionId)return;
+ const {error}=await sb.from("bridge_user_sessions").update({
+  last_seen_at:new Date().toISOString(),is_active:true,disconnected_at:null
+ }).eq("id",bridgeSessionId).eq("user_id",currentUser.id);
+ if(error)console.warn("Actividad de sesión:",error.message);
 }
 
 async function initializeApp() {
@@ -1270,6 +1301,12 @@ async function initializeApp() {
   display_name: currentUser.user_metadata?.display_name || "Usuario"
  };
 
+ if(currentProfile.is_blocked || currentProfile.is_banned ||
+    (currentProfile.is_suspended && (!currentProfile.suspended_until || new Date(currentProfile.suspended_until)>new Date()))){
+  showToast(currentProfile.is_banned?"Esta cuenta ha sido expulsada.":"Esta cuenta tiene el acceso restringido.");
+  await sb.auth.signOut();currentUser=null;currentProfile=null;openModal("authModal");return;
+ }
+ await bridgeTrackSession();
  const display = currentProfile.display_name || currentProfile.username || "Usuario";
 
  setText("composerName", display);
@@ -1280,7 +1317,7 @@ async function initializeApp() {
  if ($("topAvatar")) $("topAvatar").textContent = initials(display);
  if ($("profileAvatar")) $("profileAvatar").textContent = initials(display);
 
- $("adminNav")?.classList.toggle("hidden", !isAdmin());
+ $("adminNav")?.classList.toggle("hidden", !canOpenAdmin());
 
  await loadMySubscriptions();
  await refreshNotificationBadge();
@@ -1485,6 +1522,7 @@ async function loadFeed() {
      <button onclick="reactPost('${escapeHTML(post.id)}')"><i class="fa-regular fa-heart"></i> Me gusta</button>
      <button onclick="commentPost('${escapeHTML(post.id)}')"><i class="fa-regular fa-comment"></i> Comentar</button>
      <button onclick="savePost('${escapeHTML(post.id)}')"><i class="fa-regular fa-bookmark"></i> Guardar</button>
+     <button onclick="reportPost('${escapeHTML(post.id)}')"><i class="fa-regular fa-flag"></i> Denunciar</button>
     </div>
    </article>`;
  }).join("");
@@ -1525,6 +1563,11 @@ async function createPost() {
  if (!currentUser) {
   showToast("Inicia sesión para publicar.");
   return;
+ }
+ if(currentProfile?.is_blocked||currentProfile?.is_banned||
+    (currentProfile?.is_suspended&&(!currentProfile.suspended_until||new Date(currentProfile.suspended_until)>new Date()))||
+    (currentProfile?.is_muted&&(!currentProfile.muted_until||new Date(currentProfile.muted_until)>new Date()))){
+  showToast("Tu cuenta tiene una restricción que impide publicar.");return;
  }
 
  const content = $("postText").value.trim();
@@ -1573,6 +1616,11 @@ async function reactPost(postId) {
 
 async function commentPost(postId) {
  if (!currentUser) return;
+ if(currentProfile?.is_blocked||currentProfile?.is_banned||
+    (currentProfile?.is_suspended&&(!currentProfile.suspended_until||new Date(currentProfile.suspended_until)>new Date()))||
+    (currentProfile?.is_muted&&(!currentProfile.muted_until||new Date(currentProfile.muted_until)>new Date()))){
+  showToast("Tu cuenta tiene una restricción que impide comentar.");return;
+ }
 
  const content = prompt("Escribe tu comentario:");
  if (!content?.trim()) return;
@@ -1591,6 +1639,16 @@ async function commentPost(postId) {
  }
 
  showToast("Comentario publicado.");
+}
+
+async function reportPost(postId){
+ if(!currentUser||!postId)return;
+ const reason=prompt("Motivo de la denuncia (spam, acoso, contenido inapropiado u otro):");
+ if(!reason?.trim())return;
+ const details=prompt("Detalles adicionales (opcional):")||null;
+ const {error}=await sb.from("bridge_reports").insert({reporter_id:currentUser.id,target_type:"post",target_id:postId,reason:reason.trim().slice(0,300),details:details?.trim().slice(0,1500)||null});
+ if(error){showToast("No se pudo enviar la denuncia: "+error.message);return;}
+ showToast("Denuncia enviada para revisión.");
 }
 
 async function savePost(postId) {
@@ -2341,6 +2399,9 @@ async function sendMessage() {
   return;
  }
 
+ if(currentProfile?.is_blocked||currentProfile?.is_banned||(currentProfile?.is_suspended&&(!currentProfile.suspended_until||new Date(currentProfile.suspended_until)>new Date()))){
+  showToast("Tu cuenta tiene restringido el acceso.");return;
+ }
  const content = $("messageText").value.trim();
  if (!content) return;
 
@@ -2940,11 +3001,13 @@ function adminTab(tab, button) {
  button?.classList.add("active");
  const panel = $("adminPanel");
  if (!panel) return;
- if (!isAdmin()) { panel.textContent = "Acceso restringido."; return; }
+ if (!canOpenAdmin()) { panel.textContent = "Acceso restringido."; return; }
+ if (!isAdmin() && tab !== "moderation") { panel.textContent = "Este permiso solo permite revisar denuncias."; return; }
 
  if (tab === "users") { adminLoadUsers(); return; }
  if (tab === "moderators") { adminLoadModerators(); return; }
  if (tab === "moderation") { adminLoadReports(); return; }
+ if (tab === "sessions") { adminLoadSessions(); return; }
  if (tab === "notices") {
   adminLoadBridgeNews();
   return;
@@ -2978,57 +3041,81 @@ function adminTab(tab, button) {
   <p class="tiny muted">Las cifras superiores muestran únicamente los registros que la sesión administrativa puede consultar según las políticas activas de Supabase.</p>`;
 }
 
-async function loadAdmin() {
- if (!isAdmin()) {
-  showToast("Acceso administrativo restringido.");
-  navigate("home");
-  return;
- }
- const ids = ["adminUsers","adminMessages","adminPosts"];
- ids.forEach(id => setText(id, "…"));
- const results = await Promise.all([
-  sb.from("bridge_profiles").select("id", { count:"exact", head:true }),
-  sb.from("bridge_messages").select("id", { count:"exact", head:true }),
-  sb.from("bridge_posts").select("id", { count:"exact", head:true })
+async function loadAdmin(){
+ if(!canOpenAdmin()){showToast("Acceso administrativo restringido.");navigate("home");return;}
+ if(!isAdmin()){adminTab("moderation",document.querySelectorAll("#view-admin .admin-tabs button")[2]);return;}
+ const ids=["adminUsers","adminMessages","adminPosts"];
+ ids.forEach(id=>setText(id,"…"));
+ const results=await Promise.all([
+  sb.from("bridge_profiles").select("id",{count:"exact",head:true}),
+  sb.from("bridge_messages").select("id",{count:"exact",head:true}),
+  sb.from("bridge_posts").select("id",{count:"exact",head:true})
  ]);
- results.forEach((result, i) => {
-  setText(ids[i], result.error ? "—" : (result.count ?? 0).toLocaleString("es-ES"));
-  if (result.error) console.warn("Estadística administrativa no disponible:", ids[i], result.error.message);
- });
- const overviewButton = document.querySelector("#view-admin .admin-tabs button");
- adminTab("overview", overviewButton);
+ results.forEach((r,i)=>setText(ids[i],r.error?"—":(r.count??0).toLocaleString("es-ES")));
+ const overviewButton=document.querySelector("#view-admin .admin-tabs button");
+ adminTab("overview",overviewButton);
 }
 
-async function adminLoadUsers() {
- if (!isAdmin()) return;
- $("adminPanel").innerHTML = '<p class="tiny muted">Cargando usuarios…</p>';
- const { data, error } = await sb
-  .from("bridge_profiles")
-  .select("*")
-  .order("created_at", { ascending: false })
-  .limit(200);
- if (error) {
-  $("adminPanel").innerHTML = '<h3>Usuarios</h3><p class="tiny" style="color:var(--danger)">No se pudieron cargar los usuarios: ' + escapeHTML(error.message) + '</p>';
-  return;
+async function adminLoadUsers(){
+ if(!isAdmin())return;
+ const host=$("adminPanel");host.innerHTML='<p class="tiny muted">Cargando usuarios…</p>';
+ const {data,error}=await sb.from("bridge_profiles").select("*").order("created_at",{ascending:false}).limit(200);
+ if(error){host.innerHTML='<p class="tiny" style="color:var(--danger)">No se pudieron cargar usuarios: '+escapeHTML(error.message)+'</p>';return;}
+ const users=data||[];
+ host.innerHTML=`
+ <div class="section-head"><div><h3>Gestión de usuarios</h3><p class="tiny muted">${users.length} perfiles · máximo 200 por consulta</p></div><button class="btn small secondary" onclick="adminLoadUsers()">Actualizar</button></div>
+ <input id="adminUserSearch" class="field" placeholder="Buscar por nombre o @usuario…" oninput="adminFilterUsers()" style="margin:8px 0 14px">
+ <div class="table-wrap"><table id="adminUsersTable"><tr><th>Usuario</th><th>Rol</th><th>Estado</th><th>Registro</th><th>Controles</th></tr>
+ ${users.map(u=>{
+  const id=String(u.id||""),st=[];
+  if(u.is_banned)st.push("Expulsado");if(u.is_blocked)st.push("Bloqueado");
+  if(u.is_suspended&&(!u.suspended_until||new Date(u.suspended_until)>new Date()))st.push("Suspendido");
+  if(u.is_muted&&(!u.muted_until||new Date(u.muted_until)>new Date()))st.push("Silenciado");
+  if(u.verified)st.push("Verificado");
+  const protectedUser=id===currentUser.id||["admin","super_admin"].includes(u.role);
+  return `<tr data-search="${escapeHTML(((u.display_name||"")+" "+(u.username||"")).toLowerCase())}">
+   <td><strong>${escapeHTML(u.display_name||u.username||"Usuario")}</strong><br><small class="muted">@${escapeHTML(u.username||"")}</small></td>
+   <td>${escapeHTML(u.role||"user")}</td><td>${escapeHTML(st.join(" · ")||"Activo")}</td>
+   <td>${escapeHTML(u.created_at?formatDate(u.created_at):"—")}</td>
+   <td>${protectedUser?'<small class="muted">Cuenta protegida</small>':`
+    <div class="form-row">
+     <button class="btn small secondary" onclick="adminSetUserStatus('${id}','${u.is_blocked?'unblock':'block'}')">${u.is_blocked?'Desbloquear':'Bloquear'}</button>
+     <button class="btn small secondary" onclick="adminSetUserStatus('${id}','${u.is_muted?'unmute':'mute'}')">${u.is_muted?'Quitar silencio':'Silenciar'}</button>
+     <button class="btn small secondary" onclick="adminSetUserStatus('${id}','${u.is_suspended?'unsuspend':'suspend'}')">${u.is_suspended?'Levantar suspensión':'Suspender'}</button>
+     <button class="btn small danger" onclick="adminSetUserStatus('${id}','${u.is_banned?'unban':'ban'}')">${u.is_banned?'Restaurar':'Expulsar'}</button>
+     <button class="btn small secondary" onclick="adminSetUserStatus('${id}','${u.verified?'unverify':'verify'}')">${u.verified?'Quitar verificación':'Verificar'}</button>
+     <button class="btn small danger" onclick="adminDeleteUser('${id}')">Eliminar</button>
+    </div>`}</td></tr>`;
+ }).join("")}</table></div>`;
+}
+async function adminSetUserStatus(userId,action){
+ if(!isAdmin()||!userId)return;
+ let reason=null,until=null;
+ if(action==="ban"){reason=prompt("Motivo de la expulsión (opcional):");if(reason===null)return;}
+ if(action==="mute"||action==="suspend"){
+  const raw=prompt("Duración en días (1 a 365):","1");if(raw===null)return;
+  const days=Number(raw);if(!Number.isInteger(days)||days<1||days>365){showToast("Introduce entre 1 y 365 días.");return;}
+  until=new Date(Date.now()+days*86400000).toISOString();
  }
- const users = data || [];
- $("adminPanel").innerHTML = `
-  <div class="section-head"><div><h3>Gestión de usuarios</h3><p class="tiny muted">${users.length} perfiles mostrados · máximo 200 por consulta</p></div><button class="btn small secondary" onclick="adminLoadUsers()"><i class="fa-solid fa-rotate"></i></button></div>
-  <input id="adminUserSearch" class="field" placeholder="Buscar por nombre o @usuario…" oninput="adminFilterUsers()" style="margin:8px 0 14px">
-  <div class="table-wrap"><table id="adminUsersTable">
-   <tr><th>Usuario</th><th>Rol</th><th>Estado</th><th>Registro</th><th>Acción</th></tr>
-   ${users.map(user => {
-    const blocked = Boolean(user.is_blocked || user.blocked || user.banned || user.suspended);
-    const userId = String(user.id || "");
-    return `<tr data-search="${escapeHTML(((user.display_name || "") + " " + (user.username || "")).toLowerCase())}">
-     <td><strong>${escapeHTML(user.display_name || user.username || "Usuario")}</strong><br><small class="muted">@${escapeHTML(user.username || "")}</small></td>
-     <td>${escapeHTML(user.role || "user")}</td>
-     <td>${blocked ? '<span style="color:var(--danger)">Restringido</span>' : '<span style="color:var(--success,#39b980)">Activo</span>'}</td>
-     <td>${escapeHTML(user.created_at ? formatDate(user.created_at) : "—")}</td>
-     <td>${userId && userId !== currentUser.id ? `<button class="btn danger small" onclick="adminDeleteUser('${escapeHTML(userId)}')">Eliminar</button>` : '<small class="muted">Cuenta actual</small>'}</td>
-    </tr>`;
-   }).join("")}
-  </table></div>`;
+ if(!confirm("¿Confirmas esta acción administrativa?"))return;
+ const {error}=await sb.rpc("bridge_admin_set_user_status",{p_target:userId,p_action:action,p_reason:reason,p_until:until});
+ if(error){showToast("No se pudo aplicar: "+error.message);return;}
+ showToast("Control de usuario actualizado.");await adminLoadUsers();
+}
+async function adminSetUserRole(userId,role){
+ if(!isAdmin())return;
+ const {error}=await sb.rpc("bridge_admin_set_user_role",{p_target:userId,p_role:role});
+ if(error){showToast("No se pudo cambiar el rol: "+error.message);return;}
+ showToast("Permisos actualizados.");await adminLoadModerators();
+}
+async function adminPromoteByUsername(){
+ if(!isAdmin())return;
+ const username=($("adminModeratorUsername")?.value||"").trim().replace(/^@/,"");
+ if(!username){showToast("Escribe un nombre de usuario.");return;}
+ const {data,error}=await sb.from("bridge_profiles").select("id,username").ilike("username",username).maybeSingle();
+ if(error||!data){showToast("No se encontró ese usuario.");return;}
+ if(!confirm("¿Dar permisos de moderador a @"+data.username+"?"))return;
+ await adminSetUserRole(data.id,"moderator");
 }
 
 function adminFilterUsers() {
@@ -3039,68 +3126,54 @@ function adminFilterUsers() {
  });
 }
 
-async function adminLoadModerators() {
- if (!isAdmin()) return;
- $("adminPanel").innerHTML = '<p class="tiny muted">Cargando equipo de moderación…</p>';
- const { data, error } = await sb
-  .from("bridge_profiles")
-  .select("*")
-  .in("role", ["moderator", "admin", "super_admin"])
-  .order("created_at", { ascending: true })
-  .limit(200);
- if (error) {
-  $("adminPanel").innerHTML = '<h3>Equipo de moderación</h3><p class="tiny" style="color:var(--danger)">No se pudo consultar el equipo: ' + escapeHTML(error.message) + '</p>';
-  return;
- }
- const team = data || [];
- const labels = { moderator:"Moderador", admin:"Administrador", super_admin:"Administrador principal" };
- $("adminPanel").innerHTML = `
-  <div class="section-head">
-   <div><h3>Equipo de moderación</h3><p class="tiny muted">${team.length} cuentas con rol administrativo o de moderación.</p></div>
-   <button class="btn small secondary" onclick="adminLoadModerators()"><i class="fa-solid fa-rotate"></i> Actualizar</button>
-  </div>
-  <div class="card" style="padding:13px;margin:10px 0">
-   <strong><i class="fa-solid fa-shield-halved"></i> Control de permisos</strong>
-   <p class="tiny muted" style="margin-top:7px">Los cambios de rol se mantienen protegidos por Supabase. Esta pantalla permite revisar quiénes tienen permisos; no modifica roles desde el navegador ni concede privilegios por sí sola.</p>
-  </div>
-  <div class="table-wrap"><table>
-   <tr><th>Miembro</th><th>Permiso</th><th>Verificación</th><th>Estado</th></tr>
-   ${team.map(user => {
-    const restricted = Boolean(user.is_blocked || user.blocked || user.banned || user.suspended);
-    return `<tr>
-     <td><strong>${escapeHTML(user.display_name || user.username || "Usuario")}</strong><br><small class="muted">@${escapeHTML(user.username || "")}</small></td>
-     <td>${escapeHTML(labels[user.role] || user.role || "—")}</td>
-     <td>${user.verified ? "Verificado" : "No verificado"}</td>
-     <td>${restricted ? '<span style="color:var(--danger)">Restringido</span>' : '<span style="color:var(--success,#39b980)">Activo</span>'}</td>
-    </tr>`;
-   }).join("")}
-  </table></div>
-  ${team.length ? "" : '<p class="tiny muted">No hay perfiles con esos roles visibles para esta sesión.</p>'}`;
+async function adminLoadModerators(){
+ if(!isAdmin())return;
+ const {data,error}=await sb.from("bridge_profiles").select("id,username,display_name,role,verified,is_blocked,is_suspended,is_banned").in("role",["moderator","admin","super_admin"]).order("created_at",{ascending:true}).limit(200);
+ if(error){$("adminPanel").innerHTML='<p class="tiny" style="color:var(--danger)">No se pudo consultar el equipo: '+escapeHTML(error.message)+'</p>';return;}
+ const team=data||[];
+ $("adminPanel").innerHTML=`
+ <div class="section-head"><div><h3>Equipo de moderación</h3><p class="tiny muted">${team.length} cuentas con permisos especiales.</p></div><button class="btn small secondary" onclick="adminLoadModerators()">Actualizar</button></div>
+ <div class="card" style="padding:13px;margin:10px 0"><strong>Asignar moderador</strong><div class="form-row" style="margin-top:8px"><input id="adminModeratorUsername" class="field" placeholder="@usuario"><button class="btn small" onclick="adminPromoteByUsername()">Dar permisos</button></div><p class="tiny muted">Los moderadores solo pueden revisar denuncias. No pueden administrar cuentas ni avisos.</p></div>
+ <div class="table-wrap"><table><tr><th>Miembro</th><th>Rol</th><th>Estado</th><th>Acción</th></tr>
+ ${team.map(u=>`<tr><td><strong>${escapeHTML(u.display_name||u.username)}</strong><br><small class="muted">@${escapeHTML(u.username||"")}</small></td><td>${escapeHTML(u.role)}</td><td>${u.is_blocked||u.is_suspended||u.is_banned?"Restringido":u.verified?"Verificado":"Activo"}</td><td>${u.role==="moderator"?`<button class="btn small secondary" onclick="adminSetUserRole('${u.id}','user')">Quitar moderador</button>`:"Cuenta protegida"}</td></tr>`).join("")}</table></div>`;
 }
 
-async function adminLoadReports() {
- if (!isAdmin()) return;
-
- const { data, error } = await sb
-  .from("bridge_reports")
-  .select("*")
-  .order("created_at", { ascending: false })
-  .limit(100);
-
- if (error) {
-  showToast("No se pudieron cargar los reportes: " + error.message);
-  return;
- }
-
- $("adminPanel").innerHTML = `
-  <h3>Moderación</h3>
-  ${(data || []).map(report => `
-   <article class="post">
-    <strong>Reporte</strong>
-    <p class="tiny muted">${escapeHTML(report.reason || "Sin descripción")}</p>
-    <small class="muted">${escapeHTML(report.status || "Pendiente")} · ${escapeHTML(formatDate(report.created_at))}</small>
-   </article>`).join("") || '<p class="tiny muted">No hay reportes.</p>'}
- `;
+async function adminLoadReports(){
+ if(!canOpenAdmin())return;
+ const host=$("adminPanel");host.innerHTML='<p class="tiny muted">Cargando denuncias…</p>';
+ const {data,error}=await sb.from("bridge_reports").select("*").order("created_at",{ascending:false}).limit(100);
+ if(error){host.innerHTML='<p class="tiny" style="color:var(--danger)">No se pudieron cargar denuncias: '+escapeHTML(error.message)+'</p>';return;}
+ const reports=data||[];
+ host.innerHTML=`<div class="section-head"><div><h3>Moderación y denuncias</h3><p class="tiny muted">${reports.length} reportes.</p></div><button class="btn small secondary" onclick="adminLoadReports()">Actualizar</button></div>
+ ${reports.map(r=>`<article class="post" style="margin:10px 0"><div class="row" style="justify-content:space-between"><strong>${escapeHTML(r.target_type||"Contenido")}</strong><span class="pill">${escapeHTML(r.status||"pending")}</span></div>
+ <p class="tiny"><strong>Motivo:</strong> ${escapeHTML(r.reason||"Sin motivo")}</p><p class="tiny muted"><strong>Detalles:</strong> ${escapeHTML(r.details||"Sin detalles")}</p>
+ <p class="tiny muted">ID de contenido: ${escapeHTML(r.target_id||"—")} · ${escapeHTML(formatDate(r.created_at))}</p>
+ <div class="form-row"><button class="btn small secondary" onclick="adminUpdateReport('${r.id}','reviewed')">En revisión</button><button class="btn small" onclick="adminUpdateReport('${r.id}','resolved')">Resolver</button><button class="btn small danger" onclick="adminUpdateReport('${r.id}','rejected')">Rechazar</button></div></article>`).join("")||'<p class="tiny muted">No hay denuncias.</p>'}`;
+}
+async function adminUpdateReport(reportId,status){
+ if(!canOpenAdmin())return;
+ const {error}=await sb.from("bridge_reports").update({status,reviewed_by:currentUser.id,reviewed_at:new Date().toISOString()}).eq("id",reportId);
+ if(error){showToast("No se pudo actualizar: "+error.message);return;}
+ showToast("Denuncia actualizada.");await adminLoadReports();
+}
+async function adminLoadSessions(){
+ if(!isAdmin())return;
+ const host=$("adminPanel");host.innerHTML='<p class="tiny muted">Cargando conexiones…</p>';
+ const {data,error}=await sb.from("bridge_user_sessions").select("*").order("last_seen_at",{ascending:false}).limit(100);
+ if(error){host.innerHTML='<p class="tiny" style="color:var(--danger)">No se pudieron cargar conexiones: '+escapeHTML(error.message)+'</p>';return;}
+ const rows=data||[],ids=[...new Set(rows.map(x=>x.user_id))];let profiles=[];
+ if(ids.length){const q=await sb.from("bridge_profiles").select("id,username,display_name").in("id",ids);profiles=q.data||[];}
+ const byId=Object.fromEntries(profiles.map(p=>[p.id,p]));
+ const online=rows.filter(x=>x.is_active&&Date.now()-new Date(x.last_seen_at).getTime()<300000).length;
+ host.innerHTML=`<div class="section-head"><div><h3>Conexiones recientes</h3><p class="tiny muted">${online} activas en 5 minutos · ${rows.length} registros</p></div><button class="btn small secondary" onclick="adminLoadSessions()">Actualizar</button></div>
+ ${rows.map(x=>{const p=byId[x.user_id]||{},active=x.is_active&&Date.now()-new Date(x.last_seen_at).getTime()<300000;return `<article class="post"><strong>${escapeHTML(p.display_name||p.username||"Usuario")}</strong> <small class="muted">@${escapeHTML(p.username||"")}</small><p class="tiny muted">${escapeHTML(x.session_label||"Dispositivo")} · ${active?"Activo recientemente":"Inactivo"}</p><p class="tiny muted">${escapeHTML(x.device_info||"")}</p><small class="muted">Última actividad: ${escapeHTML(formatDate(x.last_seen_at))}</small>${x.is_active?`<div style="margin-top:8px"><button class="btn small secondary" onclick="adminMarkSessionOffline('${x.id}')">Marcar desconectada</button></div>`:""}</article>`;}).join("")||'<p class="tiny muted">Aún no hay sesiones registradas. Se registrarán desde el siguiente acceso de cada usuario.</p>'}
+ <p class="tiny muted">Este registro mide actividad en BRIDGE CHAT; no revoca tokens ni cierra sesiones del proveedor de autenticación.</p>`;
+}
+async function adminMarkSessionOffline(id){
+ if(!isAdmin())return;
+ const {error}=await sb.from("bridge_user_sessions").update({is_active:false,disconnected_at:new Date().toISOString()}).eq("id",id);
+ if(error){showToast("No se pudo actualizar: "+error.message);return;}
+ await adminLoadSessions();
 }
 
 async function adminLoadBridgeNews(){
