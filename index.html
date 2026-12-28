@@ -103,6 +103,10 @@ textarea.field{resize:vertical;min-height:90px}
 .empty i{font-size:28px;color:var(--gold);display:block;margin-bottom:12px}
 .post{margin-bottom:14px}
 .post-head{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+.wall-author-link{display:inline-flex;align-items:center;gap:10px;padding:0;border:0;background:transparent;color:inherit;text-align:left;border-radius:12px;cursor:pointer}
+.wall-author-link:hover .post-author strong{color:var(--gold)}
+.wall-author-link:hover .avatar{box-shadow:0 0 0 2px var(--gold),var(--shadow-sm)}
+.wall-author-link:focus-visible{outline:2px solid var(--gold);outline-offset:4px}
 .post-head strong{font-size:11px}.post-head small{display:block;color:var(--muted);font-size:9px;margin-top:3px}
 .post-body{font-size:12px;line-height:1.7;white-space:pre-wrap;overflow-wrap:anywhere}
 .post-actions{display:flex;gap:8px;flex-wrap:wrap;border-top:1px solid var(--line);margin-top:13px;padding-top:12px}
@@ -1462,11 +1466,19 @@ async function loadFeed() {
   return `
    <article class="card post" data-post="${escapeHTML(post.id)}">
     <div class="post-head">
-     <div class="avatar">${escapeHTML(initials(name))}</div>
-     <div class="post-author">
-      <strong>${escapeHTML(name)}</strong>
-      <small>${escapeHTML(formatDate(post.created_at))}</small>
-     </div>
+     ${authorId !== currentUser.id ? `
+      <button type="button" class="wall-author-link" onclick="messageWallAuthor('${escapeHTML(authorId)}')" title="Enviar mensaje a ${escapeHTML(name)}">
+       <span class="avatar">${escapeHTML(initials(name))}</span>
+       <span class="post-author">
+        <strong>${escapeHTML(name)}</strong>
+        <small>${escapeHTML(formatDate(post.created_at))}</small>
+       </span>
+      </button>` : `
+      <div class="avatar">${escapeHTML(initials(name))}</div>
+      <div class="post-author">
+       <strong>${escapeHTML(name)}</strong>
+       <small>${escapeHTML(formatDate(post.created_at))}</small>
+      </div>`}
     </div>
     <div class="post-body">${renderMarkdown(content)}</div>
     <div class="post-actions">
@@ -1476,6 +1488,37 @@ async function loadFeed() {
     </div>
    </article>`;
  }).join("");
+}
+
+async function messageWallAuthor(userId) {
+ if (!currentUser) {
+  showToast("Inicia sesión para enviar mensajes.");
+  return;
+ }
+ if (!userId || userId === currentUser.id) return;
+
+ let person = (peopleCache || []).find(p => p.id === userId);
+ if (!person) {
+  const { data, error } = await sb
+   .from("bridge_profiles")
+   .select("id,username,display_name,bio,avatar_url,verified")
+   .eq("id", userId)
+   .maybeSingle();
+
+  if (error || !data) {
+   showToast("No se pudo encontrar el perfil de este usuario.");
+   return;
+  }
+  person = data;
+  peopleCache = [...(peopleCache || []).filter(p => p.id !== userId), person];
+ }
+
+ if (!person.username) {
+  showToast("Este usuario todavía no tiene un nombre de usuario disponible.");
+  return;
+ }
+
+ await chatWith(userId);
 }
 
 async function createPost() {
