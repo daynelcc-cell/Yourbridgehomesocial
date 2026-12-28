@@ -3148,7 +3148,18 @@ async function adminLoadReports(){
  ${reports.map(r=>`<article class="post" style="margin:10px 0"><div class="row" style="justify-content:space-between"><strong>${escapeHTML(r.target_type||"Contenido")}</strong><span class="pill">${escapeHTML(r.status||"pending")}</span></div>
  <p class="tiny"><strong>Motivo:</strong> ${escapeHTML(r.reason||"Sin motivo")}</p><p class="tiny muted"><strong>Detalles:</strong> ${escapeHTML(r.details||"Sin detalles")}</p>
  <p class="tiny muted">ID de contenido: ${escapeHTML(r.target_id||"—")} · ${escapeHTML(formatDate(r.created_at))}</p>
- <div class="form-row"><button class="btn small secondary" onclick="adminUpdateReport('${r.id}','reviewed')">En revisión</button><button class="btn small" onclick="adminUpdateReport('${r.id}','resolved')">Resolver</button><button class="btn small danger" onclick="adminUpdateReport('${r.id}','rejected')">Rechazar</button></div></article>`).join("")||'<p class="tiny muted">No hay denuncias.</p>'}`;
+ <div class="form-row"><button class="btn small secondary" onclick="adminUpdateReport('${r.id}','reviewed')">En revisión</button><button class="btn small" onclick="adminUpdateReport('${r.id}','resolved')">Resolver</button><button class="btn small danger" onclick="adminUpdateReport('${r.id}','rejected')">Rechazar</button>
+ ${isAdmin()&&["post","comment"].includes(r.target_type)?`<button class="btn small danger" onclick="adminRemoveReportedContent('${r.id}','${r.target_type}','${r.target_id}')">Retirar contenido</button>`:""}</div></article>`).join("")||'<p class="tiny muted">No hay denuncias.</p>'}`;
+}
+async function adminRemoveReportedContent(reportId,targetType,targetId){
+ if(!isAdmin()||!reportId||!targetId||!["post","comment"].includes(targetType))return;
+ if(!confirm("¿Retirar este contenido público de BRIDGE CHAT? Esta acción no se puede deshacer."))return;
+ const table=targetType==="post"?"bridge_posts":"bridge_comments";
+ const {error}=await sb.from(table).delete().eq("id",targetId);
+ if(error){showToast("No se pudo retirar el contenido: "+error.message);return;}
+ const upd=await sb.from("bridge_reports").update({status:"resolved",reviewed_by:currentUser.id,reviewed_at:new Date().toISOString()}).eq("id",reportId);
+ if(upd.error){showToast("Contenido retirado; no se pudo actualizar la denuncia: "+upd.error.message);return;}
+ showToast("Contenido retirado y denuncia resuelta.");await adminLoadReports();
 }
 async function adminUpdateReport(reportId,status){
  if(!canOpenAdmin())return;
