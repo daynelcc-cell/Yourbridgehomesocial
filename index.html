@@ -910,6 +910,14 @@ function toggleMenu() {
  $("sidebar")?.classList.toggle("open");
 }
 
+document.addEventListener("click", event => {
+ const sidebar = $("sidebar");
+ const menuButton = event.target.closest(".mobile-menu");
+ if (sidebar?.classList.contains("open") && !sidebar.contains(event.target) && !menuButton) {
+  sidebar.classList.remove("open");
+ }
+});
+
 function initials(name) {
  return String(name || "B").trim().charAt(0).toUpperCase();
 }
