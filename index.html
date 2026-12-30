@@ -2680,8 +2680,42 @@ async function sendSticker(sticker) {
 
 /* ARCHIVOS */
 
+async function bridgeCompressChatImage(file) {
+ if (!file || !file.type?.startsWith("image/")) return file;
+ try {
+  const bitmap = await createImageBitmap(file);
+  const scale = Math.min(1, 1920 / Math.max(bitmap.width, bitmap.height));
+  const canvas = document.createElement("canvas");
+  canvas.width = Math.max(1, Math.round(bitmap.width * scale));
+  canvas.height = Math.max(1, Math.round(bitmap.height * scale));
+  const ctx = canvas.getContext("2d", { alpha: false });
+  if (!ctx) throw new Error("No se pudo preparar la imagen");
+  ctx.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+  bitmap.close?.();
+  const encode = (type, quality) => new Promise(resolve => canvas.toBlob(resolve, type, quality));
+  let blob = await encode("image/webp", 0.88);
+  if (!blob || blob.type !== "image/webp") blob = await encode("image/jpeg", 0.88);
+  if (!blob) return file;
+  if (blob.size >= file.size) return file;
+  const ext = blob.type === "image/webp" ? "webp" : "jpg";
+  return new File([blob], file.name.replace(/\.[^.]+$/, "") + "." + ext, { type: blob.type, lastModified: Date.now() });
+ } catch (e) {
+  console.warn("BRIDGE CHAT: no se pudo optimizar la imagen; se usará el archivo original.", e);
+  return file;
+ }
+}
+
 async function uploadChatFile(file) {
  if (!file || !currentUser || !currentChat) return;
+ const originalSize = file.size;
+ if (file.type?.startsWith("image/")) {
+  showToast("Optimizando imagen antes de enviarla…");
+  file = await bridgeCompressChatImage(file);
+  if (file.size > 5 * 1024 * 1024) {
+   showToast("La imagen supera el límite actual de 5 MB incluso después de optimizarla.");
+   return;
+  }
+ }
 
  const bucket = "bridge-chat-files";
  const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, "_");
@@ -2689,7 +2723,7 @@ async function uploadChatFile(file) {
 
  const { data, error } = await sb.storage
   .from(bucket)
-  .upload(path, file);
+  .upload(path, file, { contentType: file.type || undefined, cacheControl: "3600" });
 
  if (error) {
   showToast("No se pudo subir el archivo: " + error.message);
@@ -2713,7 +2747,7 @@ async function uploadChatFile(file) {
   return;
  }
 
- showToast("Archivo compartido.");
+ showToast(file.type?.startsWith("image/") ? "Imagen optimizada y compartida." : "Archivo compartido.");
  await loadMessages();
 }
 
