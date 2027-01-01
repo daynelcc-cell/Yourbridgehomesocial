@@ -298,7 +298,13 @@ th{color:var(--gold)}
 }
 html{color-scheme:dark}
 body{
- background-color:var(--ybh-ink);
+ background-color:#081426;
+ background-image:
+  radial-gradient(ellipse at 50% 0%,rgba(35,83,133,.24),transparent 48%),
+  radial-gradient(ellipse at 90% 34%,rgba(23,105,232,.08),transparent 42%),
+  linear-gradient(180deg,#0b1930 0%,#081426 48%,#0a1729 100%);
+ background-repeat:no-repeat;
+ background-size:100% 100%;
 }
 :is(.card,.panel,.glass,.widget,.feature-card,.stat-card,.service-card,.product-card,.news-card,.modal-content,.dialog,.admin-card,.dashboard-card,.tool-card,.result-card,.translator-panel,.chat-panel,.post-card,.message-card,.control-card,.section-card,.info-card){
  background-color:var(--ybh-glass);
