@@ -15,7 +15,7 @@ self.addEventListener("push", event => {
     // Fail closed: never show empty or generic fallback notifications.
     if (!title || !body || !tag || !tag.startsWith(PREFIX + "-")) return;
     await self.registration.showNotification(title, {
-      body,
+      "Tienes una nueva notificación en BRIDGE CHAT.",
       tag,
       data: { url: data.url || "./" },
       renotify: false,
