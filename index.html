@@ -1501,7 +1501,7 @@ async function loadFeed() {
 
  if (ids.length) {
   const result = await sb
-   .from("bridge_profiles")
+   .from("bridge_public_profiles")
    .select("id,username,display_name")
    .in("id", ids);
 
@@ -1552,7 +1552,7 @@ async function messageWallAuthor(userId) {
  let person = (peopleCache || []).find(p => p.id === userId);
  if (!person) {
   const { data, error } = await sb
-   .from("bridge_profiles")
+   .from("bridge_public_profiles")
    .select("id,username,display_name,bio,avatar_url,verified")
    .eq("id", userId)
    .maybeSingle();
@@ -1689,7 +1689,7 @@ async function loadPeople() {
  if (!currentUser) return;
 
  const { data, error } = await sb
-  .from("bridge_profiles")
+  .from("bridge_public_profiles")
   .select("id,username,display_name,bio,avatar_url,verified")
   .neq("id", currentUser.id)
   .order("created_at", { ascending: false })
@@ -1917,7 +1917,7 @@ async function startPrivateChat() {
  }
 
  const { data: person, error: personError } = await sb
-  .from("bridge_profiles")
+  .from("bridge_public_profiles")
   .select("id,username,display_name")
   .eq("username", username)
   .maybeSingle();
@@ -2127,7 +2127,7 @@ async function loadMessages() {
 
  if (ids.length) {
   const result = await sb
-   .from("bridge_profiles")
+   .from("bridge_public_profiles")
    .select("id,username,display_name")
    .in("id", ids);
 
