@@ -7,8 +7,8 @@
   Object.assign(button.style,{position:"fixed",right:"14px",bottom:"18px",zIndex:"99999",padding:"12px 16px",borderRadius:"24px",border:"1px solid #d6b45c",background:"#111827",color:"#f5d477",fontWeight:"700",boxShadow:"0 5px 22px #0006",cursor:"pointer",fontSize:"13px"});
   const mount=()=>{if(!button.isConnected)document.body.appendChild(button);}; if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",mount,{once:true});else mount();
   button.addEventListener("click",async()=>{const original=button.textContent;button.disabled=true;button.textContent="Activando…";try{
+    const {data:{user},error}=await cfg.client.auth.getUser();if(error||!user)throw new Error("Inicia sesión en BRIDGE CHAT antes de activar las notificaciones.");
     const permission=await Notification.requestPermission();if(permission!=="granted")throw new Error("No se concedió permiso para las notificaciones.");
-    const {data:{user},error}=await cfg.client.auth.getUser();if(error||!user)throw new Error("Permiso concedido. Inicia sesión y vuelve a pulsar Activar notificaciones.");
     const keyResponse=await fetch(cfg.edgeUrl,{method:"GET"});if(!keyResponse.ok)throw new Error("No se pudo obtener la configuración segura de notificaciones.");
     const {vapid_public:vapidPublic}=await keyResponse.json();if(!vapidPublic)throw new Error("La clave pública de notificaciones no está disponible.");
     const registration=await navigator.serviceWorker.register(cfg.serviceWorker||"./sw.js",{scope:"./"});await navigator.serviceWorker.ready;
