@@ -3256,8 +3256,51 @@ async function adminLoadBridgeNews(){
    <div class="form-row"><button class="btn" onclick="adminSaveBridgeNews()"><i class="fa-solid fa-floppy-disk"></i> Publicar / guardar</button><button class="btn secondary" onclick="adminClearBridgeNews()">Nuevo</button><button class="btn secondary" onclick="adminCreateAnnouncement()"><i class="fa-solid fa-bullhorn"></i> Aviso general</button></div>
    <p class="tiny muted" style="margin-top:8px">No introduzcas precios, tasas de cambio, tarifas de vuelos, importes de remesas ni recargas.</p>
   </div>
-  <div id="adminBridgeNewsList"><p class="tiny muted">Cargando publicaciones…</p></div>`;
+  <div id="adminBridgeNewsList"><p class="tiny muted">Cargando publicaciones…</p></div>
+  <div class="card" style="padding:16px;margin-top:16px">
+   <div class="section-head"><div><h3>🔔 Notificación push a clientes</h3><p class="tiny muted">Envía un aviso a los dispositivos suscritos a BRIDGE CHAT, incluso con la página cerrada.</p></div></div>
+   <div class="card" style="padding:12px;margin:10px 0"><strong>Dispositivos suscritos</strong><div id="bridgePushAudienceCount" style="font-size:25px;color:var(--gold)">—</div><button class="btn small secondary" onclick="bridgePushCampaignRefresh()">Actualizar audiencia</button></div>
+   <label class="tiny muted">Título</label><input id="bridgePushTitle" class="field" maxlength="100" placeholder="Ej.: Nuevo aviso de BRIDGE CHAT" style="margin:6px 0 10px">
+   <label class="tiny muted">Mensaje</label><textarea id="bridgePushBody" class="field" rows="4" maxlength="300" placeholder="Escribe el aviso para tus usuarios…" style="margin:6px 0 10px"></textarea>
+   <label class="tiny muted">Enlace al abrir</label><input id="bridgePushUrl" class="field" maxlength="500" value="./" style="margin:6px 0 10px">
+   <div class="form-row"><button class="btn" id="bridgePushSendButton" onclick="bridgePushCampaignSend()">📣 Enviar a suscritos</button><button class="btn secondary" onclick="bridgePushCampaignPreview()">Vista previa</button></div>
+   <p id="bridgePushStatus" class="tiny muted" aria-live="polite">No se enviará nada hasta que confirmes el envío.</p>
+  </div>`;
  await adminRefreshBridgeNewsList();
+ await bridgePushCampaignRefresh();
+}
+const BRIDGE_CHAT_PUSH_BROADCAST_URL=SUPABASE_URL+"/functions/v1/push-broadcast";
+async function bridgePushCampaignRefresh(){
+ const out=$("bridgePushAudienceCount");if(out)out.textContent="…";
+ try{
+  const {data,error}=await sb.auth.getSession();const token=data?.session?.access_token;
+  if(error||!token)throw new Error("Inicia sesión como administrador.");
+  const response=await fetch(BRIDGE_CHAT_PUSH_BROADCAST_URL,{method:"GET",headers:{Authorization:"Bearer "+token,apikey:SUPABASE_KEY},cache:"no-store"});
+  const result=await response.json();if(!response.ok)throw new Error(result.error||"No se pudo consultar la audiencia.");
+  if(out)out.textContent=String(result.subscribers??0);
+ }catch(e){if(out)out.textContent="—";const status=$("bridgePushStatus");if(status)status.textContent=e.message;}
+}
+function bridgePushCampaignPreview(){
+ const title=$("bridgePushTitle")?.value.trim()||"BRIDGE CHAT";
+ const body=$("bridgePushBody")?.value.trim()||"Escribe un mensaje para ver la vista previa.";
+ alert("VISTA PREVIA\\n\\n"+title+"\\n"+body+"\\n\\nLa vista previa no envía notificaciones.");
+}
+async function bridgePushCampaignSend(){
+ const title=$("bridgePushTitle")?.value.trim()||"",body=$("bridgePushBody")?.value.trim()||"",link=$("bridgePushUrl")?.value.trim()||"./";
+ const status=$("bridgePushStatus"),button=$("bridgePushSendButton");
+ if(!title||!body){if(status)status.textContent="Escribe el título y el mensaje.";return;}
+ if(!confirm("Enviar este comunicado a todos los dispositivos suscritos a BRIDGE CHAT?\\n\\n"+title+"\\n"+body))return;
+ if(button){button.disabled=true;button.textContent="Enviando…";}
+ if(status)status.textContent="Comprobando permisos y enviando…";
+ try{
+  const {data,error}=await sb.auth.getSession();const token=data?.session?.access_token;
+  if(error||!token)throw new Error("Inicia sesión como administrador.");
+  const response=await fetch(BRIDGE_CHAT_PUSH_BROADCAST_URL,{method:"POST",headers:{Authorization:"Bearer "+token,apikey:SUPABASE_KEY,"Content-Type":"application/json"},body:JSON.stringify({title,body,url:link})});
+  const result=await response.json();if(!response.ok)throw new Error(result.error||"El servidor rechazó el envío.");
+  if(status)status.textContent="Envío procesado. Suscripciones: "+result.subscribers_found+". Enviadas: "+result.sent+". Caducadas eliminadas: "+result.expired_removed+". Fallidas: "+result.failed+".";
+  await bridgePushCampaignRefresh();
+ }catch(e){if(status)status.textContent="No se pudo completar el envío: "+e.message;}
+ finally{if(button){button.disabled=false;button.textContent="📣 Enviar a suscritos";}}
 }
 function adminClearBridgeNews(){
  ["bridgeNewsId","bridgeNewsTitle","bridgeNewsContent"].forEach(id=>{const el=$(id);if(el)el.value="";});
