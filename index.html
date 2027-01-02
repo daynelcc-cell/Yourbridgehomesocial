@@ -2110,10 +2110,14 @@ async function loadMessages() {
  await signBridgeAttachments(currentMessages);
 
  /* CONFIRMACIÓN DE LECTURA: ✓✓ gris (entregado) → ✓✓ azul (leído) */
- const { data: members } = await sb
-  .from("bridge_chat_members")
-  .select("user_id,last_read_at")
-  .eq("chat_id", currentChat);
+ const { data: members, error: receiptError } = await sb.rpc(
+  "bridge_chat_read_receipts",
+  { p_chat_id: currentChat }
+ );
+
+ if (receiptError) {
+  console.warn("bridge_chat_read_receipts:", receiptError.message);
+ }
 
  const readUntil = (members || [])
   .filter(m => m.user_id !== currentUser.id)
