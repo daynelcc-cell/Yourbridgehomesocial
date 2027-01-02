@@ -3773,8 +3773,8 @@ const BRIDGE_AI_KNOWLEDGE = [
     "YOUR BRIDGE HOME ofrece información sobre remesas y corredores. La disponibilidad depende del proveedor, país, entidad financiera y normativa aplicable. Las nuevas reglas cubanas para agentes de pago no significan que cualquier negocio pueda entregar remesas; confirma siempre el canal y las condiciones. Para una operación concreta, consulta al administrador."
   ],
   [
-    "Notificaciones push pausadas",
-    "Las notificaciones push de YOUR BRIDGE HOME y BRIDGE CHAT están pausadas temporalmente. Las notificaciones push no deben presentarse como activas mientras dure la pausa. Las notificaciones internas de la cuenta dentro de cada aplicación son una función distinta."
+    "Notificaciones push",
+    "Los usuarios registrados pueden activar las notificaciones push desde el botón correspondiente. Cuando el navegador y el dispositivo lo permiten, recibirán avisos aunque la página esté cerrada. Las notificaciones internas de la cuenta siguen disponibles dentro de la aplicación."
   ]
 ];
 function bridgeAINormalize(value) {
@@ -4228,6 +4228,8 @@ function scrollToPinned() {
   box.addEventListener(t, () => { if (timer) { clearTimeout(timer); timer = null; } }, { passive: true }));
 })();
 </script>
-<!-- Notificaciones push pausadas temporalmente. -->
+
+<script>window.YBH_PUSH_CONFIG = { client: sb, edgeUrl: SUPABASE_URL + "/functions/v1/push-send", serviceWorker: "./sw.js" };</script>
+<script src="./push-client.js" defer></script>
 </body>
 </html>
